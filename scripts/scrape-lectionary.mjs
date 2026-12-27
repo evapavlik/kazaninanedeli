@@ -1,131 +1,142 @@
 /**
  * Scrape CČSH lectionary from cyklus.ccsh.cz
  *
- * Usage: node scripts/scrape-lectionary.mjs
+ * Usage:
+ *   node scripts/scrape-lectionary.mjs > scripts/lectionary-raw.json
+ *   node scripts/generate-lectionary-ts.mjs > src/data/lectionary.ts
  *
- * Outputs structured JSON to stdout that can be used to generate lectionary.ts
+ * Pages are kept in a folder (--pages <dir>, default .lectionary-pages) and a
+ * page already there is not downloaded again, so an interrupted run continues
+ * where it stopped. The server stops answering after a couple of hundred quick
+ * requests; hence the pause between them (a full run takes about 25 minutes).
+ *
+ * Anything the script cannot read is reported on stderr, never guessed. After
+ * a run, review `git diff src/data/lectionary.ts` before committing it.
  */
 
-const BASE_URL = "https://cyklus.ccsh.cz";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import { join } from "path";
 
-// Czech abbreviation → getbible.net book number
-const ABBREV_TO_BOOK_NUMBER = {
-  "Gn": 1, "Ex": 2, "Lv": 3, "Nu": 4, "Dt": 5,
-  "Joz": 6, "Sd": 7, "Rt": 8,
-  "1S": 9, "1Sam": 9, "2S": 10, "2Sam": 10,
-  "1Kr": 11, "1Král": 11, "2Kr": 12, "2Král": 12,
-  "1Pa": 13, "2Pa": 14,
-  "Ezd": 15, "Neh": 16, "Est": 17,
-  "Jb": 18, "Job": 18, "Ž": 19, "Z": 19,
-  "Př": 20, "Kaz": 21, "Pís": 22, "Píseň": 22,
-  "Iz": 23, "Jr": 24, "Pl": 25,
-  "Ez": 26, "Da": 27, "Dan": 27,
-  "Oz": 28, "Jl": 29, "Am": 30, "Abd": 31,
-  "Jon": 32, "Mi": 33, "Na": 34, "Abk": 35,
-  "Sf": 36, "Ag": 37, "Za": 38, "Mal": 39,
-  "Mt": 40, "Mk": 41, "Lk": 42, "L": 42, "J": 43,
-  "Sk": 44,
-  "Ř": 45, "Ři": 45, "R": 45, "Řím": 45,
-  "1K": 46, "1Kor": 46, "2K": 47, "2Kor": 47,
-  "Ga": 48, "Gal": 48, "Ef": 49, "Fp": 50, "Fil": 50, "Ko": 51, "Kol": 51,
-  "1Te": 52, "1Sol": 52, "2Te": 53, "2Sol": 53,
-  "1Tm": 54, "1Tim": 54, "2Tm": 55, "2Tim": 55,
-  "Tt": 56, "Fm": 57,
-  "Žd": 58, "Žid": 58, "Zd": 58,
-  "Jk": 59, "Jak": 59,
-  "1Pt": 60, "1P": 60, "2Pt": 61, "2P": 61,
-  "1J": 62, "2J": 63, "3J": 64,
-  "Ju": 65, "Jud": 65,
-  "Zj": 66, "Zjev": 66,
+const BASE_URL = "https://cyklus.ccsh.cz";
+const PAUSE_MS = 4000;
+
+const pagesArg = process.argv.indexOf("--pages");
+const PAGES_DIR = pagesArg > 0 ? process.argv[pagesArg + 1] : ".lectionary-pages";
+
+/** Book names as the source writes them → getbible.net number (first volume). */
+const BOOKS = {
+  "Genesis": 1, "Exodus": 2, "Leviticus": 3, "Numeri": 4, "Deuteronomium": 5,
+  "Jozue": 6, "Soudců": 7, "Rút": 8, "Samuelova": 9, "Královská": 11,
+  "Paralipomenon": 13, "Ezdráš": 15, "Nehemjáš": 16, "Ester": 17,
+  "Jób": 18, "Job": 18, "Žalm": 19, "Přísloví": 20, "Kazatel": 21, "Píseň písní": 22,
+  "Izajáš": 23, "Jeremjáš": 24, "Pláč": 25, "Ezechiel": 26, "Daniel": 27,
+  "Ozeáš": 28, "Jóel": 29, "Joel": 29, "Ámos": 30, "Amos": 30, "Abdijáš": 31,
+  "Jonáš": 32, "Micheáš": 33, "Nahum": 34, "Abakuk": 35, "Sofonjáš": 36,
+  "Ageus": 37, "Zacharjáš": 38, "Malachiáš": 39,
+  "Matouš": 40, "Marek": 41, "Lukáš": 42, "Jan": 43,
+  "Skutky": 44, "Skutky apoštolské": 44, "Římanům": 45, "Korintským": 46, "Galatským": 48,
+  "Efezským": 49, "Filipským": 50, "Koloským": 51, "Tesalonickým": 52,
+  "Timoteovi": 54, "Titovi": 56, "Filemonovi": 57, "Židům": 58,
+  "Jakubův": 59, "Jakub": 59, "Petrův": 60, "Janův": 62, "Judův": 65, "Zjevení": 66,
 };
 
-// Parse a Czech Bible reference like "Izajáš 2, 1-5" or "Iz 2,1-5" or "Ž 25, 1-3"
-function parseReference(ref) {
-  if (!ref) return null;
+/** Books outside the app's Bible: such a reading stays empty on purpose. */
+const DEUTEROCANONICAL = ["Moudrost", "Sírachovec", "Báruk"];
 
-  // Clean up
-  ref = ref.trim();
+/** The app's abbreviations by book number (see BOOK_NUMBER_TO_ABBREV in getbible.ts). */
+const ABBREVS = (
+  "Gn Ex Lv Nu Dt Joz Sd Rt 1S 2S 1Král 2Král 1Pa 2Pa Ezd Neh Est Jb Ž Př Kaz Pís " +
+  "Iz Jr Pl Ez Dan Oz Jl Am Abd Jon Mi Na Abk Sf Ag Za Mal " +
+  "Mt Mk Lk J Sk Ř 1K 2K Ga Ef Fp Ko 1Te 2Te 1Tm 2Tm Tt Fm Žd Jk 1Pt 2Pt 1J 2J 3J Ju Zj"
+).split(" ");
 
-  // Try to match patterns like:
-  // "Izajáš 2, 1-5" or "Iz 2,1-5" or "Ž 25, 1-3" or "Mt 24, 36-44"
-  // Also handle "1K 1, 3-9" or "1 Kor 1,3-9"
+/** Misprints and unusual forms in the source, by page and reading. */
+const SOURCE_FIXES = {
+  "a82/second": "2. Korintským 9, 6-15", // source: "9, 615"
+  "c53/psalm": "Žalm 17, 8.2", // source: "17, 8-2"
+  "c61/second": "Filemonovi 1, 1-21", // source: "Filemonovi 1-21"
+};
 
-  // First extract the book abbreviation/name
-  const bookMatch = ref.match(/^(\d?\s*[A-ZŽŘa-záčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]*)/);
-  if (!bookMatch) return null;
+/**
+ * Where the source offers variants the app uses the last one; these are the
+ * exceptions, as an index into the variants.
+ */
+const VARIANTS = { "a41/first": 2, "b41/first": 2, "c41/first": 2, "c5/first": 0 };
 
-  let bookStr = bookMatch[1].trim();
-  const rest = ref.slice(bookMatch[0].length).trim();
+/**
+ * "2. Korintským 4, 13 - 5, 1" → { reference: "2K 4,13-5,1", bookNumber: 47, … }
+ * The number before the name is what tells 2 Corinthians from 1 Corinthians,
+ * and 1 John from the Gospel. Verses in brackets are optional and left out.
+ */
+function parseReference(raw) {
+  const text = raw.replace(/\s*\([^)]*\)/g, "").trim().replace(/\.$/, "");
+  const m = text.match(/^(?:([123])\.? ?)?([^\d,:]+?),? ?(\d+) ?(?:[,:] ?| )(\d.*)$/);
+  if (!m) return null;
+  const first = BOOKS[m[2].trim()];
+  if (!first) return null;
 
-  // Parse chapter and verses from the rest
-  // Pattern: "2, 1-5" or "2,1-5" or "2, 1-5a"
-  const chapterVerseMatch = rest.match(/(\d+)\s*[,.:]\s*(\d+)(?:\s*[-–]\s*(\d+))?/);
-  if (!chapterVerseMatch) {
-    // Maybe just a chapter: "Ž 25"
-    const chapterOnly = rest.match(/(\d+)/);
-    if (!chapterOnly) return null;
-    return {
-      reference: ref,
-      bookAbbrev: bookStr,
-      bookNumber: resolveBookNumber(bookStr),
-      chapter: parseInt(chapterOnly[1]),
-      verseStart: 1,
-      verseEnd: null,
-    };
-  }
-
+  const bookNumber = first + (m[1] ? Number(m[1]) - 1 : 0);
+  const chapter = Number(m[3]);
+  const verses = m[4].replace(/\s+/g, "").replace(/[–—]/g, "-");
+  const own = verseEnvelope(chapter, verses);
+  if (!own) return null;
   return {
-    reference: ref,
-    bookAbbrev: bookStr,
-    bookNumber: resolveBookNumber(bookStr),
-    chapter: parseInt(chapterVerseMatch[1]),
-    verseStart: parseInt(chapterVerseMatch[2]),
-    verseEnd: chapterVerseMatch[3] ? parseInt(chapterVerseMatch[3]) : null,
+    reference: `${ABBREVS[bookNumber - 1]} ${chapter},${verses.replace(/;/g, "; ")}`,
+    bookNumber,
+    chapter,
+    ...own,
   };
 }
 
-function resolveBookNumber(bookStr) {
-  // Direct match
-  if (ABBREV_TO_BOOK_NUMBER[bookStr]) return ABBREV_TO_BOOK_NUMBER[bookStr];
-
-  // Try without spaces for numbered books like "1 Kor" -> "1Kor"
-  const noSpace = bookStr.replace(/\s+/g, "");
-  if (ABBREV_TO_BOOK_NUMBER[noSpace]) return ABBREV_TO_BOOK_NUMBER[noSpace];
-
-  // Try full names
-  const fullNameMap = {
-    "Genesis": 1, "Exodus": 2, "Leviticus": 3, "Numeri": 4, "Deuteronomium": 5,
-    "Jozue": 6, "Soudců": 7, "Rút": 8, "Samuel": 9,
-    "Královská": 11, "Ezdráš": 15, "Nehemjáš": 16, "Ester": 17,
-    "Jób": 18, "Žalmy": 19, "Žalm": 19, "Přísloví": 20,
-    "Kazatel": 21, "Píseň": 22,
-    "Izajáš": 23, "Izaiáš": 23, "Jeremjáš": 24, "Pláč": 25,
-    "Ezechiel": 26, "Daniel": 27,
-    "Ozeáš": 28, "Joel": 29, "Amos": 30, "Abdiáš": 31,
-    "Jonáš": 32, "Micheáš": 33, "Nahum": 34, "Habakuk": 35,
-    "Sofoniáš": 36, "Haggeus": 37, "Zachariáš": 38, "Malachiáš": 39,
-    "Matouš": 40, "Marek": 41, "Lukáš": 42, "Jan": 43,
-    "Skutky": 44, "Římanům": 45,
-    "Korintským": 46, "Galatským": 48, "Efezským": 49,
-    "Filipským": 50, "Koloským": 51,
-    "Tesalonickým": 52, "Timoteovi": 54, "Titovi": 56, "Filemonovi": 57,
-    "Židům": 58, "Jakubův": 59, "Jakub": 59,
-    "Petrův": 60, "Janův": 62, "Judův": 65,
-    "Zjevení": 66,
-  };
-
-  for (const [name, num] of Object.entries(fullNameMap)) {
-    if (bookStr.includes(name) || name.includes(bookStr)) {
-      return num;
+/**
+ * First and last verse read from the first chapter. verseEnd is null for a
+ * single verse, "chapter-end" when the reading runs into the next chapter.
+ * Null when the expression is not understood ("9,615" is caught by its size).
+ */
+function verseEnvelope(chapter, verses) {
+  let verseStart = null;
+  let verseEnd = null;
+  for (const piece of verses.split(/[.;]/)) {
+    const into = piece.match(/^(?:(\d+)[a-d]?-)?(\d+),(\d+[a-d]?(?:-\d+[a-d]?)?)$/);
+    if (into) {
+      if (Number(into[2]) <= chapter) return null;
+      if (into[1]) {
+        verseStart ??= Number(into[1]);
+        verseEnd = "chapter-end";
+      }
+      break;
     }
+    const m = piece.match(/^(\d+)[a-d]?(?:-(\d+)[a-d]?)?$/);
+    if (!m) return null;
+    const start = Number(m[1]);
+    const end = Number(m[2] ?? m[1]);
+    if (end < start || end > 176) return null;
+    // A psalm verse can be quoted out of order: "50, 5.2"
+    verseStart = Math.min(verseStart ?? start, start);
+    verseEnd = Math.max(verseEnd ?? end, end);
   }
-
-  return 0; // Unknown
+  if (verseStart === null) return null;
+  return { verseStart, verseEnd: verseEnd === verseStart ? null : verseEnd };
 }
+
+/** Last verse of a chapter in ČEP. */
+async function lastVerse(bookNumber, chapter) {
+  const res = await fetch(`https://api.getbible.net/v2/cep/${bookNumber}/${chapter}.json`);
+  if (!res.ok) throw new Error(`getbible ${bookNumber}/${chapter}: ${res.status}`);
+  return Math.max(...Object.values((await res.json()).verses).map((v) => v.verse));
+}
+
+/**
+ * Days whose name would put them in a wrong season (the Easter Vigil contains
+ * "vigil", the birth of John the Baptist "narození"), by number in the cycle.
+ */
+const SEASON_BY_NUMBER = { 31: "holy-week", 33: "easter", 41: "pentecost", 75: "ordinary" };
 
 // Assign season ID based on Sunday name and position
 function assignSeasonId(sundayName, sundayId) {
   const name = sundayName.toLowerCase();
+  const byNumber = SEASON_BY_NUMBER[sundayId.slice(1)];
+  if (byNumber) return byNumber;
   if (name.includes("adventní") || name.includes("advent")) return "advent";
   if (name.includes("vánoční") || name.includes("vánocích") || name.includes("narození") || name.includes("štědrý") || name.includes("vigil")) return "christmas";
   if (name.includes("nový rok") || name.includes("jména ježíš") || name.includes("obřezání")) return "christmas";
@@ -147,18 +158,19 @@ function assignSeasonId(sundayName, sundayId) {
   return "ordinary";
 }
 
-async function fetchPage(url) {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) {
-      console.error(`Failed to fetch ${url}: ${res.status}`);
-      return null;
-    }
-    return await res.text();
-  } catch (e) {
-    console.error(`Error fetching ${url}: ${e.message}`);
-    return null;
-  }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Page HTML from the folder, or from the server when it is not there yet. */
+async function fetchPage(url, { keep = false } = {}) {
+  const file = join(PAGES_DIR, url.replace(`${BASE_URL}/`, "").replace(/\//g, "_"));
+  if (keep && existsSync(file)) return readFileSync(file, "utf-8");
+  // A missing page would silently drop a Sunday, so a failure ends the run.
+  const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  const html = await res.text();
+  if (keep) writeFileSync(file, html);
+  await sleep(PAUSE_MS);
+  return html;
 }
 
 // Extract all article URLs from an index page
@@ -220,42 +232,38 @@ function extractReadings(html, url) {
     gospel: null,
   };
 
-  // Look for reading patterns in the text
-  // Common patterns:
-  // "1. čtení: Iz 2,1-5" or "Starozákonní čtení: ..." or just listing the book reference
-  // "Žalm: Ž 25,1-3" or "Zpěv: Ž 25,1-3"
-  // "2. čtení: Ř 13,11-14" or "Epištolní čtení: ..."
-  // "Evangelium: Mt 24,36-44"
+  // Readings are announced on a line of their own: "První čtení: Izajáš 2, 1-5",
+  // "Druhé čtení z Písma (varianta II): …", "Evangelium (Pašije): …". Only the
+  // start of a line counts — the word "evangelium" also occurs inside the texts.
+  const lines = text.split('\n').map(l => l.replace(/\s+/g, " ").trim()).filter(l => l.length > 0);
+  const slots = [
+    ["first", "1. čtení", /^(?:první|1\.) čtení/i],
+    ["second", "2. čtení", /^(?:druhé|2\.) čtení/i],
+    ["gospel", "Evangelium", /^evangelium\b/i],
+  ];
+  for (const [slot, label, heading] of slots) {
+    const key = `${sundayId}/${slot}`;
+    const found = lines
+      .filter(l => heading.test(l) && l.includes(":"))
+      .map(l => l.slice(l.lastIndexOf(":") + 1).trim());
+    const variants = found.map(raw => {
+      const parsed = parseReference(SOURCE_FIXES[key] ?? raw);
+      if (!parsed && !DEUTEROCANONICAL.some(b => raw.startsWith(b))) problems.push(`${key}: "${raw}"`);
+      return parsed;
+    });
+    if (found.length === 0) problems.push(`${key}: no heading found`);
+    const ref = key in VARIANTS ? variants[VARIANTS[key]] : variants.filter(Boolean).at(-1);
+    if (ref) readings[slot] = { label, ...ref };
+  }
 
-  // Strategy: look for labeled sections
-  const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-
-    // First reading
-    if (/1\.\s*čtení|starozákonní\s*čtení|první\s*čtení/i.test(line)) {
-      const ref = extractRefFromLine(line, lines, i);
-      if (ref) readings.first = { label: "1. čtení", ...ref };
-    }
-
-    // Psalm
-    if (/žalm|zpěv(?!\s*před)/i.test(line) && !readings.psalm) {
-      const ref = extractRefFromLine(line, lines, i);
-      if (ref) readings.psalm = { label: "Žalm", ...ref };
-    }
-
-    // Second reading
-    if (/2\.\s*čtení|epištolní\s*čtení|druhé\s*čtení|novozákonní\s*čtení/i.test(line)) {
-      const ref = extractRefFromLine(line, lines, i);
-      if (ref) readings.second = { label: "2. čtení", ...ref };
-    }
-
-    // Gospel
-    if (/evangelium/i.test(line) && !/před\s*evangeliem/i.test(line)) {
-      const ref = extractRefFromLine(line, lines, i);
-      if (ref) readings.gospel = { label: "Evangelium", ...ref };
-    }
+  // The psalm is the first one the page mentions, usually the source of the
+  // opening verses in brackets: "… (Žalm 50, 2.5)". The app does not show it.
+  for (const line of lines) {
+    const m = line.match(/žalm\s+(\d+\s*,\s*\d[\da-d\s.,;–-]*)/i);
+    const ref = m && parseReference(SOURCE_FIXES[`${sundayId}/psalm`] ?? `Žalm ${m[1].replace(/[\s.,;–-]+$/, "")}`);
+    if (!ref) continue;
+    readings.psalm = { label: "Žalm", ...ref };
+    break;
   }
 
   // Extract hymn numbers
@@ -274,38 +282,8 @@ function extractReadings(html, url) {
   };
 }
 
-function extractRefFromLine(line, lines, index) {
-  // Try to find a Bible reference in this line or the next
-  const refPatterns = [
-    // "1. čtení: Iz 2, 1-5"
-    /[:]\s*(\d?\s*[A-ZŽŘ][a-záčďéěíňóřšťúůýž]*)\s+(\d+)\s*[,.:]\s*(\d+)(?:\s*[-–]\s*(\d+))?/,
-    // "Izajáš 2, 1-5" (standalone)
-    /(\d?\s*[A-ZŽŘ][a-záčďéěíňóřšťúůýž]+)\s+(\d+)\s*[,.:]\s*(\d+)(?:\s*[-–]\s*(\d+))?/,
-    // "Ž 25, 1-3"
-    /([ŽŘ])\s+(\d+)\s*[,.:]\s*(\d+)(?:\s*[-–]\s*(\d+))?/,
-  ];
-
-  for (const pattern of refPatterns) {
-    const match = line.match(pattern);
-    if (match) {
-      const parsed = parseReference(match[0].replace(/^[:\s]+/, ''));
-      if (parsed && parsed.bookNumber > 0) return parsed;
-    }
-  }
-
-  // Try next line
-  if (index + 1 < lines.length) {
-    for (const pattern of refPatterns) {
-      const match = lines[index + 1].match(pattern);
-      if (match) {
-        const parsed = parseReference(match[0].replace(/^[:\s]+/, ''));
-        if (parsed && parsed.bookNumber > 0) return parsed;
-      }
-    }
-  }
-
-  return null;
-}
+/** What the script could not read; printed at the end. */
+const problems = [];
 
 async function scrapeAllUrls(cycle) {
   const urls = new Set();
@@ -315,7 +293,6 @@ async function scrapeAllUrls(cycle) {
     const indexUrl = `${BASE_URL}/${cycle}.html${start > 0 ? `?start=${start}` : ''}`;
     console.error(`Fetching index: ${indexUrl}`);
     const html = await fetchPage(indexUrl);
-    if (!html) break;
 
     const prevSize = urls.size;
     const pageUrls = extractArticleUrls(html, cycle);
@@ -323,9 +300,6 @@ async function scrapeAllUrls(cycle) {
 
     // If no new URLs were found, stop
     if (urls.size === prevSize && start > 0) break;
-
-    // Be nice to the server
-    await new Promise(r => setTimeout(r, 300));
   }
 
   return [...urls].sort();
@@ -341,20 +315,20 @@ async function scrapeCycle(cycle) {
 
   for (const url of urls) {
     console.error(`  Fetching: ${url}`);
-    const html = await fetchPage(url);
-    if (!html) continue;
-
-    const entry = extractReadings(html, url);
+    const entry = extractReadings(await fetchPage(url, { keep: true }), url);
+    for (const r of Object.values(entry.readings)) {
+      if (r?.verseEnd !== "chapter-end") continue;
+      const last = await lastVerse(r.bookNumber, r.chapter);
+      r.verseEnd = last === r.verseStart ? null : last;
+    }
     entries.push(entry);
-
-    // Be nice to the server
-    await new Promise(r => setTimeout(r, 200));
   }
 
   return entries;
 }
 
 async function main() {
+  mkdirSync(PAGES_DIR, { recursive: true });
   const allEntries = [];
 
   for (const cycle of ["a", "b", "c"]) {
@@ -390,15 +364,14 @@ async function main() {
     }
   }
 
-  const unknownBooks = allEntries.flatMap(e =>
-    Object.values(e.readings)
-      .filter(r => r && r.bookNumber === 0)
-      .map(r => `${e.sundayId}: ${r.reference}`)
-  );
-  if (unknownBooks.length > 0) {
-    console.error(`\nUnresolved book references:`);
-    unknownBooks.forEach(r => console.error(`  ${r}`));
+  if (problems.length > 0) {
+    console.error(`\nNOT UNDERSTOOD — check by hand:`);
+    problems.forEach(p => console.error(`  ${p}`));
+    process.exitCode = 1;
   }
 }
 
-main().catch(console.error);
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

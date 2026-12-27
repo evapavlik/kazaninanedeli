@@ -2,8 +2,7 @@
  * Lekcionář CČSH — kazatelský cyklus A, B, C
  *
  * Zdroj: https://cyklus.ccsh.cz
- * Vygenerováno: 2026-04-16
- * Doplněno a ověřeno se zdrojem: 2026-12-27
+ * Vygenerováno: 2026-12-27
  *
  * Cyklus A = Matouš, B = Marek, C = Lukáš
  * Janovo evangelium je rozloženo přes všechny tři roky (zejm. velikonoční období)
@@ -90,11 +89,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 50,2",
+      reference: "Ž 50,2.5",
       bookNumber: 19,
       chapter: 50,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 5,
     },
       second: {
       label: "2. čtení",
@@ -288,11 +287,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 89,12",
+      reference: "Ž 89,12.15",
       bookNumber: 19,
       chapter: 89,
       verseStart: 12,
-      verseEnd: null,
+      verseEnd: 15,
     },
       second: {
       label: "2. čtení",
@@ -363,11 +362,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 86,12",
+      reference: "Ž 86,12.5",
       bookNumber: 19,
       chapter: 86,
-      verseStart: 12,
-      verseEnd: null,
+      verseStart: 5,
+      verseEnd: 12,
     },
       second: {
       label: "2. čtení",
@@ -404,11 +403,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 103,2",
+      reference: "Ž 103,2.5",
       bookNumber: 19,
       chapter: 103,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 5,
     },
       second: {
       label: "2. čtení",
@@ -650,10 +649,10 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 48,10-11",
+      reference: "Ž 48,10-11.9",
       bookNumber: 19,
       chapter: 48,
-      verseStart: 10,
+      verseStart: 9,
       verseEnd: 11,
     },
       second: {
@@ -896,11 +895,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 57,2",
+      reference: "Ž 57,2.4",
       bookNumber: 19,
       chapter: 57,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 4,
     },
       second: {
       label: "2. čtení",
@@ -978,11 +977,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 25,6",
+      reference: "Ž 25,6.2b.22",
       bookNumber: 19,
       chapter: 25,
-      verseStart: 6,
-      verseEnd: null,
+      verseStart: 2,
+      verseEnd: 22,
     },
       second: {
       label: "2. čtení",
@@ -1060,7 +1059,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 135,6",
+      reference: "Ž 135,6a",
       bookNumber: 19,
       chapter: 135,
       verseStart: 6,
@@ -1142,11 +1141,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Mt 27,11-54",
-      bookNumber: 40,
-      chapter: 27,
-      verseStart: 11,
-      verseEnd: 54,
+      reference: "Ž 69,21-22",
+      bookNumber: 19,
+      chapter: 69,
+      verseStart: 21,
+      verseEnd: 22,
     },
       second: {
       label: "2. čtení",
@@ -1265,11 +1264,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 118,1",
+      reference: "Ž 118,1.22-23",
       bookNumber: 19,
       chapter: 118,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 23,
     },
       second: {
       label: "2. čtení",
@@ -1305,11 +1304,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 139,18",
+      reference: "Ž 139,18.5-6",
       bookNumber: 19,
       chapter: 139,
-      verseStart: 18,
-      verseEnd: null,
+      verseStart: 5,
+      verseEnd: 18,
     },
       second: {
       label: "2. čtení",
@@ -1462,11 +1461,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 33,5-6",
+      reference: "Ž 66,1-2",
       bookNumber: 19,
-      chapter: 33,
-      verseStart: 5,
-      verseEnd: 6,
+      chapter: 66,
+      verseStart: 1,
+      verseEnd: 2,
     },
       second: {
       label: "2. čtení",
@@ -1503,11 +1502,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 98,1",
+      reference: "Ž 98,1.2",
       bookNumber: 19,
       chapter: 98,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 2,
     },
       second: {
       label: "2. čtení",
@@ -1544,11 +1543,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 66,8-9",
+      reference: "Ž 66,8-9.20",
       bookNumber: 19,
       chapter: 66,
       verseStart: 8,
-      verseEnd: 9,
+      verseEnd: 20,
     },
       second: {
       label: "2. čtení",
@@ -1626,11 +1625,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 27,7",
+      reference: "Ž 27,7.8.9",
       bookNumber: 19,
       chapter: 27,
       verseStart: 7,
-      verseEnd: null,
+      verseEnd: 9,
     },
       second: {
       label: "2. čtení",
@@ -1667,7 +1666,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 104,30-31",
+      reference: "Ž 104,30-31a",
       bookNumber: 19,
       chapter: 104,
       verseStart: 30,
@@ -1749,11 +1748,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 17,14",
+      reference: "Ž 17,14.16",
       bookNumber: 19,
       chapter: 17,
       verseStart: 14,
-      verseEnd: null,
+      verseEnd: 16,
     },
       second: {
       label: "2. čtení",
@@ -1906,11 +1905,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 25,16",
+      reference: "Ž 25,16.18",
       bookNumber: 19,
       chapter: 25,
       verseStart: 16,
-      verseEnd: null,
+      verseEnd: 18,
     },
       second: {
       label: "2. čtení",
@@ -1988,11 +1987,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 27,7",
+      reference: "Ž 27,7.9",
       bookNumber: 19,
       chapter: 27,
       verseStart: 7,
-      verseEnd: null,
+      verseEnd: 9,
     },
       second: {
       label: "2. čtení",
@@ -2070,11 +2069,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 34,12",
+      reference: "Ž 34,12.6",
       bookNumber: 19,
       chapter: 34,
-      verseStart: 12,
-      verseEnd: null,
+      verseStart: 6,
+      verseEnd: 12,
     },
       second: {
       label: "2. čtení",
@@ -2234,11 +2233,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 68,6-7",
+      reference: "Ž 68,6-7.36",
       bookNumber: 19,
       chapter: 68,
       verseStart: 6,
-      verseEnd: 7,
+      verseEnd: 36,
     },
       second: {
       label: "2. čtení",
@@ -2316,11 +2315,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 85,8",
+      reference: "Ž 85,8.1",
       bookNumber: 19,
       chapter: 85,
-      verseStart: 8,
-      verseEnd: null,
+      verseStart: 1,
+      verseEnd: 8,
     },
       second: {
       label: "2. čtení",
@@ -2398,11 +2397,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 86,1",
+      reference: "Ž 86,1a.2b-3",
       bookNumber: 19,
       chapter: 86,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 3,
     },
       second: {
       label: "2. čtení",
@@ -2439,11 +2438,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 86,3",
+      reference: "Ž 86,3.5",
       bookNumber: 19,
       chapter: 86,
       verseStart: 3,
-      verseEnd: null,
+      verseEnd: 5,
     },
       second: {
       label: "2. čtení",
@@ -2480,11 +2479,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 33,12",
+      reference: "Ž 33,12.6",
       bookNumber: 19,
       chapter: 33,
-      verseStart: 12,
-      verseEnd: null,
+      verseStart: 6,
+      verseEnd: 12,
     },
       second: {
       label: "2. čtení",
@@ -2521,11 +2520,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 122,1",
+      reference: "Ž 122,1.7",
       bookNumber: 19,
       chapter: 122,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 7,
     },
       second: {
       label: "2. čtení",
@@ -2726,11 +2725,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 17,6",
+      reference: "Ž 17,6.8",
       bookNumber: 19,
       chapter: 17,
       verseStart: 6,
-      verseEnd: null,
+      verseEnd: 8,
     },
       second: {
       label: "2. čtení",
@@ -3416,11 +3415,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 34,10",
+      reference: "Ž 34,10.11",
       bookNumber: 19,
       chapter: 34,
       verseStart: 10,
-      verseEnd: null,
+      verseEnd: 11,
     },
       second: {
       label: "2. čtení",
@@ -3450,11 +3449,11 @@ export const LECTIONARY: LectionaryEntry[] = [
       first: null,
       psalm: {
       label: "Žalm",
-      reference: "Ž 51,3",
+      reference: "Ž 51,3.19",
       bookNumber: 19,
       chapter: 51,
       verseStart: 3,
-      verseEnd: null,
+      verseEnd: 19,
     },
       second: {
       label: "2. čtení",
@@ -3532,11 +3531,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 119,23",
+      reference: "Ž 119,23.86",
       bookNumber: 19,
       chapter: 119,
       verseStart: 23,
-      verseEnd: null,
+      verseEnd: 86,
     },
       second: {
       label: "2. čtení",
@@ -3737,11 +3736,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 50,2",
+      reference: "Ž 50,2.5",
       bookNumber: 19,
       chapter: 50,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 5,
     },
       second: {
       label: "2. čtení",
@@ -3942,11 +3941,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 93,1",
+      reference: "Ž 93,1.2",
       bookNumber: 19,
       chapter: 93,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 2,
     },
       second: {
       label: "2. čtení",
@@ -4229,11 +4228,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 98,1",
+      reference: "Ž 98,1.2",
       bookNumber: 19,
       chapter: 98,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 2,
     },
       second: {
       label: "2. čtení",
@@ -4639,11 +4638,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 25,6",
+      reference: "Ž 25,6.2b.22",
       bookNumber: 19,
       chapter: 25,
-      verseStart: 6,
-      verseEnd: null,
+      verseStart: 2,
+      verseEnd: 22,
     },
       second: {
       label: "2. čtení",
@@ -4914,7 +4913,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     year: "B",
     sundayId: "b31",
     sundayName: "Bílá sobota  -  Vigilie Hodu Božího velikonočního",
-    seasonId: "christmas",
+    seasonId: "holy-week",
     readings: {
       first: {
       label: "1. čtení",
@@ -4926,11 +4925,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 36,8",
+      reference: "Ž 36,8.10",
       bookNumber: 19,
       chapter: 36,
       verseStart: 8,
-      verseEnd: null,
+      verseEnd: 10,
     },
       second: {
       label: "2. čtení",
@@ -5049,11 +5048,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 81,2",
+      reference: "Ž 81,2.5",
       bookNumber: 19,
       chapter: 81,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 5,
     },
       second: {
       label: "2. čtení",
@@ -5090,11 +5089,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 33,5",
+      reference: "Ž 33,5b-6a",
       bookNumber: 19,
       chapter: 33,
       verseStart: 5,
-      verseEnd: null,
+      verseEnd: 6,
     },
       second: {
       label: "2. čtení",
@@ -5172,11 +5171,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 98,1",
+      reference: "Ž 98,1.2",
       bookNumber: 19,
       chapter: 98,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 2,
     },
       second: {
       label: "2. čtení",
@@ -5295,11 +5294,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 27,7",
+      reference: "Ž 27,7.8.9",
       bookNumber: 19,
       chapter: 27,
       verseStart: 7,
-      verseEnd: null,
+      verseEnd: 9,
     },
       second: {
       label: "2. čtení",
@@ -5500,11 +5499,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 34,4",
+      reference: "Ž 34,4.9a",
       bookNumber: 19,
       chapter: 34,
       verseStart: 4,
-      verseEnd: null,
+      verseEnd: 9,
     },
       second: {
       label: "2. čtení",
@@ -5582,11 +5581,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 55,17-18",
+      reference: "Ž 55,17-18.23",
       bookNumber: 19,
       chapter: 55,
       verseStart: 17,
-      verseEnd: 18,
+      verseEnd: 23,
     },
       second: {
       label: "2. čtení",
@@ -5623,11 +5622,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 27,1",
+      reference: "Ž 27,1.2b",
       bookNumber: 19,
       chapter: 27,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 2,
     },
       second: {
       label: "2. čtení",
@@ -5664,11 +5663,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 27,7",
+      reference: "Ž 27,7.9",
       bookNumber: 19,
       chapter: 27,
       verseStart: 7,
-      verseEnd: null,
+      verseEnd: 9,
     },
       second: {
       label: "2. čtení",
@@ -5787,11 +5786,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 48,2",
+      reference: "Ž 48,2.4",
       bookNumber: 19,
       chapter: 48,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 4,
     },
       second: {
       label: "2. čtení",
@@ -5992,11 +5991,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 148,7",
+      reference: "Ž 148,7.11-13",
       bookNumber: 19,
       chapter: 148,
       verseStart: 7,
-      verseEnd: null,
+      verseEnd: 13,
     },
       second: {
       label: "2. čtení",
@@ -6361,7 +6360,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 130,1-2",
+      reference: "Ž 130,1-2a",
       bookNumber: 19,
       chapter: 130,
       verseStart: 1,
@@ -6525,7 +6524,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 88,2-3",
+      reference: "Ž 88,2-3a",
       bookNumber: 19,
       chapter: 88,
       verseStart: 2,
@@ -6771,11 +6770,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 87,3",
+      reference: "Ž 87,3.5",
       bookNumber: 19,
       chapter: 87,
       verseStart: 3,
-      verseEnd: null,
+      verseEnd: 5,
     },
       second: {
       label: "2. čtení",
@@ -7638,11 +7637,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Lk 2,41-52",
-      bookNumber: 42,
-      chapter: 2,
-      verseStart: 41,
-      verseEnd: 52,
+      reference: "Ž 84,2-3",
+      bookNumber: 19,
+      chapter: 84,
+      verseStart: 2,
+      verseEnd: 3,
     },
       second: {
       label: "2. čtení",
@@ -7959,11 +7958,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 44,2",
+      reference: "Ž 44,2.27",
       bookNumber: 19,
       chapter: 44,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 27,
     },
       second: {
       label: "2. čtení",
@@ -8123,7 +8122,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 18,2-3",
+      reference: "Ž 18,2-3a",
       bookNumber: 19,
       chapter: 18,
       verseStart: 2,
@@ -8287,11 +8286,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 25,6",
+      reference: "Ž 25,6.2b.22",
       bookNumber: 19,
       chapter: 25,
-      verseStart: 6,
-      verseEnd: null,
+      verseStart: 2,
+      verseEnd: 22,
     },
       second: {
       label: "2. čtení",
@@ -8731,11 +8730,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 33,5",
+      reference: "Ž 33,5b-6a",
       bookNumber: 19,
       chapter: 33,
       verseStart: 5,
-      verseEnd: null,
+      verseEnd: 6,
     },
       second: {
       label: "2. čtení",
@@ -8813,11 +8812,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 98,1",
+      reference: "Ž 98,1.2",
       bookNumber: 19,
       chapter: 98,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 2,
     },
       second: {
       label: "2. čtení",
@@ -8936,11 +8935,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 27,7",
+      reference: "Ž 27,7.8.9",
       bookNumber: 19,
       chapter: 27,
       verseStart: 7,
-      verseEnd: null,
+      verseEnd: 9,
     },
       second: {
       label: "2. čtení",
@@ -9127,11 +9126,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 81,11",
+      reference: "Ž 81,11.17b",
       bookNumber: 19,
       chapter: 81,
       verseStart: 11,
-      verseEnd: null,
+      verseEnd: 17,
     },
       second: {
       label: "2. čtení",
@@ -9168,7 +9167,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 18,2-3",
+      reference: "Ž 18,2-3a",
       bookNumber: 19,
       chapter: 18,
       verseStart: 2,
@@ -9209,11 +9208,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 25,16",
+      reference: "Ž 25,16.18",
       bookNumber: 19,
       chapter: 25,
       verseStart: 16,
-      verseEnd: null,
+      verseEnd: 18,
     },
       second: {
       label: "2. čtení",
@@ -9332,11 +9331,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 31,24",
+      reference: "Ž 31,24.25",
       bookNumber: 19,
       chapter: 31,
       verseStart: 24,
-      verseEnd: null,
+      verseEnd: 25,
     },
       second: {
       label: "2. čtení",
@@ -9414,11 +9413,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 48,14",
+      reference: "Ž 48,14b-15",
       bookNumber: 19,
       chapter: 48,
       verseStart: 14,
-      verseEnd: null,
+      verseEnd: 15,
     },
       second: {
       label: "2. čtení",
@@ -9455,11 +9454,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 17,8-2",
+      reference: "Ž 17,8.2",
       bookNumber: 19,
       chapter: 17,
-      verseStart: 8,
-      verseEnd: 2,
+      verseStart: 2,
+      verseEnd: 8,
     },
       second: {
       label: "2. čtení",
@@ -9776,11 +9775,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 119,137",
+      reference: "Ž 119,137.124a",
       bookNumber: 19,
       chapter: 119,
-      verseStart: 137,
-      verseEnd: null,
+      verseStart: 124,
+      verseEnd: 137,
     },
       second: {
       label: "2. čtení",
@@ -10145,7 +10144,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 88,2-3",
+      reference: "Ž 88,2-3a",
       bookNumber: 19,
       chapter: 88,
       verseStart: 2,
@@ -10186,11 +10185,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 19,5",
+      reference: "Ž 19,5c.6a-7",
       bookNumber: 19,
       chapter: 19,
       verseStart: 5,
-      verseEnd: null,
+      verseEnd: 7,
     },
       second: {
       label: "2. čtení",
@@ -10227,11 +10226,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 72,8",
+      reference: "Ž 72,8.11",
       bookNumber: 19,
       chapter: 72,
       verseStart: 8,
-      verseEnd: null,
+      verseEnd: 11,
     },
       second: {
       label: "2. čtení",
@@ -10500,11 +10499,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 79,1",
+      reference: "Ž 79,1.11",
       bookNumber: 19,
       chapter: 79,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 11,
     },
       second: {
       label: "2. čtení",
@@ -10650,11 +10649,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       psalm: {
       label: "Žalm",
-      reference: "Ž 133,1",
+      reference: "Ž 133,1.3b",
       bookNumber: 19,
       chapter: 133,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 3,
     },
       second: {
       label: "2. čtení",
