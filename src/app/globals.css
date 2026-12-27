@@ -23,6 +23,52 @@
   --color-border-strong: #d0c4b4;
 }
 
+/* Join the character sets declared in fonts.ts back into one family each. */
+body {
+  --font-lora: var(--font-lora-latin), var(--font-lora-latin-ext), var(--font-lora-symbols), var(--font-lora-math), "Lora Fallback";
+  --font-jakarta: var(--font-jakarta-latin), var(--font-jakarta-latin-ext), "DM Sans Fallback";
+  --font-cormorant: var(--font-cormorant-latin), var(--font-cormorant-latin-ext), "Cormorant Garamond Fallback";
+  --font-literata: var(--font-literata-latin), var(--font-literata-latin-ext), var(--font-literata-greek), var(--font-literata-greek-ext), "Literata Fallback";
+}
+
+/* System fonts scaled to the metrics of ours, so text does not jump while the
+   real fonts load. Same values next/font/google used to generate. */
+@font-face {
+  font-family: "Lora Fallback";
+  src: local("Times New Roman");
+  ascent-override: 87.33%;
+  descent-override: 23.78%;
+  line-gap-override: 0.0%;
+  size-adjust: 115.2%;
+}
+
+@font-face {
+  font-family: "DM Sans Fallback";
+  src: local("Arial");
+  ascent-override: 94.9%;
+  descent-override: 29.66%;
+  line-gap-override: 0.0%;
+  size-adjust: 104.53%;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond Fallback";
+  src: local("Times New Roman");
+  ascent-override: 95.27%;
+  descent-override: 29.59%;
+  line-gap-override: 0.0%;
+  size-adjust: 96.98%;
+}
+
+@font-face {
+  font-family: "Literata Fallback";
+  src: local("Times New Roman");
+  ascent-override: 99.62%;
+  descent-override: 26.07%;
+  line-gap-override: 0.0%;
+  size-adjust: 118.15%;
+}
+
 body {
   background: #faf8f5;
   color: #1f1a16;

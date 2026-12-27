@@ -1,38 +1,9 @@
 import type { Metadata } from "next";
-import { Lora, DM_Sans, Cormorant_Garamond, Literata } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-const lora = Lora({
-  variable: "--font-lora",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "600", "700"],
-  style: ["normal", "italic"],
-});
-
-// The interface typeface. DM Sans reads cleanly at the small sizes the chrome
-// uses and stays out of the way of Literata, which carries the scripture.
-const jakarta = DM_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "600"],
-  style: ["normal", "italic"],
-});
-
-const literata = Literata({
-  variable: "--font-literata",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-});
 
 export const metadata: Metadata = {
   title: {
@@ -52,7 +23,7 @@ export default function RootLayout({
   return (
     <html lang="cs">
       <body
-        className={`${lora.variable} ${jakarta.variable} ${cormorant.variable} ${literata.variable} font-jakarta antialiased`}
+        className={`${fontVariables} font-jakarta antialiased`}
       >
         <div className="flex min-h-screen flex-col">
           <Header />
