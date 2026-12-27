@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import HomeHeader from "@/components/home/HomeHeader";
+import WriteButton from "@/components/write/WriteButton";
 import { phases } from "@/data/phases";
 import { formatCzechDate, useSunday } from "@/hooks/useSunday";
 import type { SundayMeta } from "@/lib/sunday-storage";
@@ -110,6 +111,7 @@ export default function GuideShell({ season, calendarSunday, children }: GuideSh
             <Link href="/">Úvod</Link>
             <Link href="/metodika">Metodika</Link>
             <Link href="/o-projektu">O projektu</Link>
+            <WriteButton />
           </nav>
         </div>
       </footer>

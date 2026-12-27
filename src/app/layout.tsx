@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import WriteToMe from "@/components/write/WriteToMe";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <Footer />
         </div>
+        <WriteToMe />
         <Analytics />
       </body>
     </html>

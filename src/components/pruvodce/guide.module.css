@@ -212,8 +212,8 @@
 
 .footer { background: var(--deep); color: #fff; margin-top: 60px; }
 .footer .wrap { padding-block: 30px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: 15px; }
-.footer a { text-decoration: underline; text-underline-offset: 3px; }
-.footer nav { display: flex; gap: 20px; }
+.footer a, .footer button { text-decoration: underline; text-underline-offset: 3px; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 
 @media (max-width: 960px) {
   .cols, .gbody { grid-template-columns: minmax(0, 1fr); gap: 30px; }

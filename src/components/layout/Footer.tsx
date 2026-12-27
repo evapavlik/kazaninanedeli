@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import WriteButton from "@/components/write/WriteButton";
 import { hasOwnChrome } from "./nav-links";
 
 export default function Footer() {
@@ -29,6 +30,7 @@ export default function Footer() {
             <Link href="/zdroje" className="transition-colors hover:text-white/80">
               Zdroje
             </Link>
+            <WriteButton className="cursor-pointer transition-colors hover:text-white/80" />
           </nav>
         </div>
       </div>

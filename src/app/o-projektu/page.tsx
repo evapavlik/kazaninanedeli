@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-
-const AUTHOR_EMAIL = "eva.pavlik@gmail.com";
-const AUTHOR_NAME = "Eva Debora Pavl\u00EDkov\u00E1";
+import { AUTHOR_EMAIL, AUTHOR_NAME } from "@/lib/author";
 
 export default function OProjektuPage() {
   const [photoLoaded, setPhotoLoaded] = useState(true);

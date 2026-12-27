@@ -134,7 +134,7 @@
 .footer { background: var(--deep); color: #fff; }
 .footer .wrap { padding-block: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 48px; font-size: 15px; }
 .footer p { max-width: 36em; }
-.footer a { text-decoration: underline; text-underline-offset: 3px; }
+.footer a, .footer button { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 960px) {
   .cols { grid-template-columns: 1fr; gap: 32px; }

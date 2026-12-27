@@ -6,6 +6,7 @@ import HomeHeader from "@/components/home/HomeHeader";
 import PhaseArt from "@/components/home/PhaseArt";
 import StartLink from "@/components/home/StartLink";
 import SundayText from "@/components/home/SundayText";
+import WriteButton from "@/components/write/WriteButton";
 import s from "@/components/home/home.module.css";
 import { phases } from "@/data/phases";
 import { getHomeSeason, getHomeSunday } from "@/lib/home-sunday";
@@ -149,7 +150,8 @@ export default async function Home() {
         <div className={s.wrap}>
           <p>
             Barva stránky se řídí církevním rokem. {season.sentence} Aplikace je ve{" "}
-            <Link href="/o-projektu">zkušebním provozu</Link>.
+            <Link href="/o-projektu">zkušebním provozu</Link>. Něco ti chybí?{" "}
+            <WriteButton />.
           </p>
           <p>
             Texty vycházejí z monografie <Link href="/zdroje">Liguš / Butta / Kolář: Kazatelství v kontextu tradice a přítomnosti</Link>{" "}
