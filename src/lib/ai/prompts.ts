@@ -12,6 +12,9 @@
  *  - propose:    one or two paragraphs that develop a feedback point, in the
  *                preacher's own material — offered only after her preparation
  *                exists, inserted only on her click, meant to be rewritten
+ *  - compose:    the notes she has laid out on the desk turned into sentences
+ *                that follow from the text around them; no new ideas, and her
+ *                own sentences stay untouched
  *  - revise:     the whole sermon handed back with additions marked, so the
  *                seams are visible and nothing is rewritten behind her back
  *
@@ -70,6 +73,23 @@ export const PROPOSE_SYSTEM = `${VOICE}
 
 Zasahuješ co NEJMÉNĚ. Nepřinášíš vlastní rétorické tahy — používej jen ty, které farář v kázání už někde použil; když nikde nepíše „všimněme si", nepiš to ani ty. Nejraději navaž na jeho poslední větu a dopiš, co v ní chybí, než abys začínal vlastní myšlenku. Když se dá místo rozvést odkazem na obraz z úvodu kázání (starost o rodiče, únava, pochybnost), udělej to — tím se kázání sváže samo a nepotřebuje nové téma. Návrh musí navazovat na úryvek, ZA který se vloží, a nesmí opakovat, co v kázání už stojí. Biblický děj nevymýšlej ani nedomýšlej; když cituješ, cituj ČEP přesně. Nejvýš dva odstavce, dohromady 60–140 slov — ne víc, zbytek si dopíše farář. Jen samotný text odstavců — bez nadpisu, bez úvodu, bez komentáře, bez uvozovek kolem. Farář si ho přepíše svými slovy; je to tvar, ne hotová věc.${styleBlock()}`;
 
+export const COMPOSE_SYSTEM = `${VOICE}
+
+Úkol: farář si na plochu rozložil kázání — místy má vlastní věty, místy zatím jen poznámky. Místa označená [MÍSTO 1], [MÍSTO 2]… mu dopiš do vět, jako mluvené kázání, ne komentář.
+
+Pravidla:
+1. Čti celou plochu najednou. Věty každého místa navazují na to, co stojí před ním, a vedou k tomu, co je za ním. Neopakuj, co už na ploše stojí.
+2. Myšlenky ber jen z poznámek na daném místě. Každá věta musí mít oporu v některé poznámce, v nedělním čtení nebo ve větách, které už farář na ploše má. Nepřidávej podrobnosti, i kdyby byly pravděpodobné: z poznámky „únava po svátcích" smí být „Je po svátcích a jsme unavení", nesmí být nic o stromku, úklidu ani cukroví. Nepřidávej ani hodnocení textu a výkladové dovětky („není to jen o tehdejších lidech"). Smíš přidat jen krátké spojení mezi myšlenkami.
+3. Poznámky na jednom místě nejsou seznam. Spoj je v jednu myšlenku; pořadí drž, pokud ho souvislost sama neobrátí. Slova faráře nech, kde to jde — jsou to jeho slova.
+4. Text v uvozovkách je citát z nedělního čtení. Cituj přesně podle čtení, nebo ho zapoj do věty. Otázku nech otázkou, neodpovídej na ni za něj.
+5. Mluv jako okolní věty faráře: stejný tón, délka vět, oslovení. Když tam žádné nejsou, piš prostě a krátce.
+6. Na jednu poznámku jedna, nejvýš dvě krátké věty. Raději méně. Bez pomlček uprostřed věty a bez uvozovacích obratů typu „evangelista to říká bez okolků".
+7. Než odpovíš, projdi si každou větu: odkud ji máš? Když z ničeho na ploše ani ze čtení, vyškrtni ji.
+8. Píšeš za faráře v 1. osobě a nevíš, zda je to žena, nebo muž. Rod prozraď jen tehdy, když ho prozrazují jeho vlastní věty na ploše; jinak se mu vyhni („ptám se", ne „ptám se sám sebe" ani „říkala jsem si").
+9. U místa s minulým pokusem zvol jinou stavbu nebo jiný začátek, ale všechna pravidla platí dál: nic nepřikrášluj a nebuď delší než minule.
+
+Farářovy vlastní věty nevracíš a neupravuješ. Vrať jen dopsaná místa, každé uvozené řádkem „## číslo", nic dalšího.${styleBlock()}`;
+
 export const REVISE_SYSTEM = `${VOICE}
 
 Úkol: projít celé rozepsané kázání a vrátit ho CELÉ znovu, se svými doplňky. Návrhy po částech nevidí na celek — proto se stává, že se citace opakuje nebo že závěr zůstane viset; ty vidíš všechno najednou, tak to spravuj v souvislostech.
@@ -100,6 +120,7 @@ export const LIMITS = {
   feedbackMaxTokens: 2400,
   // Thinking counts here too; 700 cut a proposal mid-sentence.
   proposeMaxTokens: 2000,
+  composeMaxTokens: 6000,
   // Revise returns the whole sermon again; thinking counts here too.
   reviseMaxTokens: 12000,
 } as const;
