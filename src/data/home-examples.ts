@@ -57,7 +57,7 @@ export const homeExamples: Record<string, HomeExample[]> = {
     { category: "keyword", quote: "rádi bychom viděli Ježíše", note: "S touhle prosbou přicházejí lidé i v neděli. Uvidí ho?" },
     { category: "actor", quote: "byli Řekové", note: "Ptají se ti zvenčí. Kdo jsou dnes moji Řekové?" },
   ],
-  // Květná neděle, Mk 14,1-15
+  // Květná neděle, Mk 14,1-15,47
   b28: [
     { category: "tension", quote: "Jen ne při svátečním shromáždění", note: "Bojí se lidí, ne Boha. A čeho se bojím já?" },
     { category: "question", quote: "jak by se Ježíše lstí zmocnili", note: "Proč lstí, když učil veřejně?" },

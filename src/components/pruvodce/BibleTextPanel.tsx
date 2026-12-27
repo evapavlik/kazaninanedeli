@@ -14,10 +14,7 @@ import ReadingTabs from "./ReadingTabs";
 import TermAnswer from "./TermAnswer";
 import s from "./guide.module.css";
 import {
-  fetchChapter,
-  formatReference,
   parseReferenceForApi,
-  verseInReference,
   type BibleTranslation,
   TRANSLATION_LABELS,
 } from "@/lib/getbible";
@@ -516,32 +513,13 @@ function LectionarySuggestion({
     setLoadingKey(r.reference);
     setError(null);
     try {
-      const chapter = await fetchChapter(r.bookNumber, r.chapter, "cep");
-      if (!chapter) {
+      const text = await fetchLectionaryText(r);
+      if (!text) {
         setError(`Nepoda\u0159ilo se na\u010d\u00EDst ${r.reference} z \u010CEP.`);
         setLoadingKey(null);
         return;
       }
-
-      // Filter by the reference string, which can carry a discontinuous
-      // pericope ("Ez 18,1.29-32") that verseStart/verseEnd cannot express —
-      // the range would either truncate it or pull in the whole gap. Fall back
-      // to the range only when the reference doesn't parse.
-      const parsed = parseReferenceForApi(r.reference);
-      const versesToUse = chapter.verses.filter((v) => {
-        if (parsed && parsed.segments.length > 0) return verseInReference(v.verse, parsed);
-        if (r.verseStart === null || r.verseStart === undefined) return true;
-        if (v.verse < r.verseStart) return false;
-        if (r.verseEnd !== null && r.verseEnd !== undefined && v.verse > r.verseEnd) return false;
-        return true;
-      });
-
-      const text = versesToUse.map((v) => v.text).join(" ");
-      // Keep the lectionary's own reference when it is richer than a range.
-      const ref = parsed && parsed.segments.length > 1
-        ? r.reference
-        : formatReference(r.bookNumber, r.chapter, r.verseStart, r.verseEnd);
-      onApply(ref, text, "cep");
+      onApply(r.reference, text, "cep");
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Chyba p\u0159i na\u010D\u00EDt\u00E1n\u00ED textu."
