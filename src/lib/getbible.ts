@@ -241,13 +241,24 @@ export interface ParsedReference {
    * Empty array = whole chapter.
    */
   segments: VerseSegment[];
+  /**
+   * Where the reading goes on in a later chapter: "Iz 52,13-53,12" keeps
+   * 52,13–end above and 53,1–12 here. Tools that work with one chapter use the
+   * first one; the text of the reading itself needs both.
+   */
+  continuation: { chapter: number; segments: VerseSegment[] } | null;
 }
+
+/** End of a run that goes on to the last verse of the chapter, whatever it is. */
+const CHAPTER_END = 999;
 
 /**
  * Parse a Czech Bible reference into book number, chapter, and verse segments.
  * E.g. "Mk 4,1-20"            \u2192 segments [{1,20}]
  *      "Mt 13,31-33.44-52"    \u2192 segments [{31,33},{44,52}]
  *      "Sk 2,14a.36-41"       \u2192 segments [{14,14},{36,41}] (letter suffixes ignored)
+ *      "Iz 52,13-53,12"       \u2192 segments [{13,end}], continuation 53 [{1,12}]
+ *      "1Pt 4,12-14; 5,6-11"  \u2192 segments [{12,14}], continuation 5 [{6,11}]
  *      "\u017D 23"                   \u2192 segments [] (whole chapter)
  */
 export function parseReferenceForApi(raw: string): ParsedReference | null {
@@ -288,13 +299,33 @@ export function parseReferenceForApi(raw: string): ParsedReference | null {
   // granularity is all the chapter APIs can serve. Unparseable pieces are
   // skipped rather than failing the whole reference.
   const segments: VerseSegment[] = [];
+  const nextSegments: VerseSegment[] = [];
+  let current = segments;
+  let nextChapter = chapter + 1;
   if (verseExpr) {
-    for (const piece of verseExpr.split(".")) {
-      const m = piece.trim().match(/(\d+)[a-c]?(?:\s*[-\u2013\u2014]\s*(\d+)[a-c]?)?/i);
+    for (const raw of verseExpr.split(/\.|(?=;)/)) {
+      const afterSemicolon = raw.startsWith(";");
+      let piece = raw.replace(/^;/, "").trim();
+      // "13-5,1" runs into the next chapter, "; 5,6-11" starts in a later one.
+      // Without the semicolon only the directly following chapter counts, so
+      // "5-8, 10" stays a list of verses.
+      const into = piece.match(/^(?:(\d+)[a-c]?\s*[-\u2013\u2014]\s*)?(\d+)\s*,\s*(\d.*)$/i);
+      const intoChapter = into ? parseInt(into[2], 10) : 0;
+      if (
+        into &&
+        current === segments &&
+        (intoChapter === chapter + 1 || (afterSemicolon && !into[1] && intoChapter > chapter))
+      ) {
+        nextChapter = intoChapter;
+        if (into[1]) segments.push({ start: parseInt(into[1], 10), end: CHAPTER_END });
+        current = nextSegments;
+        piece = into[1] ? `1-${into[3]}` : into[3];
+      }
+      const m = piece.match(/(\d+)[a-c]?(?:\s*[-\u2013\u2014]\s*(\d+)[a-c]?)?/i);
       if (!m) continue;
       const start = parseInt(m[1], 10);
       const end = m[2] ? parseInt(m[2], 10) : start;
-      segments.push({ start, end: Math.max(start, end) });
+      current.push({ start, end: Math.max(start, end) });
     }
     segments.sort((a, b) => a.start - b.start);
   }
@@ -305,6 +336,7 @@ export function parseReferenceForApi(raw: string): ParsedReference | null {
     verseStart: segments.length ? segments[0].start : null,
     verseEnd: segments.length ? segments[segments.length - 1].end : null,
     segments,
+    continuation: nextSegments.length ? { chapter: nextChapter, segments: nextSegments } : null,
   };
 }
 
