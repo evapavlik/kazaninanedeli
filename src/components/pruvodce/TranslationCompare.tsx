@@ -6,7 +6,6 @@ import {
   parseReferenceForApi,
   verseInReference,
   fetchChapter,
-  fetchChapterBolls,
   fetchChapterHelloAo,
   isOldTestament,
   type BibleChapter,
@@ -47,7 +46,7 @@ interface TranslationOption {
   /** Hebrew or Greek — the source text, set in a serif face and (for Hebrew) RTL. */
   isOriginal?: boolean;
   ntOnly?: boolean;
-  credit?: React.ReactNode;
+  credit?: (isOT: boolean) => React.ReactNode;
 }
 
 /**
@@ -60,7 +59,7 @@ const OPTIONS: TranslationOption[] = [
     label: () => "ČEP",
     about: "text tvé přípravy",
     load: (r) => fetchChapter(r.bookNumber, r.chapter, "cep"),
-    credit: "Český ekumenický překlad © Česká biblická společnost",
+    credit: () => "Český ekumenický překlad © Česká biblická společnost",
   },
   {
     key: "bkr",
@@ -73,7 +72,7 @@ const OPTIONS: TranslationOption[] = [
     label: () => "Bible 21",
     about: "dnešní čeština",
     load: (r) => fetchChapterHelloAo(r.bookNumber, r.chapter, "b21"),
-    credit: (
+    credit: () => (
       <>
         {`Bible, překlad 21. století © Biblion, z. s., `}
         <LicenseLink href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</LicenseLink>
@@ -86,7 +85,7 @@ const OPTIONS: TranslationOption[] = [
     about: "volné převyprávění",
     ntOnly: true,
     load: (r) => fetchChapterHelloAo(r.bookNumber, r.chapter, "snc"),
-    credit: (
+    credit: () => (
       <>
         {`Biblica® Open Slovo na cestu © Biblica, Inc., `}
         <LicenseLink href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</LicenseLink>
@@ -98,7 +97,9 @@ const OPTIONS: TranslationOption[] = [
     label: (isOT) => (isOT ? "Hebrejsky" : "Řecky"),
     about: "původní jazyk",
     isOriginal: true,
-    load: (r, isOT) => fetchChapterBolls(r.bookNumber, r.chapter, isOT ? "WLC" : "TR"),
+    load: (r, isOT) => fetchChapterHelloAo(r.bookNumber, r.chapter, isOT ? "wlc" : "textusreceptus"),
+    credit: (isOT) =>
+      isOT ? "Hebrejsky: masoretský text, *psané a (čtené) znění" : "Řecky: Textus receptus",
   },
 ];
 
@@ -453,7 +454,7 @@ export default function TranslationCompare({
                 </p>
               )}
 
-              <Credits options={selected.filter((o) => !failed.includes(o))} />
+              <Credits options={selected.filter((o) => !failed.includes(o))} isOT={isOT} />
             </>
           )}
       </div>
@@ -546,7 +547,7 @@ function LicenseLink({ href, children }: { href: string; children: string }) {
 }
 
 /** Attribution the licences ask for — only for what is on screen. */
-function Credits({ options }: { options: TranslationOption[] }) {
+function Credits({ options, isOT }: { options: TranslationOption[]; isOT: boolean }) {
   const credited = options.filter((o) => o.credit);
   if (credited.length === 0) return null;
   return (
@@ -554,7 +555,7 @@ function Credits({ options }: { options: TranslationOption[] }) {
       {credited.map((o, i) => (
         <span key={o.key}>
           {i > 0 && " · "}
-          {o.credit}
+          {o.credit?.(isOT)}
         </span>
       ))}
     </p>
