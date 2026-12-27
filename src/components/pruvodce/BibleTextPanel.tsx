@@ -9,6 +9,7 @@ import { useSunday, useReadingSlot } from "@/hooks/useSunday";
 import { annotationsKey, type ReadingKey } from "@/lib/sunday-storage";
 import { annotationCategories } from "@/data/annotation-categories";
 import type { LectionaryReading } from "@/data/lectionary";
+import { fetchLectionaryText } from "@/lib/lectionary-text";
 import AnnotatedTextDisplay from "./AnnotatedTextDisplay";
 import BreathingPractice from "./BreathingPractice";
 import ReadingTabs from "./ReadingTabs";
@@ -29,24 +30,6 @@ const TEXT_SOURCE_LABELS: Record<TextSource, string> = {
   ...TRANSLATION_LABELS,
   custom: "Vlastn\u00ED vklad",
 };
-
-/**
- * ČEP text for a lectionary reading, filtered by the parsed reference so a
- * discontinuous pericope ("Ez 18,1.29-32") stays exact. Null when the chapter
- * couldn't be fetched.
- */
-async function fetchLectionaryText(lect: LectionaryReading): Promise<string | null> {
-  const chapter = await fetchChapter(lect.bookNumber, lect.chapter, "cep");
-  if (!chapter) return null;
-  const parsed = parseReferenceForApi(lect.reference);
-  const verses = chapter.verses.filter((v) => {
-    if (parsed && parsed.segments.length > 0) return verseInReference(v.verse, parsed);
-    if (v.verse < lect.verseStart) return false;
-    if (lect.verseEnd !== null && v.verse > lect.verseEnd) return false;
-    return true;
-  });
-  return verses.map((v) => v.text).join(" ");
-}
 
 /**
  * Readings auto-loaded before the Supabase-by-position bug was fixed may hold

@@ -78,18 +78,6 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Fade-up animation */
-.fade-up {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.65s ease, transform 0.65s ease;
-}
-
-.fade-up.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 /* Guide bar pulse — draws attention on first load */
 @keyframes guideBarPulse {
   0% { border-top-color: var(--color-border); box-shadow: 0 -2px 16px rgba(0,0,0,0.06); }

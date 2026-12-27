@@ -1,6 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function Footer() {
+  // The home page closes with its own footer in the colour of the season.
+  if (usePathname() === "/") return null;
+
   return (
     <footer className="bg-[#1f1a16]">
       <div className="mx-auto max-w-5xl px-6 py-10 md:px-12">
