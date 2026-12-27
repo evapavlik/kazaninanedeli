@@ -33,6 +33,7 @@
 .page .band :focus-visible, .page .footer :focus-visible { outline-color: currentColor; }
 .page button { cursor: pointer; }
 .page button:disabled { cursor: default; }
+.top { position: absolute; top: 0; left: 0; width: 1px; height: 1px; }
 .wrap { max-width: 1160px; margin: 0 auto; padding-inline: 32px; }
 .btn { display: inline-block; border-radius: 6px; padding: 12px 22px; font-weight: 600; background: var(--accent); color: #fff; }
 .btn:hover { background: var(--deep); }
@@ -212,8 +213,8 @@
 
 .footer { background: var(--deep); color: #fff; margin-top: 60px; }
 .footer .wrap { padding-block: 30px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: 15px; }
-.footer a { text-decoration: underline; text-underline-offset: 3px; }
-.footer nav { display: flex; gap: 20px; }
+.footer a, .footer button { text-decoration: underline; text-underline-offset: 3px; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 
 @media (max-width: 960px) {
   .cols, .gbody { grid-template-columns: minmax(0, 1fr); gap: 30px; }

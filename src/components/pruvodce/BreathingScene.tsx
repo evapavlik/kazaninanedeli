@@ -187,6 +187,7 @@ export default function BreathingScene({ sundayName }: { sundayName?: string }) 
   return (
     <div
       className={`${s.calm} ${phase === "inhale" || phase === "hold" ? s.in : ""}`}
+      data-breathing={phase ? "" : undefined}
       style={{ "--t": phase === "exhale" ? `${EXHALE}s` : `${INHALE}s` } as React.CSSProperties}
     >
       <Scene id={current.id} />
