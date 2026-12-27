@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { ACTIVE_READING_KEY, annotationsKey, type ReadingKey } from "@/lib/sunday-storage";
 import {
   parseReferenceForApi,
   getBibleHubInterlinearUrl,
@@ -28,23 +29,9 @@ interface OriginalLanguagesPanelProps {
 export default function OriginalLanguagesPanel({
   reference,
 }: OriginalLanguagesPanelProps) {
-  const [keywords, setKeywords] = useState<PositionedAnnotation[]>([]);
-
-  // Read keyword annotations from localStorage
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("kazani-annotations");
-      if (stored) {
-        const data = JSON.parse(stored);
-        const kw = (data.annotations || []).filter(
-          (a: PositionedAnnotation) => a.category === "keyword"
-        );
-        setKeywords(kw);
-      }
-    } catch {
-      // ignore parse errors
-    }
-  }, []);
+  const [active] = useLocalStorage<ReadingKey>(ACTIVE_READING_KEY, "gospel");
+  const [store] = useLocalStorage<{ annotations?: PositionedAnnotation[] } | null>(annotationsKey(active), null);
+  const keywords = (store?.annotations ?? []).filter((a) => a.category === "keyword");
 
   const parsed = parseReferenceForApi(reference);
   if (!parsed) return null;
@@ -56,20 +43,17 @@ export default function OriginalLanguagesPanel({
   const langIcon = isOT ? "\u05D0" : "\u03B1";
 
   return (
-    <div className="rounded-lg border border-sage/20 bg-sage-pale/30 p-4">
+    <div>
       {/* Header */}
       <div className="mb-3 flex items-center gap-2">
-        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-brick/10 text-[12px] font-bold text-brick">
-          {`1`}
-        </span>
-        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-sage/10 text-[14px] font-semibold text-sage">
+        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-sage/10 text-[15px] font-semibold text-sage">
           {langIcon}
         </span>
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-sage/70">
+          <p className="text-[14px] font-semibold text-sage/70">
             {`Kl\u00ED\u010Dov\u00E1 slova v origin\u00E1le`}
           </p>
-          <p className="text-[12px] text-text-muted">
+          <p className="text-[14px] text-text-muted">
             {`Text je v `}{isOT ? `hebrej\u0161tin\u011B` : `\u0159e\u010Dtin\u011B`}{` \u2014 prozkoumej v\u00FDznam slov`}
           </p>
         </div>
@@ -90,10 +74,10 @@ export default function OriginalLanguagesPanel({
             </svg>
           </span>
           <div className="flex-1">
-            <p className="text-[12px] font-semibold text-text">
+            <p className="text-[14px] font-semibold text-text">
               {`Interline\u00E1rn\u00ED Bible`}
             </p>
-            <p className="text-[12px] text-text-muted">
+            <p className="text-[14px] text-text-muted">
               {`Slovo po slov\u011B: \u010De\u0161tina \u2194 ${langLabel}`}
             </p>
           </div>
@@ -106,8 +90,8 @@ export default function OriginalLanguagesPanel({
       {/* Keywords from annotations */}
       {keywords.length > 0 && (
         <div className="mb-3">
-          <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-text-light">
-            {`Tvoje kl\u00ED\u010Dov\u00E1 slova z kroku 2`}
+          <p className="mb-2 text-[14px] font-semibold text-text-light">
+            {`Tvoje klíčová slova`}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {keywords.map((kw) => (
@@ -118,7 +102,7 @@ export default function OriginalLanguagesPanel({
                 rel="noopener noreferrer"
                 className="group flex items-center gap-1 rounded-full border border-brick/20 bg-brick/5 px-2.5 py-1 transition-all hover:border-brick/40 hover:bg-brick/10"
               >
-                <span className="text-[12px] font-medium text-brick">
+                <span className="text-[14px] font-medium text-brick">
                   {kw.selectedText}
                 </span>
                 <svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="text-brick/40 transition-colors group-hover:text-brick">
@@ -127,7 +111,7 @@ export default function OriginalLanguagesPanel({
               </a>
             ))}
           </div>
-          <p className="mt-1.5 text-[12px] text-text-light/60">
+          <p className="mt-1.5 text-[14px] text-text-light/60">
             {`Klikni pro vyhled\u00E1n\u00ED v origin\u00E1le na BibleHub`}
           </p>
         </div>
@@ -135,8 +119,8 @@ export default function OriginalLanguagesPanel({
 
       {keywords.length === 0 && (
         <div className="mb-3 rounded-md border border-dashed border-sage/20 bg-white/40 px-3 py-2.5">
-          <p className="text-[12px] leading-relaxed text-text-muted">
-            {`V kroku 2 (\u010Dten\u00ED) ozna\u010Dte kl\u00ED\u010Dov\u00E1 slova \u2014 objev\u00ED se zde s odkazy na origin\u00E1ln\u00ED jazyk.`}
+          <p className="text-[14px] leading-relaxed text-text-muted">
+            {`Když v textu označíš klíčové slovo, objeví se tady s odkazem na originál.`}
           </p>
         </div>
       )}

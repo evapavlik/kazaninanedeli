@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CategoryId } from "@/data/annotation-categories";
+import { annotationCategories, type CategoryId } from "@/data/annotation-categories";
 import { useAnnotations } from "@/hooks/useAnnotations";
 import type { HomeSunday } from "@/lib/home-sunday";
 import {
@@ -16,13 +16,6 @@ import {
 } from "@/lib/sunday-storage";
 import StartLink from "./StartLink";
 import s from "./home.module.css";
-
-const CATEGORIES: { id: CategoryId; name: string; hint: string }[] = [
-  { id: "keyword", name: "Klíčové slovo", hint: "Opakuje se nebo nese hlavní myšlenku." },
-  { id: "actor", name: "Osoby a děje", hint: "Kdo tu jedná, mluví a co se děje." },
-  { id: "tension", name: "Zlom / napětí", hint: "Kontrast nebo překvapení. Tam bývá jádro kázání." },
-  { id: "question", name: "Otázka", hint: "Co ti není jasné nebo tě zarazilo." },
-];
 
 /** Where the excerpt ends: whole sentences, roughly three to five lines. */
 function excerptEnd(text: string): number {
@@ -261,7 +254,7 @@ export default function SundayText({ sunday }: { sunday: HomeSunday }) {
                 {end < text.length && !/[.!?…][“‘"']*$/.test(text.slice(0, end)) && "…"}
                 {pending && (
                   <div data-picker role="group" aria-label="Čím tě to zastavilo?" className={s.picker} style={{ left: pending.left, top: pending.top }}>
-                    {CATEGORIES.map((c) => (
+                    {annotationCategories.map((c) => (
                       <button
                         key={c.id}
                         type="button"
@@ -295,7 +288,7 @@ export default function SundayText({ sunday }: { sunday: HomeSunday }) {
               )}
               {desk?.state !== "busy" && marks.length === 0 && (
                 <ul className={s.legend}>
-                  {CATEGORIES.map((c) => (
+                  {annotationCategories.map((c) => (
                     <li key={c.id} data-cat={c.id}>
                       <b>{c.name}</b>
                       <span>{c.hint}</span>
@@ -312,7 +305,7 @@ export default function SundayText({ sunday }: { sunday: HomeSunday }) {
                   onPointerLeave={() => setActive(null)}
                 >
                   <div className={s.tag}>
-                    <b>{CATEGORIES.find((c) => c.id === a.category)?.name}</b>
+                    <b>{annotationCategories.find((c) => c.id === a.category)?.name}</b>
                     <span>{shortLabel}</span>
                   </div>
                   <h3>{a.selectedText}</h3>

@@ -43,23 +43,32 @@ const cachedText = unstable_cache(
   { revalidate: 86400 }
 );
 
-export async function getHomeSunday(): Promise<HomeSunday | null> {
+/** The Sunday the calendar says we are preparing for. */
+export function getPreparedSunday(): SundayMeta | null {
   const today = pragueToday();
   const entry = getNextSundayEntry(today);
   if (!entry) return null;
+  const sunday = getPreparationSunday(today);
+  const id = [sunday.getFullYear(), sunday.getMonth() + 1, sunday.getDate()]
+    .map((n) => String(n).padStart(2, "0"))
+    .join("-");
+  return { id, sundayId: entry.sundayId, name: entry.sundayName };
+}
+
+export async function getHomeSunday(): Promise<HomeSunday | null> {
+  const today = pragueToday();
+  const entry = getNextSundayEntry(today);
+  const meta = getPreparedSunday();
+  if (!entry || !meta) return null;
 
   const key = (["gospel", "first", "second"] as const).find((k) => entry.readings[k]);
   const reading = key && entry.readings[key];
   if (!key || !reading) return null;
 
-  const sunday = getPreparationSunday(today);
-  const iso = [sunday.getFullYear(), sunday.getMonth() + 1, sunday.getDate()]
-    .map((n) => String(n).padStart(2, "0"))
-    .join("-");
-
+  const [, month, day] = meta.id.split("-").map(Number);
   return {
-    meta: { id: iso, sundayId: entry.sundayId, name: entry.sundayName },
-    date: `${sunday.getDate()}. ${MONTHS[sunday.getMonth()]}`,
+    meta,
+    date: `${day}. ${MONTHS[month - 1]}`,
     readingKey: key,
     readingLabel: reading.label,
     reference: reading.reference,

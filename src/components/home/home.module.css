@@ -1,9 +1,4 @@
-/*
- * Home page. Its colours follow the church year: the page sets data-season and
- * everything pictorial (scene, phase pictures, buttons, footer) reads the
- * variables below. The reading itself stays on white, so the season never
- * mixes with the colours of the note categories.
- */
+/* Home page. The colours of the season come from globals.css. */
 .page {
   --ink: #1b2026;
   --muted: #525a63;
@@ -14,21 +9,6 @@
   font-size: 16px;
   line-height: 1.6;
 }
-.page,
-.page[data-season="ordinary"] { --sky: #2d7048; --water: #1f5235; --deep: #113321; --light: #f5e79a; --on: #fff; --accent: #286843; }
-.page[data-season="advent"] { --sky: #3d2c68; --water: #291c4b; --deep: #180f2e; --light: #f6d99a; --on: #fff; --accent: #573d92; }
-.page[data-season="christmas"] { --sky: #eef3f6; --water: #b9ced8; --deep: #46616f; --light: #ffc93d; --on: #1b2026; --accent: #2f5061; }
-.page[data-season="epiphany"] { --sky: #1f5d4d; --water: #16463a; --deep: #0c2c24; --light: #ffe6a6; --on: #fff; --accent: #1f6453; }
-.page[data-season="lent"] { --sky: #4f3a57; --water: #36263d; --deep: #201426; --light: #dcc9e2; --on: #fff; --accent: #694674; }
-.page[data-season="holy-week"] { --sky: #6d1118; --water: #480a0f; --deep: #280407; --light: #efb59c; --on: #fff; --accent: #8f1820; }
-.page[data-season="easter"] { --sky: #f6c93f; --water: #e09c1c; --deep: #8c5706; --light: #fffbe3; --on: #241a05; --accent: #825304; }
-.page[data-season="pentecost"] { --sky: #c5211f; --water: #94130f; --deep: #5a0807; --light: #ffcf70; --on: #fff; --accent: #b01a18; }
-
-.page [data-cat="keyword"] { --c: var(--color-brick); }
-.page [data-cat="actor"] { --c: var(--color-sage); }
-.page [data-cat="tension"] { --c: #8a6d38; }
-.page [data-cat="question"] { --c: #7b5ea7; }
-
 .page :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .page .scene :focus-visible,
 .page .footer :focus-visible { outline-color: currentColor; }

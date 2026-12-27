@@ -11,7 +11,8 @@ type Part =
 
 interface ComposeRequest {
   sunday: string;
-  reading: { reference: string; text: string };
+  /** The readings the notes come from. */
+  readings: { label: string; reference: string; text: string }[];
   parts: Part[];
 }
 
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
     .map((p) => {
       if (p.kind === "text") return clean(p.text, LIMITS.feedbackTextChars);
       const notes = (Array.isArray(p.notes) ? p.notes : [])
-        .map((n) => clean(n, 600))
+        .map((n) => clean(n, 3000))
         .filter(Boolean)
         .map((n) => `- ${n}`)
         .join("\n");
@@ -56,6 +57,11 @@ export async function POST(req: Request) {
     return Response.json({ error: "Text je na jedno dopsání moc dlouhý." }, { status: 413 });
   }
 
+  const readings = (Array.isArray(body.readings) ? body.readings : [])
+    .slice(0, 3)
+    .map((r) => `${clean(r.label, 40)}, ${clean(r.reference, 80)}\n${clean(r.text, LIMITS.termContextChars)}`)
+    .join("\n\n");
+
   const stream = client.messages.stream({
     model: AI_MODEL,
     max_tokens: LIMITS.composeMaxTokens,
@@ -64,7 +70,7 @@ export async function POST(req: Request) {
     messages: [
       {
         role: "user",
-        content: `Neděle: ${clean(body.sunday, 120)}\nČtení: ${clean(body.reading?.reference, 80)}\n${clean(body.reading?.text, LIMITS.termContextChars)}\n\nPlocha faráře, v pořadí, jak má kázání znít:\n\n${desk}`,
+        content: `Neděle: ${clean(body.sunday, 120)}\n\nNedělní čtení:\n\n${readings}\n\nPlocha faráře, v pořadí, jak má kázání znít:\n\n${desk}`,
       },
     ],
   });

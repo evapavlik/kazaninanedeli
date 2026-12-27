@@ -1,351 +1,261 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
-import { getCategory, type CategoryId } from "@/data/annotation-categories";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { annotationCategories, type CategoryId } from "@/data/annotation-categories";
 import type { PositionedAnnotation } from "@/hooks/useAnnotations";
-import SelectionPopup from "./SelectionPopup";
-import AnnotationDetail from "./AnnotationDetail";
-
-interface TextSegment {
-  text: string;
-  annotation: PositionedAnnotation | null;
-}
-
-function buildSegments(
-  text: string,
-  annotations: PositionedAnnotation[]
-): TextSegment[] {
-  if (annotations.length === 0) {
-    return [{ text, annotation: null }];
-  }
-
-  const sorted = [...annotations].sort((a, b) => a.startIndex - b.startIndex);
-  const segments: TextSegment[] = [];
-  let cursor = 0;
-
-  for (const ann of sorted) {
-    // Skip invalid annotations
-    if (ann.startIndex >= text.length || ann.endIndex > text.length) continue;
-    if (ann.startIndex < cursor) continue;
-
-    // Plain text before this annotation
-    if (ann.startIndex > cursor) {
-      segments.push({
-        text: text.slice(cursor, ann.startIndex),
-        annotation: null,
-      });
-    }
-
-    // Annotated segment
-    segments.push({
-      text: text.slice(ann.startIndex, ann.endIndex),
-      annotation: ann,
-    });
-
-    cursor = ann.endIndex;
-  }
-
-  // Remaining text
-  if (cursor < text.length) {
-    segments.push({ text: text.slice(cursor), annotation: null });
-  }
-
-  return segments;
-}
+import GrowTextarea from "./GrowTextarea";
+import NotePicker, { pickerPosition } from "./NotePicker";
+import s from "./guide.module.css";
 
 interface AnnotatedTextDisplayProps {
   text: string;
   annotations: PositionedAnnotation[];
-  onAddAnnotation: (
-    startIndex: number,
-    endIndex: number,
-    selectedText: string,
-    category: CategoryId
-  ) => boolean;
-  onRemoveAnnotation: (id: string) => void;
+  /** Returns the new mark's id, or null when it would overlap another. */
+  onAdd: (start: number, end: number, selected: string, category: CategoryId) => string | null;
+  onRemove: (id: string) => void;
   onUpdateNote: (id: string, note: string) => void;
-  className?: string;
-  /** „Co to znamená?" for the current selection; omit to hide the option. */
-  onAsk?: (selectedText: string) => void;
+  /** „Co to znamená?" for the current selection. */
+  onAsk: (selected: string) => void;
+  /** The answer, shown right under the text it came from. */
+  answer?: React.ReactNode;
 }
 
+interface Pending {
+  start: number;
+  end: number;
+  at: { left: number; top: number };
+}
+
+/** Character offset of a DOM position within the text. */
+function offsetIn(box: HTMLElement, node: Node, offset: number): number {
+  const range = document.createRange();
+  range.selectNodeContents(box);
+  range.setEnd(node, offset);
+  return range.toString().length;
+}
+
+/** The DOM range covering text[start, end). */
+function rangeOf(box: HTMLElement, start: number, end: number): Range | null {
+  const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let at = 0;
+  let begun = false;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const length = node.textContent?.length ?? 0;
+    if (!begun && start < at + length) {
+      range.setStart(node, start - at);
+      begun = true;
+    }
+    if (begun && end <= at + length) {
+      range.setEnd(node, end - at);
+      return range;
+    }
+    at += length;
+  }
+  return null;
+}
+
+/** Where in the text a click landed. */
+function offsetFromPoint(box: HTMLElement, x: number, y: number): number | null {
+  const doc = document as Document & {
+    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
+    caretRangeFromPoint?: (x: number, y: number) => Range | null;
+  };
+  const position = doc.caretPositionFromPoint?.(x, y);
+  const range = position ? null : doc.caretRangeFromPoint?.(x, y);
+  const node = position?.offsetNode ?? range?.startContainer;
+  if (!node || !box.contains(node)) return null;
+  return offsetIn(box, node, position?.offset ?? range?.startOffset ?? 0);
+}
+
+/** Scripture with the preacher's marks in it and her notes beside it. */
 export default function AnnotatedTextDisplay({
   text,
   annotations,
-  onAddAnnotation,
-  onRemoveAnnotation,
+  onAdd,
+  onRemove,
   onUpdateNote,
-  className = "",
   onAsk,
+  answer,
 }: AnnotatedTextDisplayProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const notesRef = useRef<HTMLElement>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
 
-  // Selection popup state
-  const [selectionPopup, setSelectionPopup] = useState<{
-    x: number;
-    y: number;
-    startIndex: number;
-    endIndex: number;
-    selectedText: string;
-  } | null>(null);
+  const marks = useMemo(
+    () => annotations.filter((a) => a.endIndex <= text.length).sort((a, b) => a.startIndex - b.startIndex),
+    [annotations, text]
+  );
 
-  // Margin note editing
-  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const open = useCallback(
+    (from: number, to: number) => {
+      const box = boxRef.current;
+      if (!box) return;
+      // Whole words, without the comma or full stop after them.
+      let start = from;
+      let end = to;
+      while (start < end && /\s/.test(text[start])) start++;
+      while (end > start && /\s/.test(text[end - 1])) end--;
+      while (start > 0 && /\S/.test(text[start - 1])) start--;
+      while (end < text.length && /\S/.test(text[end])) end++;
+      const raw = text.slice(start, end);
+      const lead = raw.match(/^[„‚"(]+/)?.[0].length ?? 0;
+      const trail = raw.match(/[.,;:!?“”‘’")]+$/)?.[0].length ?? 0;
+      if (lead + trail >= raw.length) return;
+      start += lead;
+      end -= trail;
 
-  // Annotation detail popover state
-  const [detailPopover, setDetailPopover] = useState<{
-    x: number;
-    y: number;
-    annotation: PositionedAnnotation;
-  } | null>(null);
-
-  // Calculate character offset within the container's text content
-  const getTextOffset = useCallback(
-    (node: Node, offset: number): number | null => {
-      if (!containerRef.current) return null;
-
-      const walker = document.createTreeWalker(
-        containerRef.current,
-        NodeFilter.SHOW_TEXT
-      );
-
-      let charCount = 0;
-      let current = walker.nextNode();
-      while (current) {
-        if (current === node) {
-          return charCount + offset;
-        }
-        charCount += (current.textContent?.length ?? 0);
-        current = walker.nextNode();
+      const hit = marks.find((a) => a.startIndex < end && a.endIndex > start);
+      if (hit) {
+        setPending(null);
+        setActive(hit.id);
+        window.getSelection()?.removeAllRanges();
+        const note = notesRef.current?.querySelector(`[data-note="${hit.id}"]`);
+        note?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        return;
       }
-      return null;
+      const range = rangeOf(box, start, end);
+      if (!range) return;
+      const selection = window.getSelection();
+      if (selection && (selection.isCollapsed || selection.toString() !== range.toString())) {
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      setPending({ start, end, at: pickerPosition(range, true) });
     },
-    []
+    [marks, text]
   );
 
-  // Compute the category popup from the current DOM selection. Shared by mouse
-  // (onMouseUp, instant) and touch (selectionchange, debounced) so annotating
-  // works on phones/tablets where long-press selection never fires mouseup.
-  const updateSelectionFromDom = useCallback(() => {
-    const selection = window.getSelection();
-    if (!selection || selection.isCollapsed || !selection.rangeCount) {
-      setSelectionPopup(null);
-      return;
-    }
-
-    const range = selection.getRangeAt(0);
-    const selectedText = selection.toString().trim();
-    if (!selectedText) {
-      setSelectionPopup(null);
-      return;
-    }
-
-    // Check if selection is within our container
-    if (
-      !containerRef.current?.contains(range.startContainer) ||
-      !containerRef.current?.contains(range.endContainer)
-    ) {
-      setSelectionPopup(null);
-      return;
-    }
-
-    const startOffset = getTextOffset(range.startContainer, range.startOffset);
-    const endOffset = getTextOffset(range.endContainer, range.endOffset);
-
-    if (startOffset === null || endOffset === null) {
-      setSelectionPopup(null);
-      return;
-    }
-
-    const rect = range.getBoundingClientRect();
-
-    // A fresh selection supersedes any open annotation detail popover.
-    setDetailPopover(null);
-    setSelectionPopup({
-      x: rect.left + rect.width / 2 - 100,
-      y: rect.top,
-      startIndex: Math.min(startOffset, endOffset),
-      endIndex: Math.max(startOffset, endOffset),
-      selectedText,
-    });
-  }, [getTextOffset]);
-
-  // Touch selection (long-press) only emits `selectionchange`, never mouseup.
-  // Debounce so the popup appears once the selection settles, not mid-drag.
+  // Dragging with a mouse and long-pressing on a phone both end in
+  // `selectionchange`; wait until the selection settles.
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const onSelectionChange = () => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(updateSelectionFromDom, 300);
+    let timer: ReturnType<typeof setTimeout>;
+    const onChange = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const selection = window.getSelection();
+        const box = boxRef.current;
+        if (!selection || selection.isCollapsed || !selection.rangeCount || !box) return;
+        const range = selection.getRangeAt(0);
+        if (!box.contains(range.startContainer) || !box.contains(range.endContainer)) return;
+        open(
+          offsetIn(box, range.startContainer, range.startOffset),
+          offsetIn(box, range.endContainer, range.endOffset)
+        );
+      }, 250);
     };
-    document.addEventListener("selectionchange", onSelectionChange);
+    document.addEventListener("selectionchange", onChange);
     return () => {
-      if (timer) clearTimeout(timer);
-      document.removeEventListener("selectionchange", onSelectionChange);
+      clearTimeout(timer);
+      document.removeEventListener("selectionchange", onChange);
     };
-  }, [updateSelectionFromDom]);
+  }, [open]);
 
-  const handleCategorySelect = useCallback(
-    (category: CategoryId) => {
-      if (!selectionPopup) return;
+  const close = useCallback(() => setPending(null), []);
 
-      onAddAnnotation(
-        selectionPopup.startIndex,
-        selectionPopup.endIndex,
-        selectionPopup.selectedText,
-        category
-      );
+  const onTextClick = (e: React.MouseEvent) => {
+    const box = boxRef.current;
+    if (!box || !window.getSelection()?.isCollapsed) return;
+    const at = offsetFromPoint(box, e.clientX, e.clientY);
+    if (at === null) return;
+    // A click between two words belongs to the one before it.
+    const i = /\S/.test(text[at] ?? " ") ? at : at - 1;
+    if (i >= 0 && /\S/.test(text[i])) open(i, i + 1);
+  };
 
-      setSelectionPopup(null);
-      window.getSelection()?.removeAllRanges();
-    },
-    [selectionPopup, onAddAnnotation]
-  );
+  const finish = () => {
+    setPending(null);
+    window.getSelection()?.removeAllRanges();
+  };
+  const choose = (category: CategoryId) => {
+    if (!pending) return;
+    const id = onAdd(pending.start, pending.end, text.slice(pending.start, pending.end), category);
+    setActive(id);
+    setFresh(id);
+    finish();
+  };
 
-  const handleAnnotationClick = useCallback(
-    (e: React.MouseEvent, annotation: PositionedAnnotation) => {
-      e.stopPropagation();
-      setSelectionPopup(null);
-
-      const rect = (e.target as HTMLElement).getBoundingClientRect();
-      setDetailPopover({
-        x: rect.left,
-        y: rect.bottom,
-        annotation,
-      });
-    },
-    []
-  );
-
-  const segments = buildSegments(text, annotations);
-
-  // Margin notes: only show when there are annotations
-  const sortedAnnotations = [...annotations].sort(
-    (a, b) => a.startIndex - b.startIndex
-  );
-  const hasMarginNotes = sortedAnnotations.length > 0;
+  const pieces: React.ReactNode[] = [];
+  let cursor = 0;
+  for (const a of marks) {
+    if (a.startIndex < cursor) continue;
+    pieces.push(text.slice(cursor, a.startIndex));
+    pieces.push(
+      <mark key={a.id} data-cat={a.category} className={`${s.mark} ${active === a.id ? s.markOn : ""}`}>
+        {text.slice(a.startIndex, a.endIndex)}
+      </mark>
+    );
+    cursor = a.endIndex;
+  }
+  pieces.push(text.slice(cursor));
 
   return (
-    <>
-      <div className={`grid grid-cols-1 gap-3 ${
-        hasMarginNotes ? "lg:grid-cols-[1fr_minmax(160px,35%)]" : ""
-      }`}>
-        {/* Text column */}
-        <div
-          ref={containerRef}
-          onMouseUp={updateSelectionFromDom}
-          className={`select-text cursor-text ${className}`}
-        >
-          {segments.map((seg, i) => {
-            if (seg.annotation) {
-              const cat = getCategory(seg.annotation.category);
-              return (
-                <mark
-                  key={`${seg.annotation.id}-${i}`}
-                  onClick={(e) => handleAnnotationClick(e, seg.annotation!)}
-                  className={`cursor-pointer rounded-sm px-0.5 ${cat.markBg} transition-all hover:ring-1 hover:ring-current ${cat.color}`}
-                  title={`${cat.name}${seg.annotation.note ? `: ${seg.annotation.note}` : ""}`}
-                >
-                  {seg.text}
-                </mark>
-              );
-            }
-            return <span key={i}>{seg.text}</span>;
-          })}
+    <div className={s.cols}>
+      <div>
+        <div ref={boxRef} className={s.scripture} onClick={onTextClick}>
+          {pieces}
         </div>
-
-        {/* Margin notes column — desktop only */}
-        {hasMarginNotes && (
-          <div className="hidden lg:block space-y-2 pt-1">
-            {sortedAnnotations.map((ann) => {
-              const cat = getCategory(ann.category);
-              const isEditing = editingNoteId === ann.id;
-              const snippet =
-                ann.selectedText.length > 30
-                  ? ann.selectedText.slice(0, 30) + "\u2026"
-                  : ann.selectedText;
-
-              return (
-                <div
-                  key={ann.id}
-                  className={`rounded-md border-l-2 px-2.5 py-1.5 transition-all cursor-pointer hover:shadow-sm ${
-                    cat.id === "keyword"
-                      ? "border-brick/40 bg-brick/5"
-                      : cat.id === "actor"
-                        ? "border-sage/40 bg-sage/5"
-                        : cat.id === "tension"
-                          ? "border-sand/60 bg-sand/10"
-                          : "border-[#7b5ea7]/40 bg-[#7b5ea7]/5"
-                  }`}
-                  onClick={() => setEditingNoteId(isEditing ? null : ann.id)}
-                >
-                  {/* Snippet from text */}
-                  <p className={`text-[12px] font-medium leading-tight ${cat.color}`}>
-                    {`\u201E${snippet}\u201C`}
-                  </p>
-
-                  {/* Note or placeholder */}
-                  {isEditing ? (
-                    <textarea
-                      autoFocus
-                      defaultValue={ann.note}
-                      onChange={(e) => onUpdateNote(ann.id, e.target.value)}
-                      onBlur={() => setEditingNoteId(null)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Escape") setEditingNoteId(null);
-                      }}
-                      placeholder={`Pozn\u00E1mka\u2026`}
-                      rows={2}
-                      className="mt-1 w-full rounded border border-border/50 bg-white px-1.5 py-1 text-[12px] leading-relaxed text-text placeholder:text-text-light/40 focus:border-sage focus:outline-none resize-y"
-                      onClick={(e) => e.stopPropagation()}
-                    />
-                  ) : ann.note ? (
-                    <p className="mt-0.5 text-[12px] leading-relaxed text-text-muted">
-                      {ann.note}
-                    </p>
-                  ) : (
-                    <p className="mt-0.5 text-[12px] italic text-text-light/50">
-                      {`+ p\u0159idat pozn\u00E1mku`}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
+        {answer}
       </div>
 
-      {/* Selection popup */}
-      {selectionPopup && (
-        <SelectionPopup
-          position={{ x: selectionPopup.x, y: selectionPopup.y }}
-          onSelect={handleCategorySelect}
-          onClose={() => setSelectionPopup(null)}
-          onAsk={
-            onAsk
-              ? () => {
-                  onAsk(selectionPopup.selectedText);
-                  setSelectionPopup(null);
-                  window.getSelection()?.removeAllRanges();
-                }
-              : undefined
-          }
-        />
-      )}
+      <aside ref={notesRef} aria-label="Poznámky" data-guide-chrome>
+        {marks.length === 0 ? (
+          <>
+            <p className={s.hint}>
+              <b>Označuj při čtení.</b> Vyber slovo, které tě zastaví, nebo označ kus věty. Z poznámek pak složíš
+              kázání.
+            </p>
+            <ul className={s.legend}>
+              {annotationCategories.map((c) => (
+                <li key={c.id} data-cat={c.id}>
+                  <b>{c.name}</b>
+                  {c.hint}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          marks.map((a) => (
+            <div
+              key={a.id}
+              data-note={a.id}
+              data-cat={a.category}
+              className={`${s.note} ${active === a.id ? s.noteOn : ""}`}
+              onClick={() => setActive(a.id)}
+            >
+              <div className={s.tag}>
+                <b>{annotationCategories.find((c) => c.id === a.category)?.name}</b>
+              </div>
+              <h3>{a.selectedText}</h3>
+              <GrowTextarea
+                aria-label={`Poznámka k „${a.selectedText}“`}
+                placeholder="Co tě u toho napadá?"
+                value={a.note}
+                autoFocus={fresh === a.id}
+                onFocus={() => setActive(a.id)}
+                onChange={(e) => onUpdateNote(a.id, e.target.value)}
+              />
+              <button type="button" className={s.del} onClick={() => onRemove(a.id)}>
+                Smazat
+              </button>
+            </div>
+          ))
+        )}
+      </aside>
 
-      {/* Annotation detail popover */}
-      {detailPopover && (
-        <AnnotationDetail
-          annotationId={detailPopover.annotation.id}
-          selectedText={detailPopover.annotation.selectedText}
-          category={detailPopover.annotation.category}
-          note={detailPopover.annotation.note}
-          position={{ x: detailPopover.x, y: detailPopover.y }}
-          onUpdateNote={onUpdateNote}
-          onRemove={onRemoveAnnotation}
-          onClose={() => setDetailPopover(null)}
+      {pending && (
+        <NotePicker
+          position={pending.at}
+          onClose={close}
+          onSelect={choose}
+          onAsk={() => {
+            onAsk(text.slice(pending.start, pending.end));
+            finish();
+          }}
         />
       )}
-    </>
+    </div>
   );
 }

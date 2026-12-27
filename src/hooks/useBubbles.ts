@@ -5,6 +5,8 @@ import { phases } from "@/data/phases";
 import type { SermonArtifacts } from "./useSermonArtifacts";
 import type { TranslationNote } from "./useTranslationNotes";
 import { AI_NOTES_KEY, type AiNote } from "./useAiNotes";
+import { useLocalStorage } from "./useLocalStorage";
+import { DESK_KEY, type DeskBlock } from "@/lib/desk";
 import {
   READING_KEYS,
   annotationsKey,
@@ -19,14 +21,9 @@ const READING_LABELS: Record<string, string> = {
 };
 
 /**
- * A "bubble" represents one piece of raw material the preacher has collected
- * during preparation — an annotation, a notepad entry, or an artifact answer.
- * Bubbles surface in the "Můj zápisník" drawer and can be dragged into the
- * sermon fields (or inserted via a tap menu on mobile).
- *
- * When a bubble is dropped into a field it becomes "consumed": the underlying
- * data in localStorage is preserved, but the card is hidden from the drawer
- * so the preacher can see what's left to use.
+ * A "bubble" is one piece of material gathered during preparation: a mark in
+ * the text, a note, an answer. In the notebook it is laid on the desk, where
+ * it waits among the preacher's own sentences to be written out.
  */
 
 export type BubbleSource = "annotation" | "notebook" | "artifact";
@@ -47,8 +44,16 @@ export interface Bubble {
   tag: string;
   /** Optional title (for annotations: the quoted text in uvozovky). */
   title?: string;
-  /** Main body text — what gets inserted into the sermon field. */
+  /** Main body text. For a mark without a note this is the quote itself. */
   body: string;
+  /** Marked words, without quotation marks. */
+  quote?: string;
+  /** What it is: „Klíčové slovo", or the question an answer belongs to. */
+  label: string;
+  /** Which pass it comes from: „Čtení", „Kontext", „Výklad"… */
+  pass: string;
+  /** Where it was found: „Evangelium, J 1,1–18". */
+  where?: string;
 }
 
 interface AnnotationItem {
@@ -56,6 +61,7 @@ interface AnnotationItem {
   selectedText: string;
   category: string;
   note: string;
+  step?: string;
 }
 
 interface AnnotationStore {
@@ -68,8 +74,8 @@ const CONSUMED_KEY = "kazani-bubbles-consumed";
 /** Labels for annotation categories (matches annotation-categories.ts). */
 const ANNOTATION_LABELS: Record<string, { label: string; category: BubbleCategory }> = {
   keyword: { label: "Klíčové slovo", category: "keyword" },
-  actor: { label: "Osoba / děj", category: "actor" },
-  tension: { label: "Zlom · napětí", category: "tension" },
+  actor: { label: "Osoby a děje", category: "actor" },
+  tension: { label: "Zlom / napětí", category: "tension" },
   question: { label: "Otázka", category: "question" },
 };
 
@@ -86,7 +92,7 @@ const ARTIFACT_FIELD_LABELS: Partial<Record<keyof SermonArtifacts, string>> = {
   textListenerBridge: "Most text–život",
   illustrations: "Ilustrace",
   takeaway: "Co si odnést",
-  sermonThesis: "Jádro kázání",
+  sermonThesis: "Teze kázání",
   outlinePoints: "Osnova",
   intro: "Úvod",
   conclusion: "Závěr",
@@ -141,7 +147,7 @@ function readAnnotations(): (AnnotationItem & { where: string })[] {
     const store = safeParse<AnnotationStore | null>(localStorage.getItem(annotationsKey(key)), null);
     if (!store?.annotations?.length) continue;
     const slot = safeParse<ReadingSlot | null>(localStorage.getItem(readingSlotKey(key)), null);
-    const where = [READING_LABELS[key], slot?.reference].filter(Boolean).join(" · ");
+    const where = [READING_LABELS[key], slot?.reference].filter(Boolean).join(", ");
     for (const a of store.annotations) out.push({ ...a, where });
   }
   // Pre-slot store — a page showing a single text, or state from before slots.
@@ -171,6 +177,20 @@ function readArtifacts(): SermonArtifacts | null {
     localStorage.getItem("kazani-artifacts"),
     null
   );
+}
+
+/** The step an artifact field is asked in, by its short name. */
+const FIELD_PASS: Record<string, string> = {};
+const STEP_NAME: Record<string, string> = {};
+/** Passes in the order the guide goes through them. */
+const PASS_ORDER: string[] = [];
+for (const phase of phases) {
+  for (const sub of phase.subSteps) {
+    const name = sub.shortTitle ?? sub.title;
+    STEP_NAME[sub.slug] = name;
+    PASS_ORDER.push(name);
+    for (const item of sub.flow) if (item.type === "artifact") FIELD_PASS[item.field] = name;
+  }
 }
 
 function readNotepad(slug: string): string {
@@ -207,6 +227,10 @@ function buildBubbles(): Bubble[] {
       tag: a.where ? `${meta.label} · ${a.where}` : meta.label,
       title: a.note.trim() ? `„${a.selectedText}"` : undefined,
       body,
+      quote: a.selectedText,
+      label: meta.label,
+      pass: STEP_NAME[a.step ?? "cteni"] ?? STEP_NAME.cteni,
+      where: a.where || undefined,
     });
   }
 
@@ -227,6 +251,10 @@ function buildBubbles(): Bubble[] {
         tag: `${meta.label} · ${where}`,
         title: `„${n.quote}"`,
         body: n.note.trim() || n.quote,
+        quote: n.quote,
+        label: meta.label,
+        pass: "Překlady",
+        where: `${n.sourceLabel}, verš ${n.verse}`,
       });
     } else {
       bubbles.push({
@@ -235,6 +263,9 @@ function buildBubbles(): Bubble[] {
         category: "notebook",
         tag: `Překlady · verš ${n.verse}`,
         body: n.note,
+        label: "Poznámka k verši",
+        pass: "Překlady",
+        where: `verš ${n.verse}`,
       });
     }
   }
@@ -256,6 +287,9 @@ function buildBubbles(): Bubble[] {
             : "Zrcadlo",
       title: n.kind === "term" && n.term ? `„${n.term}"` : undefined,
       body: n.text,
+      label: n.kind === "term" ? (n.term ?? "Pojem") : n.kind === "feedback" ? "Zpětná vazba" : "Zrcadlo",
+      pass: "Od průvodce",
+      where: [n.readingLabel, n.reference].filter(Boolean).join(", ") || undefined,
     });
   }
 
@@ -269,6 +303,8 @@ function buildBubbles(): Bubble[] {
       category: "notebook",
       tag: `Zápisník · ${subTitle}`,
       body: content,
+      label: "Poznámka",
+      pass: STEP_NAME[slug],
     });
   }
 
@@ -284,165 +320,45 @@ function buildBubbles(): Bubble[] {
         category: "artifact",
         tag: `Odpověď · ${ARTIFACT_FIELD_LABELS[field] ?? field}`,
         body: value,
+        label: ARTIFACT_FIELD_LABELS[field] ?? field,
+        pass: FIELD_PASS[field] ?? STEP_NAME.cteni,
       });
     }
   }
 
-  return bubbles;
+  const order = (b: Bubble) => (PASS_ORDER.includes(b.pass) ? PASS_ORDER.indexOf(b.pass) : PASS_ORDER.length);
+  return bubbles.sort((a, b) => order(a) - order(b));
 }
 
+const NOBODY: string[] = [];
+const EMPTY_DESK: DeskBlock[] = [];
+
 /**
- * Build the set of available (unconsumed) bubbles and expose helpers
- * for consuming / restoring them. Rebuilds from localStorage on demand
- * because the three source stores are updated by unrelated components.
+ * Everything gathered so far, and which of it is already in the sermon. The
+ * notes live in several stores written by unrelated components, so they are
+ * re-read whenever any of them changes.
  */
 export function useBubbles() {
-  const [consumed, setConsumed] = useState<string[]>([]);
-  const [all, setAll] = useState<Bubble[]>([]);
-  const [rebuildTick, setRebuildTick] = useState(0);
+  const [bubbles, setBubbles] = useState<Bubble[]>([]);
+  const [desk] = useLocalStorage<DeskBlock[]>(DESK_KEY, EMPTY_DESK);
+  // Notes pasted into the text before the desk existed. Kept until returned.
+  const [consumed, setConsumed] = useLocalStorage<string[]>(CONSUMED_KEY, NOBODY);
 
-  // Load consumed list + initial bubbles on mount
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const consumedRaw = safeParse<string[]>(localStorage.getItem(CONSUMED_KEY), []);
-    setConsumed(consumedRaw);
-    setAll(buildBubbles());
+    const read = () => setBubbles(buildBubbles());
+    read();
+    const events = ["kazani:local-storage", "kazani:bubbles-refresh", "storage"];
+    events.forEach((e) => window.addEventListener(e, read));
+    return () => events.forEach((e) => window.removeEventListener(e, read));
   }, []);
 
-  // Rebuild when asked (e.g. after artifact/annotation/notepad change)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (rebuildTick === 0) return; // initial load handled above
-    setAll(buildBubbles());
-  }, [rebuildTick]);
-
-  const refresh = useCallback(() => {
-    setRebuildTick((t) => t + 1);
-  }, []);
-
-  // Persist consumed list
-  const persistConsumed = useCallback((next: string[]) => {
-    setConsumed(next);
-    try {
-      localStorage.setItem(CONSUMED_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore quota errors */
-    }
-  }, []);
-
-  const consume = useCallback(
-    (id: string) => {
-      setConsumed((prev) => {
-        if (prev.includes(id)) return prev;
-        const next = [...prev, id];
-        try {
-          localStorage.setItem(CONSUMED_KEY, JSON.stringify(next));
-        } catch {
-          /* ignore */
-        }
-        return next;
-      });
-    },
-    []
+  const usedIds = useMemo(
+    () => new Set([...consumed, ...(Array.isArray(desk) ? desk : []).flatMap((b) => b.sources.map((n) => n.id))]),
+    [consumed, desk]
   );
 
-  const restore = useCallback(
-    (id: string) => {
-      persistConsumed(consumed.filter((c) => c !== id));
-    },
-    [consumed, persistConsumed]
-  );
+  /** Offer a note again that an older version of the notebook had marked as used. */
+  const restore = useCallback((id: string) => setConsumed((prev) => prev.filter((c) => c !== id)), [setConsumed]);
 
-  const clearConsumed = useCallback(() => {
-    persistConsumed([]);
-  }, [persistConsumed]);
-
-  // Listen for window-dispatched consume events (from drop handlers)
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent<{ id?: string }>).detail;
-      if (detail?.id) consume(detail.id);
-    };
-    const refreshHandler = () => refresh();
-    window.addEventListener("kazani:bubble-consumed", handler);
-    window.addEventListener("kazani:bubbles-refresh", refreshHandler);
-    return () => {
-      window.removeEventListener("kazani:bubble-consumed", handler);
-      window.removeEventListener("kazani:bubbles-refresh", refreshHandler);
-    };
-  }, [consume, refresh]);
-
-  const available = useMemo(
-    () => all.filter((b) => !consumed.includes(b.id)),
-    [all, consumed]
-  );
-
-  const consumedBubbles = useMemo(
-    () => all.filter((b) => consumed.includes(b.id)),
-    [all, consumed]
-  );
-
-  return {
-    /** Bubbles that haven't been used yet. */
-    available,
-    /** Bubbles that have already been inserted somewhere. */
-    consumedBubbles,
-    /** All bubbles, regardless of state. */
-    all,
-    /** Count of unused bubbles. */
-    availableCount: available.length,
-    consume,
-    restore,
-    clearConsumed,
-    /** Re-read localStorage (call after artifacts/annotations/notes change elsewhere). */
-    refresh,
-  };
-}
-
-/**
- * Utility: dispatch a consume event from anywhere (e.g. a drop handler on
- * a textarea that doesn't have direct access to the useBubbles hook).
- */
-export function dispatchBubbleConsumed(id: string) {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(
-    new CustomEvent("kazani:bubble-consumed", { detail: { id } })
-  );
-}
-
-/**
- * Utility: ask any useBubbles instance to re-read its source stores.
- * Use this when the user changes an artifact/annotation/note outside the
- * drawer, so the drawer content reflects the change.
- */
-export function dispatchBubblesRefresh() {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent("kazani:bubbles-refresh"));
-}
-
-/**
- * DataTransfer payload format for bubble drags.
- */
-export const BUBBLE_MIME = "application/x-kazani-bubble";
-
-export interface BubbleDragPayload {
-  id: string;
-  text: string;
-}
-
-export function encodeBubbleDrag(bubble: Bubble): string {
-  const text = bubble.title ? `${bubble.title} — ${bubble.body}` : bubble.body;
-  return JSON.stringify({ id: bubble.id, text } satisfies BubbleDragPayload);
-}
-
-export function decodeBubbleDrag(raw: string): BubbleDragPayload | null {
-  try {
-    const parsed = JSON.parse(raw);
-    if (typeof parsed?.id === "string" && typeof parsed?.text === "string") {
-      return parsed;
-    }
-    return null;
-  } catch {
-    return null;
-  }
+  return { bubbles, usedIds, restore };
 }

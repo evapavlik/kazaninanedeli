@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { hasOwnChrome } from "./nav-links";
 
 export default function Footer() {
-  // The home page closes with its own footer in the colour of the season.
-  if (usePathname() === "/") return null;
+  if (hasOwnChrome(usePathname())) return null;
 
   return (
     <footer className="bg-[#1f1a16]">

@@ -70,7 +70,7 @@ export default function RoleIdentifier({ slug }: { slug: string }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs leading-relaxed text-text-muted">
+      <p className="text-[14px] leading-relaxed text-text-muted">
         {`Identifikuj postavy a role v textu a zamysli se, kdo je to dnes.`}
       </p>
 
@@ -100,12 +100,12 @@ export default function RoleIdentifier({ slug }: { slug: string }) {
           className="rounded-lg border border-border/50 bg-white/60 p-4"
         >
           <div className="mb-2 flex items-center justify-between">
-            <span className="font-lora text-sm font-semibold text-text">
+            <span className="font-literata text-sm font-semibold text-text">
               {role.character}
             </span>
             <button
               onClick={() => removeRole(role.id)}
-              className="text-xs text-text-light hover:text-brick"
+              className="text-[14px] text-text-light hover:text-brick"
               title="Odebrat"
             >
               {"\u2715"}
@@ -122,7 +122,7 @@ export default function RoleIdentifier({ slug }: { slug: string }) {
       ))}
 
       {data.roles.length === 0 && (
-        <p className="py-2 text-center text-xs italic text-text-light">
+        <p className="py-2 text-center text-[14px] italic text-text-light">
           {`Zat\u00EDm \u017E\u00E1dn\u00E9 role. P\u0159idej postavu z textu.`}
         </p>
       )}

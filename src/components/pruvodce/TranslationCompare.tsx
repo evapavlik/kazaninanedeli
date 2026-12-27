@@ -12,7 +12,8 @@ import {
   type BibleVerse,
   type ParsedReference,
 } from "@/lib/getbible";
-import SelectionPopup from "./SelectionPopup";
+import guide from "./guide.module.css";
+import NotePicker, { pickerPosition } from "./NotePicker";
 import { useTranslationNotes, type TranslationNote } from "@/hooks/useTranslationNotes";
 import { annotationCategories, type CategoryId } from "@/data/annotation-categories";
 
@@ -212,6 +213,7 @@ export default function TranslationCompare({
   const { notes, add, update, remove } = useTranslationNotes(reference);
 
   const [pendingSelection, setPendingSelection] = useState<PendingSelection | null>(null);
+  const closePicker = useCallback(() => setPendingSelection(null), []);
   const [verseDraft, setVerseDraft] = useState<number | null>(null);
   /** Id of the mark whose note is being written. */
   const [editingNote, setEditingNote] = useState<string | null>(null);
@@ -251,10 +253,8 @@ export default function TranslationCompare({
       return;
     }
 
-    const rect = range.getBoundingClientRect();
     setPendingSelection({
-      x: rect.left + rect.width / 2 - 100,
-      y: rect.top,
+      at: pickerPosition(range, false),
       quote,
       verse: Number(verseEl.dataset.verse),
       sourceKey: holder.dataset.sourceKey || "",
@@ -320,7 +320,7 @@ export default function TranslationCompare({
 
   if (!parsed) {
     return (
-      <p className="py-4 text-center text-[12px] leading-relaxed text-text-muted">
+      <p className="py-4 text-center text-[14px] leading-relaxed text-text-muted">
         {`Nepodařilo se rozpoznat odkaz. Zkus formát např. „Mk 4,1–20“.`}
       </p>
     );
@@ -371,12 +371,12 @@ export default function TranslationCompare({
               role="status"
               className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-border bg-cream/60 px-3 py-2.5"
             >
-              <p className="text-[12.5px] leading-[1.6] text-text-muted">
+              <p className="text-[14px] leading-[1.6] text-text-muted">
                 {`Teď se nepodařilo načíst: ${failed.map((o) => o.label(isOT)).join(", ")}.`}
               </p>
               <button
                 onClick={retry}
-                className="rounded-[7px] border border-sage/40 bg-white px-3 py-1 text-[12px] font-semibold text-sage transition-colors hover:border-sage"
+                className="rounded-[7px] border border-sage/40 bg-white px-3 py-1 text-[14px] font-semibold text-sage transition-colors hover:border-sage"
               >
                 {`Zkusit znovu`}
               </button>
@@ -407,7 +407,7 @@ export default function TranslationCompare({
                   className="opacity-75"
                 />
               </svg>
-              <span className="text-[12px] text-text-muted">
+              <span className="text-[14px] text-text-muted">
                 {`Načítám…`}
               </span>
             </div>
@@ -426,7 +426,7 @@ export default function TranslationCompare({
                     role="tab"
                     aria-selected={mode === m.id}
                     onClick={() => setMode(m.id)}
-                    className={`rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-all ${
+                    className={`rounded-full border px-3.5 py-1.5 text-[14px] font-semibold transition-all ${
                       mode === m.id
                         ? "border-brick bg-brick-pale text-brick"
                         : "border-border bg-white text-text-muted hover:text-text"
@@ -437,7 +437,7 @@ export default function TranslationCompare({
                 ))}
               </div>
 
-              <p className="mb-4 text-[12.5px] italic text-text-light">
+              <p className="mb-4 text-[14px] italic text-text-light">
                 {`Označ myší kus textu, nebo přidej poznámku k celému verši — obojí se uloží do zápisníku.`}
               </p>
 
@@ -449,7 +449,7 @@ export default function TranslationCompare({
                 )}
               </div>
               {verseNumbers.length === 0 && (
-                <p className="py-4 text-center text-[12px] italic text-text-muted">
+                <p className="py-4 text-center text-[14px] italic text-text-muted">
                   {`Tyto verše v kapitole nejsou. Zkontroluj prosím odkaz.`}
                 </p>
               )}
@@ -460,11 +460,7 @@ export default function TranslationCompare({
       </div>
 
       {pendingSelection && (
-        <SelectionPopup
-          position={{ x: pendingSelection.x, y: pendingSelection.y }}
-          onSelect={startMark}
-          onClose={() => setPendingSelection(null)}
-        />
+        <NotePicker position={pendingSelection.at} onSelect={startMark} onClose={closePicker} />
       )}
 
     </section>
@@ -476,8 +472,7 @@ export default function TranslationCompare({
 // ---------------------------------------------------------------------------
 
 interface PendingSelection {
-  x: number;
-  y: number;
+  at: { left: number; top: number };
   quote: string;
   verse: number;
   sourceKey: string;
@@ -531,8 +526,8 @@ function TranslationToggle({
         </svg>
       </span>
       <span>
-        <span className="block text-[13px] font-semibold leading-snug text-text">{label}</span>
-        <span className="block text-[12px] leading-snug text-text-light">{about}</span>
+        <span className="block text-[15px] font-semibold leading-snug text-text">{label}</span>
+        <span className="block text-[14px] leading-snug text-text-light">{about}</span>
       </span>
     </button>
   );
@@ -551,7 +546,7 @@ function Credits({ options, isOT }: { options: TranslationOption[]; isOT: boolea
   const credited = options.filter((o) => o.credit);
   if (credited.length === 0) return null;
   return (
-    <p className="mt-4 border-t border-border pt-3 text-[12px] leading-[1.6] text-text-light">
+    <p className="mt-4 border-t border-border pt-3 text-[14px] leading-[1.6] text-text-light">
       {credited.map((o, i) => (
         <span key={o.key}>
           {i > 0 && " · "}
@@ -618,7 +613,8 @@ function withMarks(text: string, marks: TranslationNote[]): React.ReactNode {
     out.push(
       <mark
         key={note.id}
-        className={`rounded-[2px] bg-transparent ${note.category ? CATEGORY_BY_ID[note.category]?.markBg : ""}`}
+        data-cat={note.category}
+        className={guide.mark}
         title={note.note || undefined}
       >
         {quote}
@@ -667,12 +663,12 @@ function VerseNotes({
             key={n.id}
             className="flex items-start gap-2 rounded-[9px] border border-sage/25 bg-sage-pale/50 px-2.5 py-2"
           >
-            <span className="shrink-0 pt-[2px] text-[12px] font-bold uppercase tracking-[0.1em] text-sage">
+            <span className="shrink-0 pt-[2px] text-[14px] font-bold text-sage">
               {n.category ? CATEGORY_BY_ID[n.category]?.name : "Verš"}
             </span>
             <button
               onClick={() => onStartEditNote(n.id)}
-              className="min-w-0 flex-1 text-left text-[12.5px] leading-[1.6] text-text hover:underline"
+              className="min-w-0 flex-1 text-left text-[14px] leading-[1.6] text-text hover:underline"
               title="Upravit poznámku"
             >
               {n.quote && <em className="text-text-muted">{`„${n.quote}" — `}</em>}
@@ -716,7 +712,7 @@ function NoteEditor({
   return (
     <div className="rounded-[10px] border border-sage bg-sage-pale/40 p-2.5">
       {quote && (
-        <p className="mb-1.5 border-l-2 border-sage pl-2 font-literata text-[12.5px] italic text-text-muted">
+        <p className="mb-1.5 border-l-2 border-sage pl-2 font-literata text-[14px] italic text-text-muted">
           {`„${quote}"`}
         </p>
       )}
@@ -725,18 +721,18 @@ function NoteEditor({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder ?? `Poznámka…`}
-        className="min-h-[54px] w-full resize-y bg-transparent text-[13.5px] leading-[1.65] text-text outline-none placeholder:text-text-light"
+        className="min-h-[54px] w-full resize-y bg-transparent text-[15px] leading-[1.65] text-text outline-none placeholder:text-text-light"
       />
       <div className="mt-1.5 flex justify-end gap-2">
         <button
           onClick={onCancel}
-          className="rounded-[7px] border border-border bg-white px-3 py-1 text-[12px] font-semibold text-text-muted"
+          className="rounded-[7px] border border-border bg-white px-3 py-1 text-[14px] font-semibold text-text-muted"
         >
           {`Zrušit`}
         </button>
         <button
           onClick={() => onSave(value.trim())}
-          className="rounded-[7px] bg-sage px-3 py-1 text-[12px] font-semibold text-white transition-colors hover:bg-sage-light"
+          className="rounded-[7px] bg-sage px-3 py-1 text-[14px] font-semibold text-white transition-colors hover:bg-sage-light"
         >
           {saveLabel ?? `Uložit`}
         </button>
@@ -751,7 +747,7 @@ function AddNoteButton({ onClick, compact }: { onClick: () => void; compact?: bo
     <button
       onClick={onClick}
       className={`rounded-full border border-border bg-white font-semibold text-text-light opacity-0 transition-all hover:border-sage hover:text-sage focus-visible:opacity-100 group-hover:opacity-100 ${
-        compact ? "px-1.5 py-0.5 text-[12px]" : "px-2.5 py-[3px] text-[12px]"
+        compact ? "px-1.5 py-0.5 text-[14px]" : "px-2.5 py-[3px] text-[14px]"
       }`}
     >
       {compact ? "+" : `+ poznámka`}
@@ -793,7 +789,7 @@ function VerseByVerse({
           className="group border-t border-border py-3.5 first:border-t-0 first:pt-0"
         >
           <div className="mb-1.5 flex items-center gap-2.5">
-            <p className="font-cormorant text-[15px] font-bold tracking-[0.02em] text-brick">
+            <p className="font-literata text-[15px] font-bold text-brick">
               {n}
             </p>
             <AddNoteButton onClick={() => onStartVerseNote(n)} />
@@ -801,7 +797,7 @@ function VerseByVerse({
 
           {sources.map((s) => (
             <div key={s.key} className="grid grid-cols-[96px_minmax(0,1fr)] gap-3 py-0.5">
-              <p className="pt-[5px] text-[12px] font-bold uppercase leading-tight tracking-[0.12em] text-sage">
+              <p className="pt-[5px] text-[14px] font-bold leading-tight text-sage">
                 {s.label}
               </p>
               <p
@@ -869,7 +865,7 @@ function CompareTable({
             {sources.map((s) => (
               <th
                 key={s.key}
-                className="min-w-[170px] border-b border-border px-3 pb-2.5 text-left text-[12px] font-bold uppercase tracking-[0.12em] text-sage"
+                className="min-w-[170px] border-b border-border px-3 pb-2.5 text-left text-[14px] font-bold text-sage"
               >
                 {s.label}
               </th>
@@ -883,7 +879,7 @@ function CompareTable({
             return (
               <tr key={n} data-verse={n} className="group align-top">
                 <td className={`py-2.5 pr-3 ${extra ? "" : "border-b border-border"}`}>
-                  <span className="font-cormorant text-[14px] font-bold text-brick">{n}</span>
+                  <span className="font-literata text-[15px] font-bold text-brick">{n}</span>
                   <span className="ml-1.5 inline-block">
                     <AddNoteButton compact onClick={() => onStartVerseNote(n)} />
                   </span>

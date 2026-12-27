@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { navLinks } from "./nav-links";
+import { hasOwnChrome, navLinks } from "./nav-links";
 
 export default function Header() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // The home page opens with a full-width picture and brings its own header.
-  if (pathname === "/") return null;
+  if (hasOwnChrome(pathname)) return null;
 
   return (
     <>

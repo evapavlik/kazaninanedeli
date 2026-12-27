@@ -35,7 +35,7 @@ export default function NarrativeTypeIdentifier({ slug }: { slug: string }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs leading-relaxed text-text-muted">
+      <p className="text-[14px] leading-relaxed text-text-muted">
         {suggestedId && !selectedId
           ? `Na z\u00E1klad\u011B odkazu navrhujeme typ textu. Klikni pro potvrzen\u00ED nebo vyber jin\u00FD.`
           : `Ur\u010Dete, jak\u00FD typ textu p\u0159ipravujete. Ka\u017Ed\u00FD \u017E\u00E1nr m\u00E1 sv\u00E1 specifika pro pozorov\u00E1n\u00ED.`}
@@ -57,7 +57,7 @@ export default function NarrativeTypeIdentifier({ slug }: { slug: string }) {
           >
             <span className="text-lg">{type.icon}</span>
             <span
-              className={`text-[12px] font-medium leading-tight ${
+              className={`text-[14px] font-medium leading-tight ${
                 selectedId === type.id ? "text-brick" : "text-text-muted"
               }`}
             >
@@ -72,21 +72,21 @@ export default function NarrativeTypeIdentifier({ slug }: { slug: string }) {
         <div className="rounded-lg border border-border/50 bg-white/60 p-4">
           <div className="mb-3 flex items-center gap-2">
             <span className="text-lg">{selected.icon}</span>
-            <h4 className="font-lora text-sm font-bold text-text">
+            <h4 className="font-literata text-sm font-bold text-text">
               {selected.name}
             </h4>
           </div>
-          <p className="mb-4 text-xs leading-relaxed text-text-muted">
+          <p className="mb-4 text-[14px] leading-relaxed text-text-muted">
             {selected.description}
           </p>
 
           <div className="mb-4">
-            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-brick">
+            <p className="mb-2 text-[14px] font-semibold text-brick">
               {`Na co si d\u00E1t pozor`}
             </p>
             <ul className="space-y-1">
               {selected.features.map((f, i) => (
-                <li key={i} className="flex gap-2 text-xs leading-relaxed text-text">
+                <li key={i} className="flex gap-2 text-[14px] leading-relaxed text-text">
                   <span className="shrink-0 text-sage">{"\u2022"}</span>
                   {f}
                 </li>
@@ -95,12 +95,12 @@ export default function NarrativeTypeIdentifier({ slug }: { slug: string }) {
           </div>
 
           <div>
-            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-brick">
+            <p className="mb-2 text-[14px] font-semibold text-brick">
               {`Ot\u00E1zky pro tento \u017E\u00E1nr`}
             </p>
             <ul className="space-y-1">
               {selected.observationQuestions.map((q, i) => (
-                <li key={i} className="flex gap-2 text-xs leading-relaxed text-text">
+                <li key={i} className="flex gap-2 text-[14px] leading-relaxed text-text">
                   <span className="shrink-0 font-bold text-sage">?</span>
                   {q}
                 </li>

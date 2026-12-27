@@ -57,7 +57,7 @@ export default function BibleContextView({ reference }: BibleContextViewProps) {
   return (
     <div className="@container">
       <div className="p-1 @2xl:p-2">
-        <h4 className="font-lora text-[23px] font-bold leading-tight text-text @2xl:text-[26px]">
+        <h4 className="font-literata text-[23px] font-bold leading-tight text-text @2xl:text-[26px]">
           {headings?.bookName ?? book?.name}
         </h4>
 
@@ -91,7 +91,7 @@ function HistoryStory({ history }: { history: BookHistory }) {
         {history.timeline.map((event, i) => (
           <li
             key={event.what}
-            className="relative pb-3.5 pl-[22px] text-[13.5px] leading-[1.45] text-text-muted @2xl:pb-0 @2xl:pl-0 @2xl:pr-3 @2xl:pt-[18px]"
+            className="relative pb-3.5 pl-[22px] text-[15px] leading-[1.45] text-text-muted @2xl:pb-0 @2xl:pl-0 @2xl:pr-3 @2xl:pt-[18px]"
           >
             {i < history.timeline.length - 1 && (
               <span
@@ -107,7 +107,7 @@ function HistoryStory({ history }: { history: BookHistory }) {
             />
             <b className="mr-1.5 text-[15px] font-bold text-text @2xl:block">{event.when}</b>
             {event.what}
-            <span className="block text-[12.5px] text-text-light">{event.ref}</span>
+            <span className="block text-[14px] text-text-light">{event.ref}</span>
           </li>
         ))}
       </ol>
@@ -130,7 +130,7 @@ function HistoryStory({ history }: { history: BookHistory }) {
           <p>
             <b className="font-semibold">Co je sporné:</b> {history.disputed}
           </p>
-          <div className="text-[13px] text-text-light">
+          <div className="text-[15px] text-text-light">
             <p>Prameny:</p>
             <ul className="list-disc pl-5">
               {history.sources.map((source) => (
@@ -184,7 +184,7 @@ function Outline({ headings, parsed }: { headings: BookHeadings; parsed: ParsedR
     <>
       {parts.length > 0 && (
         <>
-          <h5 className="mb-3 mt-9 font-lora text-[18px] font-bold text-text">Kde v knize jsi</h5>
+          <h5 className="mb-3 mt-9 font-literata text-[18px] font-bold text-text">Kde v knize jsi</h5>
           <div className="space-y-0.5">
             {parts.map((part) => (
               <PartRow key={part.chapters} part={part} isCurrent={part === current} />
@@ -196,14 +196,14 @@ function Outline({ headings, parsed }: { headings: BookHeadings; parsed: ParsedR
       {nearby.length > 0 && (
         <>
           <div className="mt-9 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <h5 className="font-lora text-[18px] font-bold text-text">Co je kolem tvého textu</h5>
+            <h5 className="font-literata text-[18px] font-bold text-text">Co je kolem tvého textu</h5>
             <div className="flex items-center gap-1 rounded-lg border border-border bg-white p-0.5">
               {(["cep", "bkr"] as BibleTranslation[]).map((t) => (
                 <button
                   key={t}
                   onClick={() => setTranslation(t)}
                   aria-pressed={translation === t}
-                  className={`rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                  className={`rounded-md px-2.5 py-1 text-[14px] font-medium transition-colors ${
                     translation === t ? "bg-sage text-white" : "text-text-light hover:text-text"
                   }`}
                 >
@@ -276,7 +276,7 @@ function PartRow({ part, isCurrent }: { part: BookPart; isCurrent: boolean }) {
 
 function Here({ children }: { children: React.ReactNode }) {
   return (
-    <span className="ml-1.5 whitespace-nowrap text-[13px] font-semibold text-brick">{children}</span>
+    <span className="ml-1.5 whitespace-nowrap text-[15px] font-semibold text-brick">{children}</span>
   );
 }
 
@@ -353,7 +353,7 @@ function SectionRow({
           {section.title}
           {ownVerses && <Here>{`tvůj text, v. ${ownVerses}`}</Here>}
         </span>
-        <span className="shrink-0 text-[13px] font-normal text-text-light">
+        <span className="shrink-0 text-[15px] font-normal text-text-light">
           {`v. ${verseRange(section.startVerse, section.endVerse)}`}
         </span>
       </button>
@@ -413,7 +413,7 @@ function SectionText({
     <div className="max-w-[64ch] px-3 pb-4 pt-1.5 font-literata text-[17px] leading-[1.8] text-text">
       {verses.map((v) => (
         <span key={v.verse}>
-          <sup className="mr-0.5 text-[11px] font-semibold text-text-light">{v.verse}</sup>
+          <sup className="mr-0.5 text-[13px] font-semibold text-text-light">{v.verse}</sup>
           {v.text.trim()}{" "}
         </span>
       ))}

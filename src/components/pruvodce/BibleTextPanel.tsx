@@ -7,13 +7,12 @@ import { useLectionaryReading } from "@/hooks/useLectionaryReading";
 import { useAnnotations } from "@/hooks/useAnnotations";
 import { useSunday, useReadingSlot } from "@/hooks/useSunday";
 import { annotationsKey, type ReadingKey } from "@/lib/sunday-storage";
-import { annotationCategories } from "@/data/annotation-categories";
 import type { LectionaryReading } from "@/data/lectionary";
 import { fetchLectionaryText } from "@/lib/lectionary-text";
 import AnnotatedTextDisplay from "./AnnotatedTextDisplay";
-import BreathingPractice from "./BreathingPractice";
 import ReadingTabs from "./ReadingTabs";
 import TermAnswer from "./TermAnswer";
+import s from "./guide.module.css";
 import {
   fetchChapter,
   formatReference,
@@ -41,18 +40,11 @@ const RESYNC_FLAG = "kazani-readings-resynced";
 const RESYNC_VERSION = "1";
 
 interface BibleTextPanelProps {
-  currentSlug: string;
-  /** Step 1 only: the breathing practice finished — tick off the prayer step. */
-  onBreathingComplete?: () => void;
-  /** Step 1 only: move on to the text phase once the reader is ready. */
-  onOpenText?: () => void;
+  /** Sub-step the reader is in; marks remember which pass they come from. */
+  step: string;
 }
 
-export default function BibleTextPanel({
-  currentSlug,
-  onBreathingComplete,
-  onOpenText,
-}: BibleTextPanelProps) {
+export default function BibleTextPanel({ step }: BibleTextPanelProps) {
   const [savedText, setSavedText] = useLocalStorage<string>(
     "kazani-bible-text",
     ""
@@ -85,8 +77,7 @@ export default function BibleTextPanel({
   // losing a mark. `kazani-bible-*` stays as a mirror of the *active* reading
   // so every tool that reads "the current text" keeps working unchanged.
   const { readings, activeReading, setActiveReading } = useSunday();
-  const isFirstStep = currentSlug === "modlitba";
-  const tabbed = !isFirstStep && readings.some((r) => r.lectionary !== null);
+  const tabbed = readings.some((r) => r.lectionary !== null);
   const [slot, setSlot] = useReadingSlot(activeReading);
   const [loadingSlot, setLoadingSlot] = useState<ReadingKey | null>(null);
   // „Co to znamená?" — the term being asked about, answered under the text.
@@ -303,7 +294,7 @@ export default function BibleTextPanel({
   }, [ready, tabbed, readings]);
 
   const hasText = localText.trim().length > 0;
-  const showTextarea = !hasText || editing || isFirstStep;
+  const showTextarea = !hasText || editing;
 
   // Show reading suggestion when no text is entered yet (single-text mode only —
   // when tabbed, the readings load themselves).
@@ -312,121 +303,52 @@ export default function BibleTextPanel({
     !tabbed && !hasText && !readingLoading && currentReading && currentReading.readings.length > 0;
   const showLectionarySuggestion = !tabbed && !hasText && !showSupabaseSuggestion && lectionary.entry;
 
-  // Annotations enabled only from step 2 onwards
-  const annotationsEnabled = !isFirstStep && currentSlug !== "modlitba";
+  const currentReadingInfo = readings.find((r) => r.key === activeReading);
 
-  // Step 1: breathing practice first, blurred text underneath
-  if (isFirstStep) {
-    const gospel = lectionary.entry?.readings.gospel;
-    return (
-      <div className="rounded-xl border border-border bg-cream p-5 lg:p-6">
-        {/* Breathing practice — part of the guide step, not a separate island:
-            finishing it ticks the prayer step off and opens the way to the text. */}
-        <BreathingPractice
-          onComplete={onBreathingComplete}
-          reading={
-            lectionary.entry && gospel
-              ? { title: lectionary.entry.sundayName, reference: `Evangelium: ${gospel.reference}` }
-              : null
-          }
-          onOpenText={onOpenText}
-        />
-
-        {/* Blurred text underneath — fades out at bottom */}
-        {hasText ? (
-          <div className="relative mt-6">
-            <div className="max-h-[280px] overflow-hidden">
-              {localRef && (
-                <p className="mb-3 font-cormorant text-[15px] font-semibold uppercase tracking-[0.06em] text-brick blur-[2px]">
-                  {localRef}
-                </p>
-              )}
-              <div className="reading-measure font-literata text-[20px] leading-[1.85] text-text whitespace-pre-wrap blur-[3px] select-none">
-                {localText}
-              </div>
-            </div>
-            {/* Fade-out gradient */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-cream to-transparent" />
-          </div>
-        ) : (
-          <div className="mt-6">
-            <p className="text-sm italic leading-relaxed text-text-muted">
-              {`V dal\u0161\u00EDm kroku sem vlo\u017E\u00ED\u0161 text perikopy, se kterou bude\u0161 pracovat.`}
-            </p>
-            {showSupabaseSuggestion && (
-              <SundaySuggestion reading={currentReading} onApply={applyReading} />
-            )}
-            {showLectionarySuggestion && (
-              <LectionarySuggestion
-                entry={lectionary.entry!}
-                onApply={applyReading}
-              />
-            )}
-          </div>
-        )}
-      </div>
-    );
-  }
+  const reload = async () => {
+    if (localSource === "custom" && !window.confirm("Nahradit tvůj vložený text textem z ČEP?")) return;
+    setLoadingSlot(activeReading);
+    await reloadReading(activeReading);
+    setLoadingSlot((cur) => (cur === activeReading ? null : cur));
+  };
 
   return (
-    <div className="rounded-xl border border-border bg-cream p-5 lg:p-6">
-      {tabbed && (
-        <ReadingTabs
-          readings={readings}
-          active={activeReading}
-          onSelect={(k) => {
-            setEditing(false);
-            setAskedTerm(null);
-            setActiveReading(k);
-          }}
-          counts={counts}
-          loading={loadingSlot}
-        />
-      )}
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-text-light shrink-0">
-            {`Biblick\u00FD text`}
-          </p>
-          {hasText && localSource && (
-            <span
-              className="inline-flex items-center rounded-full border border-sage/30 bg-sage-pale/40 px-2 py-0.5 text-[12px] font-medium text-sage"
-              title={localSource === "custom"
-                ? "Text vlo\u017Een\u00FD u\u017Eivatelem \u2014 p\u0159eklad nen\u00ED ozna\u010Den"
-                : `P\u0159eklad na\u010Dten\u00FD z ${TEXT_SOURCE_LABELS[localSource]}`}
-            >
-              {TEXT_SOURCE_LABELS[localSource]}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {showSaved && (
-            <span className="text-[12px] text-sage">{`\u2713 Ulo\u017Eeno`}</span>
-          )}
-          {tabbed && hasText && !editing && readings.find((r) => r.key === activeReading)?.lectionary && (
-            <button
-              onClick={async () => {
-                if (
-                  localSource === "custom" &&
-                  !window.confirm("Nahradit tvůj vložený text textem z ČEP?")
-                )
-                  return;
-                setLoadingSlot(activeReading);
-                await reloadReading(activeReading);
-                setLoadingSlot((cur) => (cur === activeReading ? null : cur));
+    <section aria-label="Biblický text">
+      <div className={s.tabs} data-guide-chrome>
+        {tabbed && (
+          <div role="tablist" aria-label="Čtení této neděle" style={{ display: "contents" }}>
+            <ReadingTabs
+              readings={readings}
+              active={activeReading}
+              counts={counts}
+              onSelect={(k) => {
+                setEditing(false);
+                setAskedTerm(null);
+                setActiveReading(k);
               }}
-              title="Stáhnout text tohoto čtení znovu z ČEP"
-              className="text-[12px] font-medium text-text-light hover:text-brick"
-            >
-              {loadingSlot === activeReading ? `Načítám…` : `Načíst znovu`}
+            />
+          </div>
+        )}
+        <div className={s.act}>
+          <span role="status">
+            {loadingSlot === activeReading
+              ? "Načítám text…"
+              : showSaved
+                ? "Uloženo"
+                : hasText && localSource
+                  ? tabbed
+                    ? TEXT_SOURCE_LABELS[localSource]
+                    : `${localRef}, ${TEXT_SOURCE_LABELS[localSource]}`
+                  : ""}
+          </span>
+          {tabbed && hasText && !editing && currentReadingInfo?.lectionary && (
+            <button type="button" className={s.quiet} title="Stáhnout text tohoto čtení znovu z ČEP" onClick={reload}>
+              Načíst znovu
             </button>
           )}
-          {hasText && !editing && (
-            <button
-              onClick={() => setEditing(true)}
-              className="text-[12px] font-medium text-text-light hover:text-brick"
-            >
-              {`Upravit`}
+          {hasText && (
+            <button type="button" className={s.quiet} onClick={() => setEditing(!editing)}>
+              {editing ? "Hotovo" : "Upravit"}
             </button>
           )}
         </div>
@@ -440,224 +362,66 @@ export default function BibleTextPanel({
         <LectionarySuggestion entry={lectionary.entry!} onApply={applyReading} />
       )}
 
-      {/* Reference input */}
-      {(showTextarea || !hasText) && (
-        <input
-          type="text"
-          value={localRef}
-          onChange={(e) => {
-            setLocalRef(e.target.value);
-            saveRef(e.target.value);
-          }}
-          placeholder={`Odkaz (nap\u0159. Mk 4,1\u201320)`}
-          className="mb-2 w-full rounded-lg border border-border/70 bg-white/80 px-3 py-1.5 text-xs text-text placeholder:text-text-light/50 focus:border-brick/30 focus:outline-none focus:ring-2 focus:ring-brick/10"
-        />
-      )}
-
-      {/* Annotation guide — always available on annotation-enabled steps */}
-      {annotationsEnabled && hasText && !editing && (
-        <AnnotationGuide hasAnnotations={annotations.length > 0} />
-      )}
-
-      {/* Text mismatch warning */}
       {textMismatch && hasText && !editing && (
-        <div className="mb-3 flex items-center justify-between rounded-lg border border-brick/20 bg-brick-pale px-3 py-2">
-          <p className="text-[12px] text-brick">
-            {`Text se zm\u011Bnil, anotace nemus\u00ED odpov\u00EDdat.`}
-          </p>
-          <div className="flex gap-2">
-            <button
-              onClick={syncHash}
-              className="text-[12px] font-medium text-brick hover:underline"
-            >
-              {`Ponechat`}
-            </button>
-            <button
-              onClick={clearAnnotations}
-              className="text-[12px] font-medium text-text-light hover:text-brick"
-            >
-              {`Smazat anotace`}
-            </button>
-          </div>
+        <div className={s.hint} role="status" data-guide-chrome>
+          <b>Text se změnil,</b> poznámky nemusí odpovídat.{" "}
+          <button type="button" className={s.quiet} onClick={syncHash}>
+            Ponechat
+          </button>{" "}
+          <button type="button" className={s.quiet} onClick={clearAnnotations}>
+            Smazat poznámky
+          </button>
         </div>
       )}
 
-      {/* Annotation legend */}
-      {annotationsEnabled && annotations.length > 0 && hasText && !editing && (
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="text-[12px] text-text-light">
-            {`${annotations.length} anotac\u00ED`}
-          </span>
-          {annotationCategories.map((cat) => {
-            const count = annotations.filter((a) => a.category === cat.id).length;
-            if (count === 0) return null;
-            return (
-              <span
-                key={cat.id}
-                className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium ${cat.bg} ${cat.color}`}
-              >
-                {cat.name} {count}
-              </span>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Text display or textarea */}
-      {hasText && !editing ? (
-        <>
-          <div>
-              {localRef && (
-                <p className="mb-3 flex flex-wrap items-baseline gap-x-2 font-cormorant text-[15px] font-semibold uppercase tracking-[0.06em] text-brick">
-                  <span>{localRef}</span>
-                  {localSource && (
-                    <span className="text-[12px] font-medium tracking-[0.1em] text-text-light">
-                      {`\u00B7 ${TEXT_SOURCE_LABELS[localSource]}`}
-                    </span>
-                  )}
-                </p>
-              )}
-              {annotationsEnabled ? (
-                <AnnotatedTextDisplay
-                  text={localText}
-                  annotations={annotations}
-                  onAddAnnotation={addAnnotation}
-                  onRemoveAnnotation={removeAnnotation}
-                  onUpdateNote={updateNote}
-                  onAsk={(t) => setAskedTerm(t)}
-                  className="reading-measure font-literata text-[20px] leading-[1.85] text-text whitespace-pre-wrap"
-                />
-              ) : (
-                <div className="reading-measure font-literata text-[20px] leading-[1.85] text-text whitespace-pre-wrap">
-                  {localText}
-                </div>
-              )}
-
-              {askedTerm && (
-                <TermAnswer
-                  term={askedTerm}
-                  reference={localRef}
-                  text={localText}
-                  readingLabel={tabbed ? readings.find((r) => r.key === activeReading)?.label : undefined}
-                  onClose={() => setAskedTerm(null)}
-                />
-              )}
-            </div>
-
-        </>
-      ) : (
-        <div>
-          {localRef && !showTextarea && (
-            <p className="mb-3 font-cormorant text-[15px] font-semibold uppercase tracking-[0.06em] text-brick">
-              {localRef}
-            </p>
-          )}
-          {loadingSlot === activeReading && !hasText && (
-            <p className="mb-2 text-[12px] italic text-text-light">{`Načítám text z ČEP…`}</p>
-          )}
+      {showTextarea ? (
+        <div style={{ maxWidth: 760 }}>
+          <input
+            type="text"
+            className={s.input}
+            aria-label="Odkaz na text"
+            value={localRef}
+            placeholder="Odkaz, např. Mk 4,1–20"
+            onChange={(e) => {
+              setLocalRef(e.target.value);
+              saveRef(e.target.value);
+            }}
+          />
           <textarea
+            className={s.input}
+            style={{ marginTop: 12, minHeight: 280 }}
+            aria-label="Text perikopy"
             value={localText}
+            placeholder="Vlož text perikopy…"
             onChange={(e) => {
               setLocalText(e.target.value);
               saveText(e.target.value);
             }}
-            placeholder={`Vlo\u017Ete text perikopy\u2026`}
-            rows={8}
-            className="w-full resize-none rounded-lg border border-border/70 bg-white/80 p-4 font-literata text-[17px] leading-[1.9] text-text placeholder:text-text-light/50 focus:border-brick/30 focus:outline-none focus:ring-2 focus:ring-brick/10"
           />
-          {editing && hasText && (
-            <button
-              onClick={() => setEditing(false)}
-              className="mt-2 text-xs font-medium text-brick hover:text-brick-light"
-            >
-              {`Hotovo`}
-            </button>
-          )}
         </div>
+      ) : (
+        <AnnotatedTextDisplay
+          key={activeReading}
+          text={localText}
+          annotations={annotations}
+          onAdd={(start, end, selected, category) => addAnnotation(start, end, selected, category, step)}
+          onRemove={removeAnnotation}
+          onUpdateNote={updateNote}
+          onAsk={setAskedTerm}
+          answer={
+            askedTerm && (
+              <TermAnswer
+                term={askedTerm}
+                reference={localRef}
+                text={localText}
+                readingLabel={tabbed ? currentReadingInfo?.label : undefined}
+                onClose={() => setAskedTerm(null)}
+              />
+            )
+          }
+        />
       )}
-    </div>
-  );
-}
-
-/** Guide explaining annotation categories — collapsible, always available */
-function AnnotationGuide({ hasAnnotations }: { hasAnnotations: boolean }) {
-  const [open, setOpen] = useState(!hasAnnotations);
-
-  return (
-    <div className="mb-3">
-      <button
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center gap-1.5 text-left"
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className="shrink-0 text-sage"
-        >
-          <circle cx="10" cy="10" r="8" />
-          <path d="M10 9v4M10 7v0" />
-        </svg>
-        <span className="text-[12px] font-medium text-sage">
-          {`Pro\u010D ozna\u010Dovat text?`}
-        </span>
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className={`shrink-0 text-sage/50 transition-transform ${open ? "rotate-180" : ""}`}
-        >
-          <path d="M5 8l5 5 5-5" />
-        </svg>
-      </button>
-      {open && (
-        <div className="mt-2 rounded-lg border border-sage/20 bg-sage-pale/50 px-3 py-3">
-          <p className="mb-3 text-[12px] leading-relaxed text-text-muted">
-            {`Ozna\u010Dov\u00E1n\u00ED ti pom\u016F\u017Ee vid\u011Bt text hloub\u011Bji. Ozna\u010D my\u0161\u00ED libovolnou fr\u00E1zi a vyber kategorii. Pozn\u00E1mky z\u016Fstanou ulo\u017Een\u00E9 a prov\u00E1z\u00ED t\u011B v\u0161emi kroky.`}
-          </p>
-          <div className="space-y-2">
-            <div className="flex items-start gap-2">
-              <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[12px] font-medium ${annotationCategories[0].bg} ${annotationCategories[0].color}`}>
-                {annotationCategories[0].name}
-              </span>
-              <p className="text-[12px] leading-relaxed text-text-muted">
-                {`Opakuj\u00EDc\u00ED se slova a hlavn\u00ED pojmy. Ve v\u00FDkladu z nich vych\u00E1z\u00ED\u0161.`}
-              </p>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[12px] font-medium ${annotationCategories[1].bg} ${annotationCategories[1].color}`}>
-                {annotationCategories[1].name}
-              </span>
-              <p className="text-[12px] leading-relaxed text-text-muted">
-                {`Kdo v textu jedn\u00E1, mluv\u00ED, co se d\u011Bje. Pom\u016F\u017Ee vid\u011Bt p\u0159\u00EDb\u011Bh.`}
-              </p>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[12px] font-medium ${annotationCategories[2].bg} ${annotationCategories[2].color}`}>
-                {annotationCategories[2].name}
-              </span>
-              <p className="text-[12px] leading-relaxed text-text-muted">
-                {`P\u0159ed\u011Bly, kontrasty, p\u0159ekvapen\u00ED. Pr\u00E1v\u011B tam b\u00FDv\u00E1 j\u00E1dro k\u00E1z\u00E1n\u00ED.`}
-              </p>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[12px] font-medium ${annotationCategories[3].bg} ${annotationCategories[3].color}`}>
-                {annotationCategories[3].name}
-              </span>
-              <p className="text-[12px] leading-relaxed text-text-muted">
-                {`Co ti nen\u00ED jasn\u00E9 nebo t\u011B zarazilo. Stoj\u00ED za to hledat odpov\u011B\u010F.`}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+    </section>
   );
 }
 
@@ -678,10 +442,10 @@ function SundaySuggestion({
         className="flex w-full items-center justify-between text-left"
       >
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-brick">
+          <p className="text-[14px] font-semibold text-brick">
             {`Tuto ned\u011Bli v CC\u0160H`}
           </p>
-          <p className="mt-0.5 text-xs font-medium text-text">
+          <p className="mt-0.5 text-[14px] font-medium text-text">
             {reading.sundayTitle}
           </p>
         </div>
@@ -706,14 +470,14 @@ function SundaySuggestion({
               onClick={() => onApply(r.reference, r.text, "cep")}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left transition-all hover:bg-brick-pale"
             >
-              <span className="shrink-0 text-[12px] font-semibold uppercase text-text-light">
+              <span className="shrink-0 text-[14px] font-semibold text-text-light">
                 {r.label}
               </span>
-              <span className="flex-1 truncate text-xs font-medium text-text">
+              <span className="flex-1 truncate text-[14px] font-medium text-text">
                 {r.reference}
               </span>
-              <span className="shrink-0 text-[12px] text-brick">
-                {`Pou\u017E\u00EDt \u2192`}
+              <span className="shrink-0 text-[14px] text-brick">
+                {`Použít`}
               </span>
             </button>
           ))}
@@ -794,10 +558,10 @@ function LectionarySuggestion({
         className="flex w-full items-center justify-between text-left"
       >
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-brick">
+          <p className="text-[14px] font-semibold text-brick">
             {`Tuto ned\u011Bli v C\u010CSH`}
           </p>
-          <p className="mt-0.5 text-xs font-medium text-text">
+          <p className="mt-0.5 text-[14px] font-medium text-text">
             {entry.sundayName}
           </p>
         </div>
@@ -816,7 +580,7 @@ function LectionarySuggestion({
 
       {expanded && (
         <div className="mt-3 space-y-2">
-          <p className="text-[12px] text-text-light">
+          <p className="text-[14px] text-text-light">
             {`Klikni na \u010Dten\u00ED \u2014 na\u010Dte se text z \u010CEP p\u0159ekladu.`}
           </p>
           {readings.map((r) => {
@@ -828,20 +592,20 @@ function LectionarySuggestion({
                 disabled={isLoading}
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left transition-all hover:bg-brick-pale disabled:opacity-50"
               >
-                <span className="shrink-0 text-[12px] font-semibold uppercase text-text-light">
+                <span className="shrink-0 text-[14px] font-semibold text-text-light">
                   {r.label}
                 </span>
-                <span className="flex-1 truncate text-xs font-medium text-text">
+                <span className="flex-1 truncate text-[14px] font-medium text-text">
                   {r.data.reference}
                 </span>
-                <span className="shrink-0 text-[12px] text-brick">
-                  {isLoading ? `Na\u010D\u00EDt\u00E1m\u2026` : `Na\u010D\u00EDst \u2192`}
+                <span className="shrink-0 text-[14px] text-brick">
+                  {isLoading ? `Na\u010D\u00EDt\u00E1m\u2026` : `Načíst`}
                 </span>
               </button>
             );
           })}
           {error && (
-            <p className="text-[12px] text-brick">{error}</p>
+            <p className="text-[14px] text-brick">{error}</p>
           )}
         </div>
       )}

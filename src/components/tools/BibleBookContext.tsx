@@ -57,7 +57,7 @@ export default function BibleBookContext({ slug }: { slug: string }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs leading-relaxed text-text-muted">
+      <p className="text-[14px] leading-relaxed text-text-muted">
         {selected && autoDetected
           ? `Kniha byla rozpozn\u00E1na z odkazu \u201E${bibleRef}\u201C. M\u016F\u017Ee\u0161 ji zm\u011Bnit.`
           : `Vyber biblickou knihu, ze kter\u00E9 p\u0159ipravuje\u0161 k\u00E1z\u00E1n\u00ED, a z\u00EDskej z\u00E1kladn\u00ED kontext.`}
@@ -66,12 +66,12 @@ export default function BibleBookContext({ slug }: { slug: string }) {
       {/* Search or selected display */}
       {selected ? (
         <div className="flex items-center justify-between rounded-lg border border-brick bg-white p-3">
-          <span className="font-lora text-sm font-semibold text-text">
+          <span className="font-literata text-sm font-semibold text-text">
             {selected.name}
           </span>
           <button
             onClick={handleClear}
-            className="text-xs text-text-light hover:text-brick"
+            className="text-[14px] text-text-light hover:text-brick"
           >
             {`Zm\u011Bnit`}
           </button>
@@ -93,7 +93,7 @@ export default function BibleBookContext({ slug }: { slug: string }) {
                   onClick={() => handleSelect(book.id)}
                   className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-text hover:bg-cream"
                 >
-                  <span className={`text-[12px] font-medium uppercase ${book.testament === "nz" ? "text-brick" : "text-sage"}`}>
+                  <span className={`text-[14px] font-medium ${book.testament === "nz" ? "text-brick" : "text-sage"}`}>
                     {book.testament === "nz" ? "NZ" : "SZ"}
                   </span>
                   {book.name}
@@ -126,11 +126,11 @@ export default function BibleBookContext({ slug }: { slug: string }) {
       {selected && (
         <div className="rounded-lg border border-border/50 bg-white/60 p-4 space-y-3">
           <div className="flex items-center gap-2">
-            <span className={`text-[12px] font-semibold uppercase tracking-wider ${selected.testament === "nz" ? "text-brick" : "text-sage"}`}>
+            <span className={`text-[14px] font-semibold ${selected.testament === "nz" ? "text-brick" : "text-sage"}`}>
               {selected.testament === "nz" ? `Nov\u00FD z\u00E1kon` : `Star\u00FD z\u00E1kon`}
             </span>
-            <span className="text-[12px] text-text-light">{"\u2022"}</span>
-            <span className="text-[12px] text-text-muted">{selected.genre}</span>
+            <span className="text-[14px] text-text-light">{"\u2022"}</span>
+            <span className="text-[14px] text-text-muted">{selected.genre}</span>
           </div>
 
           <InfoRow label="Autor" value={selected.author} />
@@ -139,14 +139,14 @@ export default function BibleBookContext({ slug }: { slug: string }) {
           <InfoRow label="Struktura" value={selected.structure} />
 
           <div>
-            <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.15em] text-brick">
+            <p className="mb-1.5 text-[14px] font-semibold text-brick">
               {`Kl\u00ED\u010Dov\u00E1 t\u00E9mata`}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {selected.keyThemes.map((theme, i) => (
                 <span
                   key={i}
-                  className="rounded-full bg-brick/10 px-2.5 py-0.5 text-[12px] text-brick"
+                  className="rounded-full bg-brick/10 px-2.5 py-0.5 text-[14px] text-brick"
                 >
                   {theme}
                 </span>
@@ -177,7 +177,7 @@ function BookGroup({
     <div>
       <button
         onClick={() => setExpanded(!expanded)}
-        className={`flex w-full items-center justify-between rounded-lg border border-border/50 bg-white/60 px-3 py-2 text-left text-xs font-medium transition-all hover:border-${accent}/30`}
+        className={`flex w-full items-center justify-between rounded-lg border border-border/50 bg-white/60 px-3 py-2 text-left text-[14px] font-medium transition-all hover:border-${accent}/30`}
       >
         <span className="text-text-muted">
           {label} <span className="text-text-light">({books.length})</span>
@@ -200,7 +200,7 @@ function BookGroup({
             <button
               key={book.id}
               onClick={() => onSelect(book.id)}
-              className={`rounded-md px-2 py-1 text-[12px] transition-all hover:bg-${accent}/10 text-text-muted hover:text-${accent}`}
+              className={`rounded-md px-2 py-1 text-[14px] transition-all hover:bg-${accent}/10 text-text-muted hover:text-${accent}`}
             >
               {book.name}
             </button>
@@ -214,10 +214,10 @@ function BookGroup({
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[12px] font-medium uppercase tracking-wider text-text-light">
+      <p className="text-[14px] font-medium text-text-light">
         {label}
       </p>
-      <p className="text-xs leading-relaxed text-text">{value}</p>
+      <p className="text-[14px] leading-relaxed text-text">{value}</p>
     </div>
   );
 }

@@ -289,7 +289,7 @@ async function compose(only,again){clearTimeout(tt);const runs=[],parts=[];const
  const backup=JSON.stringify(sheet.map(b=>({...b,wait:false})));let made=null;
  const show=raw=>{const sec={};raw.split(/^##\s*(\d+)\s*$/m).slice(1).forEach((x,i,a)=>{if(i%2===0)sec[+x]=(a[i+1]||'').trim()});
   let fresh=false;runs.forEach((ids,i)=>{const t=sec[i+1];if(!t)return;made=made||{};if(!made[i]){const at=sheet.findIndex(b=>b.id===ids[0]),src=sheet.filter(b=>ids.includes(b.id)).flatMap(b=>b.src);const n={id:bid++,t:'',src,st:'draft'};sheet=sheet.filter(b=>!ids.includes(b.id));sheet.splice(at,0,n);made[i]=n;fresh=true}made[i].t=t;const el=$(`[data-bt="${made[i].id}"]`);if(el){el.value=t}});if(fresh)work();else grow()};
- try{const res=await fetch('/api/ai/compose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sunday:'2. neděle po Vánocích',reading:{reference:READ[2].ref,text:READ[2].text},parts})});
+ try{const res=await fetch('/api/ai/compose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sunday:'2. neděle po Vánocích',readings:READ.map(r=>({label:r.label,reference:r.ref,text:r.text})),parts})});
   if(!res.ok)throw new Error((await res.json().catch(()=>({}))).error||'AI teď neodpovídá.');
   const rd=res.body.getReader(),dec=new TextDecoder();let raw='';for(;;){const{done,value}=await rd.read();if(done)break;raw+=dec.decode(value,{stream:true});show(raw)}
   if(!made)throw new Error('AI nic nenapsala. Zkus to znovu.')}

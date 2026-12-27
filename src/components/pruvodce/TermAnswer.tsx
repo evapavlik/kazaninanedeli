@@ -113,11 +113,11 @@ export default function TermAnswer({ term, reference, text, readingLabel, onClos
   };
 
   return (
-    <div className="mt-4 rounded-xl border border-sage/35 bg-sage-pale px-4 py-3 font-jakarta text-[13.5px] leading-[1.7] text-text">
+    <div className="mt-4 rounded-xl border border-sage/35 bg-sage-pale px-4 py-3 font-jakarta text-[15px] leading-[1.7] text-text">
       <div className="mb-1.5 flex items-center justify-between gap-2">
-        <p className="min-w-0 truncate font-lora text-[14px] font-bold">
+        <p className="min-w-0 truncate font-literata text-[15px] font-bold">
           {term}
-          <span className="ml-2 font-jakarta text-[12px] font-semibold uppercase tracking-[0.12em] text-sage">
+          <span className="ml-2 font-jakarta text-[14px] font-semibold text-sage">
             {`Co to znamená?`}
           </span>
         </p>
@@ -133,7 +133,7 @@ export default function TermAnswer({ term, reference, text, readingLabel, onClos
       </div>
 
       {error ? (
-        <p className="text-[12.5px] text-brick">{error}</p>
+        <p className="text-[14px] text-brick">{error}</p>
       ) : (
         <p className="whitespace-pre-wrap">
           {answer}
@@ -143,7 +143,7 @@ export default function TermAnswer({ term, reference, text, readingLabel, onClos
 
       {followups.map((f, i) => (
         <div key={i} className="mt-3 border-t border-sage/25 pt-2.5">
-          <p className="mb-1 text-[12px] font-semibold text-sage">{`Ty: ${f.q}`}</p>
+          <p className="mb-1 text-[14px] font-semibold text-sage">{`Ty: ${f.q}`}</p>
           <p className="whitespace-pre-wrap">
             {f.a}
             {busy && i === followups.length - 1 && <span className="ml-0.5 animate-pulse text-sage">{"▍"}</span>}
@@ -162,7 +162,7 @@ export default function TermAnswer({ term, reference, text, readingLabel, onClos
               if (e.key === "Escape") setAsking(false);
             }}
             placeholder="Na co přesně se ptáš? Enter = zeptat se"
-            className="w-full rounded-lg border border-border bg-white px-3 py-2 text-[13px] outline-none focus:border-sage"
+            className="w-full rounded-lg border border-border bg-white px-3 py-2 text-[15px] outline-none focus:border-sage"
           />
         </div>
       )}
@@ -171,14 +171,14 @@ export default function TermAnswer({ term, reference, text, readingLabel, onClos
         <div className="mt-3 flex flex-wrap justify-end gap-2">
           <button
             onClick={() => setAsking((a) => !a)}
-            className="rounded-lg border border-border bg-white px-3 py-1.5 text-[12px] font-semibold text-text-muted transition-colors hover:border-sage hover:text-sage"
+            className="rounded-lg border border-border bg-white px-3 py-1.5 text-[14px] font-semibold text-text-muted transition-colors hover:border-sage hover:text-sage"
           >
             {`Zeptat se jinak`}
           </button>
           <button
             onClick={save}
             disabled={saved}
-            className="rounded-lg bg-sage px-3 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-sage-light disabled:opacity-60"
+            className="rounded-lg bg-sage px-3 py-1.5 text-[14px] font-semibold text-white transition-colors hover:bg-sage-light disabled:opacity-60"
           >
             {saved ? `Uloženo ✓` : `Uložit do zápisníku`}
           </button>

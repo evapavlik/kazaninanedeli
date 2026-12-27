@@ -59,7 +59,7 @@ function resolve(list: Chunk[], dropped: Set<number>): string {
 /** What the preacher wrote about the sermon before writing it — labelled, non-empty only. */
 function preparationLines(a: SermonArtifacts): string[] {
   const fields: [keyof SermonArtifacts, string][] = [
-    ["sermonThesis", "Jádro kázání"],
+    ["sermonThesis", "Teze kázání"],
     ["centralIdea", "Centrální myšlenka textu"],
     ["outlinePoints", "Osnova"],
     ["listenerSituation", "Situace posluchačů"],
@@ -159,7 +159,7 @@ export default function ReviseCard({ artifacts, onReplace }: ReviseCardProps) {
           onClick={run}
           disabled={tooShort}
           title={tooShort ? "Nejdřív napiš víc než pár odstavců" : "Celé kázání s vyznačenými doplňky"}
-          className="flex items-center gap-2 rounded-lg border border-brick/30 bg-brick-pale px-3 py-2 text-[12px] font-semibold text-brick transition-colors hover:bg-brick/10 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-lg border border-brick/30 bg-brick-pale px-3 py-2 text-[14px] font-semibold text-brick transition-colors hover:bg-brick/10 disabled:opacity-50"
         >
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 2h7l3 3v9H3z" />
@@ -167,7 +167,7 @@ export default function ReviseCard({ artifacts, onReplace }: ReviseCardProps) {
           </svg>
           {`Projít celé kázání`}
         </button>
-        <span className="text-[12px] italic text-text-light">
+        <span className="text-[14px] italic text-text-light">
           {`Vrátí celý text s vyznačenými doplňky — přijmeš je po jednom.`}
         </span>
       </div>
@@ -178,8 +178,8 @@ export default function ReviseCard({ artifacts, onReplace }: ReviseCardProps) {
     <div className="mt-2 overflow-hidden rounded-xl border border-brick/30 bg-white">
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-brick/20 bg-brick-pale px-3.5 py-2.5">
         <div>
-          <div className="font-lora text-[13.5px] font-bold text-text">{`Celé kázání s doplňky`}</div>
-          <div className="mt-0.5 text-[12px] leading-snug text-text-muted">
+          <div className="font-literata text-[15px] font-bold text-text">{`Celé kázání s doplňky`}</div>
+          <div className="mt-0.5 text-[14px] leading-snug text-text-muted">
             {busy
               ? `Průvodce čte celé kázání — chvíli to potrvá.`
               : `Tvůj text beze změny, ${" "}`}
@@ -194,16 +194,16 @@ export default function ReviseCard({ artifacts, onReplace }: ReviseCardProps) {
           </div>
         </div>
         {!busy && markCount > 0 && (
-          <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[12px] font-semibold text-text-muted">
+          <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[14px] font-semibold text-text-muted">
             {`${kept} z ${markCount}`}
           </span>
         )}
       </div>
 
       {error ? (
-        <p className="px-3.5 py-3 text-[12.5px] text-brick">{error}</p>
+        <p className="px-3.5 py-3 text-[14px] text-brick">{error}</p>
       ) : (
-        <div className="max-h-[46vh] overflow-y-auto px-4 py-3 font-lora text-[14px] leading-[1.75] text-text">
+        <div className="max-h-[46vh] overflow-y-auto px-4 py-3 font-literata text-[15px] leading-[1.75] text-text">
           {list.map((c, i) => {
             if (c.kind === "keep")
               return (
@@ -244,18 +244,18 @@ export default function ReviseCard({ artifacts, onReplace }: ReviseCardProps) {
       )}
 
       {!busy && !error && survived < 0.7 && (
-        <p className="mx-3.5 mb-2 rounded-lg border border-[#f0dcb0] bg-[#fff7e6] px-2.5 py-1.5 text-[12px] text-[#7a5a12]">
+        <p className="mx-3.5 mb-2 rounded-lg border border-[#f0dcb0] bg-[#fff7e6] px-2.5 py-1.5 text-[14px] text-[#7a5a12]">
           {`Pozor: průvodce zřejmě přepsal i tvoje věty, ne jen doplnil. Než to vložíš, projdi text — nebo zkus Znovu.`}
         </p>
       )}
 
       {!busy && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3.5 py-2 text-[12px] text-text-light">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3.5 py-2 text-[14px] text-text-light">
           <span>{`Kázání je tvoje — vlož jen to, co ti sedí, a pak si to přepiš.`}</span>
           <span className="flex gap-1.5">
             <button
               onClick={run}
-              className="rounded-lg border border-border bg-white px-2.5 py-1 text-[12.5px] font-semibold text-text-muted hover:border-brick hover:text-brick"
+              className="rounded-lg border border-border bg-white px-2.5 py-1 text-[14px] font-semibold text-text-muted hover:border-brick hover:text-brick"
             >
               {`Znovu`}
             </button>
@@ -265,14 +265,14 @@ export default function ReviseCard({ artifacts, onReplace }: ReviseCardProps) {
                   onReplace(resolve(list, dropped));
                   setText(null);
                 }}
-                className="rounded-lg bg-brick px-2.5 py-1 text-[12.5px] font-semibold text-white hover:bg-brick/90"
+                className="rounded-lg bg-brick px-2.5 py-1 text-[14px] font-semibold text-white hover:bg-brick/90"
               >
                 {`Vložit do kázání`}
               </button>
             )}
             <button
               onClick={() => setText(null)}
-              className="rounded-lg px-2.5 py-1 text-[12.5px] font-semibold text-text-muted hover:text-text"
+              className="rounded-lg px-2.5 py-1 text-[14px] font-semibold text-text-muted hover:text-text"
             >
               {`Zavřít`}
             </button>

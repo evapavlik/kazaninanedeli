@@ -117,7 +117,7 @@ export default function OutlineBuilder({ slug }: { slug: string }) {
 
   return (
     <div className="space-y-5">
-      <p className="text-xs leading-relaxed text-text-muted">
+      <p className="text-[14px] leading-relaxed text-text-muted">
         {`Strukturovan\u00E1 \u0161ablona pro stavbu k\u00E1z\u00E1n\u00ED. Za\u010Dn\u011Bte centr\u00E1ln\u00ED my\u0161lenkou.`}
       </p>
 
@@ -154,13 +154,13 @@ export default function OutlineBuilder({ slug }: { slug: string }) {
       {/* Points */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-brick">
+          <p className="text-[14px] font-semibold text-brick">
             {`Hlavn\u00ED body`}
           </p>
           {data.points.length < 4 && (
             <button
               onClick={addPoint}
-              className="text-[12px] font-medium text-brick hover:text-brick-light"
+              className="text-[14px] font-medium text-brick hover:text-brick-light"
             >
               {`+ P\u0159idat bod`}
             </button>
@@ -173,13 +173,13 @@ export default function OutlineBuilder({ slug }: { slug: string }) {
             className="rounded-lg border border-border/50 bg-white/60 p-4"
           >
             <div className="mb-3 flex items-center justify-between">
-              <span className="font-cormorant text-[13px] font-semibold text-brick">
+              <span className="font-literata text-[15px] font-semibold text-brick">
                 {`Bod ${index + 1}`}
               </span>
               {data.points.length > 1 && (
                 <button
                   onClick={() => removePoint(point.id)}
-                  className="text-xs text-text-light hover:text-brick"
+                  className="text-[14px] text-text-light hover:text-brick"
                 >
                   {"\u2715"}
                 </button>
@@ -188,7 +188,7 @@ export default function OutlineBuilder({ slug }: { slug: string }) {
 
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block text-[12px] font-medium text-text-muted">
+                <label className="mb-1 block text-[14px] font-medium text-text-muted">
                   {`Nadpis`}
                 </label>
                 <input
@@ -233,16 +233,16 @@ export default function OutlineBuilder({ slug }: { slug: string }) {
       {/* Time estimate */}
       <div className="flex items-center gap-2 rounded-lg bg-cream/60 px-3 py-2">
         <span className="text-sm">{"\u23F1\uFE0F"}</span>
-        <span className="text-xs text-text-muted">
+        <span className="text-[14px] text-text-muted">
           {minutes > 0
             ? `Odhadovan\u00E1 d\u00E9lka: ~${minutes} min`
             : `Za\u010Dn\u011Bte ps\u00E1t pro odhad d\u00E9lky`}
         </span>
         {minutes > 0 && minutes <= 15 && (
-          <span className="ml-auto text-[12px] text-sage">{`\u2713 Ide\u00E1ln\u00ED`}</span>
+          <span className="ml-auto text-[14px] text-sage">{`\u2713 Ide\u00E1ln\u00ED`}</span>
         )}
         {minutes > 15 && (
-          <span className="ml-auto text-[12px] text-brick">{`Del\u0161\u00ED ne\u017E 15 min`}</span>
+          <span className="ml-auto text-[14px] text-brick">{`Del\u0161\u00ED ne\u017E 15 min`}</span>
         )}
       </div>
     </div>

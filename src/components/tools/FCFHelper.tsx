@@ -60,7 +60,7 @@ export default function FCFHelper({ slug }: { slug: string }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs leading-relaxed text-text-muted">
+      <p className="text-[14px] leading-relaxed text-text-muted">
         {`Metoda FCF (Fallen Condition Focus) pom\u00E1h\u00E1 naj\u00EDt, jakou lidskou pot\u0159ebu text adresuje a jak ji p\u0159en\u00E9st do \u017Eivota poslucha\u010D\u016F.`}
       </p>
       {questions.map((q) => (

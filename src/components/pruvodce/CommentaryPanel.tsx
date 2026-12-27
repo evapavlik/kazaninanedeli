@@ -131,24 +131,24 @@ export default function CommentaryPanel({ reference }: { reference: string }) {
           keeps the result, so it is paid for once. */}
       {!commentary && !commentaryLoading && (
         <div className="rounded-xl border border-sage/30 bg-sage-pale px-4 py-3.5">
-          <p className="mb-2 text-[13.5px] leading-relaxed text-text">
+          <p className="mb-2 text-[15px] leading-relaxed text-text">
             {`K této perikopě zatím komentář není.`}{" "}
             {pericopeText.trim()
               ? `Můžu ho napsat — ve stejné struktuře jako ostatní (kontext, klíčová slova, stavba textu, teologické motivy, podněty pro dnešek). Trvá to minutu až dvě a uloží se pro příště.`
               : `Nejdřív načti text perikopy, ať je z čeho vycházet.`}
           </p>
-          {generateError && <p className="mb-2 text-[12.5px] text-brick">{generateError}</p>}
+          {generateError && <p className="mb-2 text-[14px] text-brick">{generateError}</p>}
           <button
             onClick={generate}
             disabled={generating || !pericopeText.trim()}
-            className="rounded-lg bg-sage px-3.5 py-1.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-sage-light disabled:opacity-60"
+            className="rounded-lg bg-sage px-3.5 py-1.5 text-[14px] font-semibold text-white transition-colors hover:bg-sage-light disabled:opacity-60"
           >
             {generating ? `Píšu komentář… (minutu až dvě)` : `Napsat komentář k této perikopě`}
           </button>
         </div>
       )}
       {commentary && storedRemotely === false && (
-        <p className="text-[12.5px] italic text-text-light">
+        <p className="text-[14px] italic text-text-light">
           {`Komentář se uložil jen v tomto prohlížeči — do společné databáze se zapsat nepodařilo.`}
         </p>
       )}
@@ -163,7 +163,7 @@ export default function CommentaryPanel({ reference }: { reference: string }) {
                   <path d="M10 6v4M10 13.5v.5" />
                 </svg>
               </span>
-              <p className="text-[13px] leading-[1.65] text-amber-900">
+              <p className="text-[15px] leading-[1.65] text-amber-900">
                 <span className="font-semibold">{`Pozn\u00E1mka: `}</span>
                 {`Tyto podn\u011Bty jsou AI-generovan\u00FD n\u00E1vrh, ne autoritativn\u00ED v\u00FDklad. Pracuj s nimi kriticky a ov\u011B\u0159 v odborn\u00E9 literatu\u0159e.`}
               </p>
@@ -172,7 +172,7 @@ export default function CommentaryPanel({ reference }: { reference: string }) {
 
           {/* Title + context */}
           <div>
-            <h3 className="font-lora text-lg font-bold text-text">
+            <h3 className="font-literata text-lg font-bold text-text">
               {commentary.title}
             </h3>
             <p className="mt-2 text-[15px] leading-[1.75] text-text">
@@ -182,14 +182,14 @@ export default function CommentaryPanel({ reference }: { reference: string }) {
 
           {/* Key words */}
           <div>
-            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-sage">
+            <p className="mb-2 text-[14px] font-semibold text-sage">
               {`Kl\u00ED\u010Dov\u00E1 slova`}
             </p>
             <div className="space-y-2.5">
               {commentary.keyWords.map((kw, i) => (
                 <div key={i} className="rounded-lg bg-sage-pale/30 px-3.5 py-2.5">
                   <p className="text-[15px] font-semibold text-text">{kw.word}</p>
-                  <p className="mt-1 text-[14px] leading-[1.7] text-text">{kw.explanation}</p>
+                  <p className="mt-1 text-[15px] leading-[1.7] text-text">{kw.explanation}</p>
                 </div>
               ))}
             </div>
@@ -197,7 +197,7 @@ export default function CommentaryPanel({ reference }: { reference: string }) {
 
           {/* Structure */}
           <div>
-            <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.15em] text-sage">
+            <p className="mb-1.5 text-[14px] font-semibold text-sage">
               {`Struktura textu`}
             </p>
             <p className="text-[15px] leading-[1.75] text-text">{commentary.structure}</p>
@@ -205,16 +205,16 @@ export default function CommentaryPanel({ reference }: { reference: string }) {
 
           {/* Verse notes */}
           <div>
-            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-sage">
+            <p className="mb-2 text-[14px] font-semibold text-sage">
               {`Pozn\u00E1mky k ver\u0161\u016Fm`}
             </p>
             <div className="space-y-2.5">
               {commentary.verseNotes.map((vn) => (
                 <div key={vn.verse} className="flex gap-2.5">
-                  <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brick-pale text-[12px] font-bold text-brick">
+                  <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brick-pale text-[14px] font-bold text-brick">
                     {vn.verse}
                   </span>
-                  <p className="text-[14px] leading-[1.7] text-text">{vn.note}</p>
+                  <p className="text-[15px] leading-[1.7] text-text">{vn.note}</p>
                 </div>
               ))}
             </div>
@@ -222,12 +222,12 @@ export default function CommentaryPanel({ reference }: { reference: string }) {
 
           {/* Theological themes */}
           <div>
-            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-sage">
+            <p className="mb-2 text-[14px] font-semibold text-sage">
               {`Teologick\u00E1 t\u00E9mata`}
             </p>
             <ul className="space-y-1.5">
               {commentary.theologicalThemes.map((theme, i) => (
-                <li key={i} className="flex items-start gap-2 text-[14px] leading-[1.7] text-text">
+                <li key={i} className="flex items-start gap-2 text-[15px] leading-[1.7] text-text">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brick/40" />
                   {theme}
                 </li>
@@ -237,13 +237,13 @@ export default function CommentaryPanel({ reference }: { reference: string }) {
 
           {/* Application hints */}
           <div className="rounded-lg border border-brick/10 bg-brick-pale/30 px-4 py-3.5">
-            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-brick/70">
+            <p className="mb-2 text-[14px] font-semibold text-brick/70">
               {`N\u00E1m\u011Bty pro k\u00E1z\u00E1n\u00ED`}
             </p>
             <ul className="space-y-2">
               {commentary.applicationHints.map((hint, i) => (
-                <li key={i} className="text-[14px] leading-[1.7] text-text">
-                  {`\u2192 ${hint}`}
+                <li key={i} className="text-[15px] leading-[1.7] text-text">
+                  {hint}
                 </li>
               ))}
             </ul>
@@ -254,21 +254,21 @@ export default function CommentaryPanel({ reference }: { reference: string }) {
       {/* Cross references with inline Bible text */}
       {commentary?.cross_references && commentary.cross_references.length > 0 && (
         <div>
-          <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-sage">
+          <p className="mb-2 text-[14px] font-semibold text-sage">
             {`K\u0159\u00ED\u017Eov\u00E9 reference`}
           </p>
           <div className="space-y-3">
             {commentary.cross_references.map((ref, i) => (
               <div key={i} className="rounded-lg border border-sage/15 bg-sage-pale/20 px-3.5 py-3">
                 <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-[12px] font-bold text-sage">{ref.reference}</span>
-                  <span className="text-[12px] text-text-muted">({ref.translation})</span>
+                  <span className="text-[14px] font-bold text-sage">{ref.reference}</span>
+                  <span className="text-[14px] text-text-muted">({ref.translation})</span>
                 </div>
-                <p className="text-[14px] leading-[1.7] text-text italic border-l-2 border-sage/30 pl-2.5">
+                <p className="text-[15px] leading-[1.7] text-text italic border-l-2 border-sage/30 pl-2.5">
                   {ref.text}
                 </p>
-                <p className="mt-1.5 text-[13px] leading-[1.7] text-text-muted">
-                  {`\u2192 ${ref.relevance}`}
+                <p className="mt-1.5 text-[15px] leading-[1.7] text-text-muted">
+                  {ref.relevance}
                 </p>
               </div>
             ))}
@@ -291,10 +291,10 @@ export default function CommentaryPanel({ reference }: { reference: string }) {
             </svg>
           </span>
           <div className="flex-1">
-            <p className="text-[14px] font-semibold text-text">
+            <p className="text-[15px] font-semibold text-text">
               {`BibleHub Commentaries`}
             </p>
-            <p className="text-[12px] text-text-muted">
+            <p className="text-[14px] text-text-muted">
               {`Dal\u0161\u00ED v\u00FDkladov\u00E9 koment\u00E1\u0159e (anglicky)`}
             </p>
           </div>

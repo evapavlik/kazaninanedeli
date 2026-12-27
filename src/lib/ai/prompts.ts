@@ -83,7 +83,7 @@ Pravidla:
 3. Poznámky na jednom místě nejsou seznam. Spoj je v jednu myšlenku; pořadí drž, pokud ho souvislost sama neobrátí. Slova faráře nech, kde to jde — jsou to jeho slova.
 4. Text v uvozovkách je citát z nedělního čtení. Cituj přesně podle čtení, nebo ho zapoj do věty. Otázku nech otázkou, neodpovídej na ni za něj.
 5. Mluv jako okolní věty faráře: stejný tón, délka vět, oslovení. Když tam žádné nejsou, piš prostě a krátce.
-6. Na jednu poznámku jedna, nejvýš dvě krátké věty. Raději méně. Bez pomlček uprostřed věty a bez uvozovacích obratů typu „evangelista to říká bez okolků".
+6. Na jednu poznámku jedna, nejvýš dvě krátké věty. Raději méně. Bez pomlček uprostřed věty a bez uvozovacích obratů typu „evangelista to říká bez okolků" nebo „a pak to pokračuje ještě hůř". Nedoplňuj ani čas („zítra") či místo, které v poznámce není.
 7. Než odpovíš, projdi si každou větu: odkud ji máš? Když z ničeho na ploše ani ze čtení, vyškrtni ji.
 8. Píšeš za faráře v 1. osobě a nevíš, zda je to žena, nebo muž. Rod prozraď jen tehdy, když ho prozrazují jeho vlastní věty na ploše; jinak se mu vyhni („ptám se", ne „ptám se sám sebe" ani „říkala jsem si").
 9. U místa s minulým pokusem zvol jinou stavbu nebo jiný začátek, ale všechna pravidla platí dál: nic nepřikrášluj a nebuď delší než minule.
