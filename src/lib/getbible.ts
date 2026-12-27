@@ -379,47 +379,11 @@ export async function fetchContext(
 
 /**
  * True when every verse carries the same text — a notice served in place of
- * scripture. Bolls did exactly that with ČSP once its publisher withdrew
+ * scripture. Bolls.life did exactly that with ČSP once its publisher withdrew
  * permission: HTTP 200, the right verse numbers, and a protest in each of them.
  */
 function isPlaceholderChapter(verses: BibleVerse[]): boolean {
   return verses.length > 1 && verses.every((v) => v.text === verses[0].text);
-}
-
-/**
- * Fetch a chapter from Bolls.life API — the original languages: WLC (Hebrew OT)
- * and TR (Greek NT). HTML tags in text are stripped.
- */
-export async function fetchChapterBolls(
-  bookNumber: number,
-  chapter: number,
-  translationCode: "WLC" | "TR",
-): Promise<BibleChapter | null> {
-  const maxChapters = getChapterCount(bookNumber);
-  if (chapter < 1 || chapter > maxChapters) return null;
-
-  try {
-    const url = `https://bolls.life/get-text/${translationCode}/${bookNumber}/${chapter}/`;
-    const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-
-    if (!response.ok) return null;
-
-    const data = await response.json();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const verses: BibleVerse[] = (data as any[]).map((v: any) => ({
-      chapter: chapter,
-      verse: v.verse as number,
-      name: `${bookNumber} ${chapter}:${v.verse}`,
-      // Strip HTML tags (sup, i, etc.) and footnote markers from Bolls response
-      text: (v.text as string).replace(/<[^>]*>/g, "").replace(/\[\d+\]/g, "").trim(),
-    }));
-
-    if (isPlaceholderChapter(verses)) return null;
-
-    return { bookNumber, chapter, verses, translation: translationCode === "WLC" ? "wlc" : "textusreceptus" };
-  } catch {
-    return null;
-  }
 }
 
 /** USFM book codes in canonical order — how HelloAO addresses books. */
@@ -432,11 +396,19 @@ const USFM_CODES = [
   "2PE", "1JN", "2JN", "3JN", "JUD", "REV",
 ];
 
-const HELLOAO_IDS = { b21: "ces_bible", snc: "ces_bib" } as const;
+const HELLOAO_IDS = {
+  b21: "ces_bible",
+  snc: "ces_bib",
+  // Not `hbo_wlc`: that edition drops the qere (Is 9,2 "to him" for "not") and
+  // leaks markup into a few verses. This one keeps both, as "*ketiv (qere)".
+  wlc: "HBOMAS",
+  textusreceptus: "grc_gtr",
+} as const;
 
 /**
- * Fetch a chapter from bible.helloao.org: Bible 21, or Slovo na cestu (New
- * Testament only). A verse arrives as plain strings mixed with poetry lines,
+ * Fetch a chapter from bible.helloao.org: Bible 21, Slovo na cestu (New
+ * Testament only), and the original languages — the Masoretic Text for Hebrew,
+ * Textus Receptus for Greek. A verse arrives as plain strings mixed with poetry lines,
  * line breaks and footnote markers; only the pieces carrying text are kept.
  */
 export async function fetchChapterHelloAo(
