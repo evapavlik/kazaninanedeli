@@ -33,6 +33,7 @@
 .page .band :focus-visible, .page .footer :focus-visible { outline-color: currentColor; }
 .page button { cursor: pointer; }
 .page button:disabled { cursor: default; }
+.top { position: absolute; top: 0; left: 0; width: 1px; height: 1px; }
 .wrap { max-width: 1160px; margin: 0 auto; padding-inline: 32px; }
 .btn { display: inline-block; border-radius: 6px; padding: 12px 22px; font-weight: 600; background: var(--accent); color: #fff; }
 .btn:hover { background: var(--deep); }

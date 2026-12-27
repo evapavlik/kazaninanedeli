@@ -20,7 +20,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="cs">
+    // globals.css scrolls smoothly; this lets a new page open at its top at once
+    // instead of getting stuck on the way there.
+    <html lang="cs" data-scroll-behavior="smooth">
       <body
         className={`${fontVariables} font-jakarta antialiased`}
       >
