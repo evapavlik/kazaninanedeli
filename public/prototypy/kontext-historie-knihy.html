@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp: historie knihy v Kontextu</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+  :root{--off:#faf8f5;--cream:#f4f0ea;--text:#1f1a16;--muted:#57504a;--light:#5f5850;
+    --brick:#c41e1e;--brick-pale:#fdf0f0;--sage:#3f6e61;--sage-pale:#eaf3f1;--border:#e8e0d5;--strong:#d0c4b4}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--off);color:var(--text);font:400 15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
+  button{font:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+  .proto{max-width:860px;margin:0 auto;padding:16px 20px 0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--light)}
+  .proto div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .proto button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 12px}
+  .proto button[aria-pressed=true]{border-color:var(--text);color:var(--text);font-weight:600}
+  .stage{max-width:860px;margin:16px auto 80px;padding:0 20px}
+  .stage.narrow{max-width:400px}
+
+  .tool{background:#fff;border:1px solid #c5d4d0;border-radius:16px;overflow:hidden;container-type:inline-size}
+  .bar{display:flex;justify-content:space-between;align-items:center;background:var(--sage-pale);padding:10px 16px 10px 24px;color:var(--sage)}
+  .bar b{font-size:14px}
+  .bar button{border:0;background:none;width:32px;height:32px;border-radius:8px;font-size:18px}
+  .in{padding:24px}
+  h2{font:700 26px/1.25 Lora,serif;margin:0 0 10px;text-wrap:balance}
+  h3{font:700 18px/1.3 Lora,serif;margin:36px 0 12px}
+  .lead{font:400 17px/1.75 Literata,serif;max-width:62ch;margin:0}
+  .muted{color:var(--muted)}
+
+  .time{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr)}
+  .time li{position:relative;padding:18px 12px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+  .time li:before{content:"";position:absolute;top:5px;left:0;right:0;height:1px;background:var(--strong)}
+  .time li:after{content:"";position:absolute;top:1px;left:0;width:9px;height:9px;border-radius:50%;background:var(--sage)}
+  .time li.key:after{background:var(--brick)}
+  .time li:last-child:before{display:none}
+  .time b{display:block;color:var(--text);font-size:15px}
+  .time .ref{display:block;font-size:12.5px;color:var(--light)}
+
+  dl{margin:24px 0 0;display:grid;grid-template-columns:110px 1fr;gap:8px 16px}
+  dt{color:var(--light)} dd{margin:0}
+
+  details{margin-top:20px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  summary{padding:12px 0;cursor:pointer;color:var(--sage);font-weight:600}
+  details p{margin:0 0 12px;max-width:65ch}
+  details .src{font-size:13px;color:var(--light)}
+
+  .parts{display:grid;gap:2px}
+  .part{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:9px 12px;border-radius:10px}
+  .part .n{color:var(--light);font-variant-numeric:tabular-nums}
+  .part p{margin:0;font-size:14px;color:var(--muted)}
+  .part b{font-weight:600}
+  .part.on{background:var(--brick-pale)}
+  .part.on .n{color:var(--brick);font-weight:700}
+  .part.on p{font-size:15px;color:var(--text);margin-top:2px}
+  .here{color:var(--brick);font-size:13px;font-weight:600;white-space:nowrap}
+
+  .chh{font-size:14px;font-weight:600;margin:16px 0 2px 12px;color:var(--light)}
+  .chh.on{color:var(--brick)}
+  .sec{width:100%;display:flex;gap:12px;align-items:baseline;text-align:left;border:0;background:none;border-radius:8px;padding:8px 12px}
+  .sec:hover{background:var(--cream)}
+  .sec.on{background:var(--brick-pale);font-weight:600}
+  .sec span:first-child{flex:1}
+  .sec .v{font-size:13px;font-weight:400;color:var(--light);white-space:nowrap}
+  .txt{font:400 17px/1.8 Literata,serif;padding:6px 12px 16px;max-width:64ch}
+  .txt sup{font:600 11px/1 "Plus Jakarta Sans",sans-serif;color:var(--light);margin-right:3px}
+  @container (max-width:620px){
+    .in{padding:18px}
+    h2{font-size:23px}
+    .time{grid-template-columns:1fr}
+    .time li{padding:0 0 14px 22px}
+    .time li:before{top:8px;bottom:-8px;left:4px;right:auto;width:1px;height:auto}
+    .time li:after{top:7px}
+    .time b{display:inline;margin-right:6px}
+    dl{grid-template-columns:1fr;gap:0} dd{margin-bottom:10px}
+    .part{grid-template-columns:48px 1fr;gap:8px}
+  }
+</style>
+</head>
+<body>
+<div class="proto">
+  <div id="states">Text:
+    <button data-s="jr31">Jr 31,7–11</button><button data-s="jr1">Jr 1,4–10</button><button data-s="ef">Kniha bez osnovy</button></div>
+  <div id="widths">Šířka:
+    <button data-w="">široká</button><button data-w="narrow">úzká</button></div>
+</div>
+<main class="stage" id="stage"></main>
+
+<script>
+const JR={
+  name:"Jeremjáš", num:24,
+  lead:"Jeremjáš mluvil v Jeruzalémě asi čtyřicet let. Varoval, že přijde Babylón, a téměř nikdo ho neposlouchal. Zažil obléhání i pád města. Právě v téhle knize přitom stojí slova o návratu domů a o nové smlouvě.",
+  time:[
+    ["asi 627","Povolání proroka za krále Jóšijáše","Jr 1,2"],
+    ["605","Báruk zapisuje první svitek, král ho později spálí","Jr 36"],
+    ["597","První lidé odvedeni do Babylóna","Jr 29,1–2"],
+    ["587/586","Pád Jeruzaléma","Jr 39",1],
+    ["potom","Přeživší berou Jeremjáše s sebou do Egypta","Jr 43,5–7"]],
+  facts:[["Kdo mluví","Jeremjáš, z kněžské rodiny v Anatótu. Zapisoval Báruk."],
+         ["Komu","Lidem v Judsku a Jeruzalémě, později i odvedeným do Babylóna."]],
+  more:`<p>Když král Jójakím první svitek spálil, Jeremjáš nadiktoval druhý. „Bylo k nim přidáno ještě mnoho podobných slov“ (Jr 36,32). Kniha tedy rostla už za jeho života.</p>
+    <p>Po něm ji doplňovali a řadili další. Která slova jsou přímo jeho, nejde vždy určit. Příběhy v knize nejdou po sobě podle času.</p>
+    <p>Starý řecký překlad je asi o osminu kratší a kapitoly řadí jinak. Kniha zřejmě kolovala ve dvou podobách.</p>
+    <p><b>Co je sporné:</b> začátek působení (627, nebo 626), rok pádu Jeruzaléma (587, nebo 586) a doba, kdy kniha dostala dnešní podobu. Letopočty jsou před Kristem.</p>
+    <p class="src">Prameny: Jr 1; 25; 29; 36; 39; 43 (ČEP). Asbury Bible Commentary, 1992, oddíl Jeremiah: Structure, Authorship, and Date. Členění podle M. D. Coogana, A Brief Introduction to the Old Testament, 2008, s. 299–303 (citováno přes Wikipedii, Book of Jeremiah).</p>`,
+  parts:[
+    [1,25,"Varování Judsku a Jeruzalému","Povolání, výzvy k návratu, prorokovy nářky"],
+    [26,29,"Spor o pravdu","Soud s Jeremjášem, falešní proroci, dopis do Babylóna"],
+    [30,33,"Slova útěchy","Návrat domů, nová smlouva, koupě pole v obleženém městě"],
+    [34,45,"Pád Jeruzaléma","Poslední roky města, vězení, odchod do Egypta"],
+    [46,51,"Slova o národech","Od Egypta po Babylón"],
+    [52,52,"Dovětek","Pád města ještě jednou, podobně jako ve 2. knize Královské"]],
+  ch:{
+    1:[["Kdo byl Jeremjáš",1,3],["Povolání: „Jsem přece chlapec“",4,10],["Dvě vidění",11,16],["„Neděs se jich“",17,19]],
+    2:[["Láska z mládí",1,3],["Opuštěný pramen živé vody",4,13],["Izrael odešel za jinými bohy",14,37]],
+    30:[["„Napiš si do knihy všechna slova“",1,3],["Čas soužení a záchrana",4,11],["Rána, kterou Bůh zahojí",12,17],["Město znovu vystavěné",18,24]],
+    31:[["Odvěká láska",1,6],["Návrat ze země severní",7,14],["Ráchelin pláč a Boží slitování",15,22],["Znovu osetá země",23,30],["Nová smlouva",31,34],["Slib pevný jako řád nebe",35,37],["Jeruzalém znovu vystavěný",38,40]],
+    32:[["Koupě pole v obleženém městě",1,15],["Jeremjášova modlitba",16,25],["Hospodinova odpověď",26,44]]}
+};
+const S={
+  jr31:{b:JR,c:31,v:[7,11],note:"Kniha se tu obrací od varování k naději. Bůh přivádí domů i slepé, kulhavé a těhotné. Efrajim a Samařsko ukazují na severní království, které zaniklo dávno před Jeremjášem. Kdy tato slova zazněla, kniha neříká."},
+  jr1:{b:JR,c:1,v:[4,10],note:"Jsi na úplném začátku. Povolání předznamenává celou knihu: bořit i stavět, vyvracet i sázet."},
+  ef:{b:{name:"Efezským",lead:"",facts:EF()}}
+};
+function EF(){return [["Druh","Epištola"],["Autor","Pavlovská tradice"],["Kdy","kolem 60–90 n. l."],["Komu","Sbory v Malé Asii"],["Témata","Církev jako tělo Kristovo, Jednota Židů a pohanů, Duchovní výzbroj, Boží plán spásy"],["Stavba","Teologie (1–3): Boží plán; etika (4–6): život církve"]]}
+let s="jr31";
+const $=q=>document.querySelector(q), rng=(a,b)=>a===b?a:a+"–"+b;
+function draw(){
+  const {b,c,v,note}=S[s];
+  let h=`<section class="tool"><div class="bar"><b>Kontext knihy</b><button aria-label="Zavřít nástroj">×</button></div><div class="in"><h2>${b.name}</h2>`;
+  if(b.lead)h+=`<p class="lead">${b.lead}</p>`;
+  if(b.time)h+=`<ol class="time">${b.time.map(t=>`<li class="${t[3]?"key":""}"><b>${t[0]}</b>${t[1]}<span class="ref">${t[2]}</span></li>`).join("")}</ol>`;
+  h+=`<dl>${b.facts.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join("")}</dl>`;
+  if(b.more)h+=`<details><summary>Jak kniha vznikla a co je sporné</summary>${b.more}</details>`;
+  if(b.parts){
+    h+=`<h3>Kde v knize jsi</h3><div class="parts">${b.parts.map(p=>{const on=c>=p[0]&&c<=p[1];
+      return `<div class="part ${on?"on":""}"><span class="n">${rng(p[0],p[1])}</span><div><b>${p[2]}</b>${on?` <span class="here">tady je tvůj text</span>`:""}<p>${on?note:p[3]}</p></div></div>`}).join("")}</div>`;
+    h+=`<h3>Co je kolem tvého textu</h3><p class="muted" style="margin:0">Klepnutím na oddíl si ho přečteš.</p>`;
+    for(const k of [c-1,c,c+1])if(b.ch[k])h+=`<p class="chh ${k===c?"on":""}">Kapitola ${k}</p>`+b.ch[k].map(x=>{
+      const on=k===c&&x[1]<=v[1]&&x[2]>=v[0];
+      return `<button class="sec ${on?"on":""}" aria-expanded="false" data-c="${k}" data-a="${x[1]}" data-b="${x[2]}"><span>${x[0]}${on?` <span class="here">tvůj text, v. ${rng(...v)}</span>`:""}</span><span class="v">v. ${rng(x[1],x[2])}</span></button>`}).join("");
+  }else h+=`<p class="muted" style="margin:24px 0 0">Podrobnou osnovu kapitol pro tuto knihu ještě připravujeme.</p>`;
+  $("#stage").innerHTML=h+"</div></section>";
+  document.querySelectorAll("#states button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s===s));
+}
+const cache={};
+$("#stage").onclick=async e=>{
+  const x=e.target.closest(".sec"); if(!x)return;
+  if(x.getAttribute("aria-expanded")==="true"){x.nextElementSibling.remove();x.setAttribute("aria-expanded","false");return}
+  x.setAttribute("aria-expanded","true");
+  const d=document.createElement("div");d.className="txt";d.textContent="Načítám…";x.after(d);
+  try{const k=x.dataset.c;cache[k]??=await fetch(`https://api.getbible.net/v2/cep/24/${k}.json`).then(r=>r.json());
+    d.textContent="";
+    cache[k].verses.filter(q=>q.verse>=+x.dataset.a&&q.verse<=+x.dataset.b).forEach(q=>{const u=document.createElement("sup");u.textContent=q.verse;d.append(u,q.text.trim()+" ")});
+  }catch{d.textContent="Text se teď nepodařilo načíst. Zkus to za chvíli."}
+};
+$("#states").onclick=e=>{if(e.target.dataset.s){s=e.target.dataset.s;draw()}};
+$("#widths").onclick=e=>{const w=e.target.dataset.w;if(w===undefined)return;$("#stage").className="stage "+w;
+  document.querySelectorAll("#widths button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.w===w))};
+draw();$("#widths button").setAttribute("aria-pressed","true");
+</script>
+</body>
+</html>
