@@ -2,8 +2,11 @@
  * Section headings for biblical chapters (CEP translation).
  * Used in step 3 (context) to show a "table of contents" for the book.
  *
- * Pilot: Mark only. More books to be added based on CCSH lectionary needs.
+ * More books are added by how often the CCSH lectionary reads them. New books
+ * go to a file of their own (see chapter-headings-jeremiah.ts).
  */
+
+import { JEREMIAH_HEADINGS } from "./chapter-headings-jeremiah";
 
 export interface SectionHeading {
   title: string;
@@ -20,6 +23,8 @@ export interface BookPart {
   title: string;
   chapters: string;
   description: string;
+  /** Shown instead of the description when the preacher's text is in this part. */
+  note?: string;
 }
 
 export interface BookHeadings {
@@ -393,6 +398,9 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
       },
     ],
   },
+
+  // ==================== JEREMIAH (24) ====================
+  24: JEREMIAH_HEADINGS,
 
   // ==================== EZEKIEL (26) ====================
   26: {
