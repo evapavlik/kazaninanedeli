@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import {
   parseReferenceForApi,
+  readingChapters,
   verseInReference,
   anchorToReference,
   fetchChapter,
@@ -108,10 +109,22 @@ const OPTIONS: TranslationOption[] = [
 
 const DEFAULT_KEYS = ["cep", "bkr", "original"];
 
+/**
+ * Verses of a reading that spans two chapters ("Mk 14,1-15,47") share one list,
+ * so inside this component those of the second chapter are numbered 15001 and
+ * up. Notes are stored with the chapter and the plain verse number.
+ */
+const CHAPTER_STEP = 1000;
+const verseKey = (verse: number, chapter?: number) => (chapter ?? 0) * CHAPTER_STEP + verse;
+const splitKey = (key: number) => {
+  const chapter = Math.floor(key / CHAPTER_STEP);
+  return { verse: key % CHAPTER_STEP, ...(chapter > 0 && { chapter }) };
+};
+
 interface TranslationSource {
   key: string;
   label: string;
-  /** The whole chapter; null while it is still on its way. */
+  /** Every chapter the reading touches; null while any is still on its way. */
   verses: BibleVerse[] | null;
   isOriginal?: boolean;
   isRTL?: boolean;
@@ -129,6 +142,7 @@ export default function TranslationCompare({
   );
 
   const parsed = useMemo(() => parseReferenceForApi(reference), [reference]);
+  const pieces = useMemo(() => (parsed ? readingChapters(parsed) : []), [parsed]);
   const isOT = parsed ? isOldTestament(parsed.bookNumber) : false;
 
   const available = useMemo(() => OPTIONS.filter((o) => !(o.ntOnly && isOT)), [isOT]);
@@ -157,46 +171,56 @@ export default function TranslationCompare({
   const [chapters, setChapters] = useState<Record<string, BibleVerse[] | "error">>({});
   const inFlight = useRef(new Set<string>());
   const idFor = useCallback(
-    (key: string) => (parsed ? `${parsed.bookNumber}:${parsed.chapter}:${key}` : ""),
-    [parsed]
+    (key: string, piece: ParsedReference) => `${piece.bookNumber}:${piece.chapter}:${key}`,
+    []
+  );
+  /** Half a reading would pass for the whole one, so one missing chapter fails it. */
+  const hasFailed = useCallback(
+    (key: string) => pieces.some((piece) => chapters[idFor(key, piece)] === "error"),
+    [pieces, chapters, idFor]
   );
 
   useEffect(() => {
-    if (!parsed) return;
     for (const option of selected) {
-      const id = idFor(option.key);
-      if (chapters[id] || inFlight.current.has(id)) continue;
-      inFlight.current.add(id);
-      option.load(parsed, isOT).then((chapter) => {
-        inFlight.current.delete(id);
-        setChapters((prev) => ({ ...prev, [id]: chapter?.verses ?? "error" }));
-      });
+      for (const piece of pieces) {
+        const id = idFor(option.key, piece);
+        if (chapters[id] || inFlight.current.has(id)) continue;
+        inFlight.current.add(id);
+        option.load(piece, isOT).then((chapter) => {
+          inFlight.current.delete(id);
+          setChapters((prev) => ({ ...prev, [id]: chapter?.verses ?? "error" }));
+        });
+      }
     }
-  }, [parsed, isOT, selected, chapters, idFor]);
+  }, [pieces, isOT, selected, chapters, idFor]);
 
-  const failed = selected.filter((o) => chapters[idFor(o.key)] === "error");
+  const failed = selected.filter((o) => hasFailed(o.key));
   const retry = () =>
     setChapters((prev) => {
       const next = { ...prev };
-      for (const o of failed) delete next[idFor(o.key)];
+      for (const o of failed)
+        for (const piece of pieces)
+          if (next[idFor(o.key, piece)] === "error") delete next[idFor(o.key, piece)];
       return next;
     });
 
   const sources: TranslationSource[] = useMemo(
     () =>
       selected
-        .filter((o) => chapters[idFor(o.key)] !== "error")
+        .filter((o) => !hasFailed(o.key))
         .map((o) => {
-          const verses = chapters[idFor(o.key)] as BibleVerse[] | undefined;
+          const loaded = pieces.map((piece) => chapters[idFor(o.key, piece)]);
           return {
             key: o.key,
             label: o.label(isOT),
-            verses: (parsed && verses?.map((v) => anchorToReference(v, parsed))) ?? null,
+            verses: loaded.every((verses) => Array.isArray(verses))
+              ? loaded.flatMap((verses, i) => inOneList(verses, pieces[i], i > 0))
+              : null,
             isOriginal: o.isOriginal,
             isRTL: o.isOriginal && isOT,
           };
         }),
-    [selected, chapters, idFor, isOT, parsed]
+    [selected, chapters, idFor, hasFailed, isOT, pieces]
   );
   const anyLoaded = sources.some((s) => s.verses);
 
@@ -204,18 +228,31 @@ export default function TranslationCompare({
   // not shift the rest out of alignment. Segment-aware: discontinuous pericopes
   // ("Mt 13,31-33.44-52") keep exactly the verses the lectionary prescribes.
   const verseNumbers: number[] = useMemo(() => {
-    if (!parsed) return [];
     const all = new Set<number>();
     for (const s of sources)
-      for (const v of s.verses ?? []) if (verseInReference(v.verse, parsed)) all.add(v.verse);
+      for (const v of s.verses ?? []) {
+        const { verse, chapter } = splitKey(v.verse);
+        const piece = chapter ? pieces[1] : pieces[0];
+        if (piece && verseInReference(verse, piece)) all.add(v.verse);
+      }
     return [...all].sort((a, b) => a - b);
-  }, [sources, parsed]);
+  }, [sources, pieces]);
+
+  /** "12", or "15,12" when the reading spans two chapters. */
+  const verseLabel = (key: number) => {
+    const { verse, chapter } = splitKey(key);
+    return pieces.length > 1 ? `${chapter ?? pieces[0].chapter},${verse}` : `${verse}`;
+  };
 
   // ---- Notes -------------------------------------------------------------
   // Selection popup and composers live here rather than in the two layout
   // components, so a note behaves identically whichever mode is on screen.
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const { notes, add, update, remove } = useTranslationNotes(reference);
+  const { notes: stored, add, update, remove } = useTranslationNotes(reference);
+  const notes = useMemo(
+    () => stored.map((n) => ({ ...n, verse: verseKey(n.verse, n.chapter) })),
+    [stored]
+  );
 
   const [pendingSelection, setPendingSelection] = useState<PendingSelection | null>(null);
   const closePicker = useCallback(() => setPendingSelection(null), []);
@@ -290,7 +327,7 @@ export default function TranslationCompare({
       if (!pendingSelection) return;
       add({
         reference,
-        verse: pendingSelection.verse,
+        ...splitKey(pendingSelection.verse),
         sourceKey: pendingSelection.sourceKey,
         sourceLabel: pendingSelection.sourceLabel,
         quote: pendingSelection.quote,
@@ -309,7 +346,7 @@ export default function TranslationCompare({
       if (note.trim()) {
         add({
           reference,
-          verse: verseDraft,
+          ...splitKey(verseDraft),
           sourceKey: "",
           sourceLabel: "",
           note: note.trim(),
@@ -332,6 +369,7 @@ export default function TranslationCompare({
   }
 
   const noteProps: NoteProps = {
+    verseLabel,
     notes,
     onRemoveNote: remove,
     verseDraft,
@@ -485,6 +523,7 @@ interface PendingSelection {
 }
 
 interface NoteProps {
+  verseLabel: (verse: number) => string;
   notes: TranslationNote[];
   onRemoveNote: (id: string) => void;
   verseDraft: number | null;
@@ -562,6 +601,17 @@ function Credits({ options, isOT }: { options: TranslationOption[]; isOT: boolea
   );
 }
 
+/** A chapter's verses as they stand in the shared list — see CHAPTER_STEP. */
+function inOneList(verses: BibleVerse[], piece: ParsedReference, isSecond: boolean): BibleVerse[] {
+  const anchored = verses.map((v) => anchorToReference(v, piece));
+  if (!isSecond) return anchored;
+  return anchored.map((v) => ({
+    ...v,
+    verse: verseKey(v.verse, piece.chapter),
+    verseThrough: v.verseThrough && verseKey(v.verseThrough, piece.chapter),
+  }));
+}
+
 /** One verse in one source, with the marks painted in — or why it isn't there. */
 function VerseText({
   source,
@@ -584,7 +634,7 @@ function VerseText({
   // the Kralická does it mostly with psalm titles, and says which verses.
   const joined = source.verses.some((v) =>
     source.key === "snc"
-      ? v.verse < verse
+      ? v.verse < verse && splitKey(v.verse).chapter === splitKey(verse).chapter
       : v.verse < verse && verse <= (v.verseThrough ?? v.verse)
   );
   return joined ? (
@@ -777,6 +827,7 @@ function AddNoteButton({ onClick, compact }: { onClick: () => void; compact?: bo
 function VerseByVerse({
   sources,
   verseNumbers,
+  verseLabel,
   notes,
   onRemoveNote,
   verseDraft,
@@ -801,7 +852,7 @@ function VerseByVerse({
         >
           <div className="mb-1.5 flex items-center gap-2.5">
             <p className="font-literata text-[15px] font-bold text-brick">
-              {n}
+              {verseLabel(n)}
             </p>
             <AddNoteButton onClick={() => onStartVerseNote(n)} />
           </div>
@@ -853,6 +904,7 @@ function VerseByVerse({
 function CompareTable({
   sources,
   verseNumbers,
+  verseLabel,
   notes,
   onRemoveNote,
   verseDraft,
@@ -890,7 +942,7 @@ function CompareTable({
             return (
               <tr key={n} data-verse={n} className="group align-top">
                 <td className={`py-2.5 pr-3 ${extra ? "" : "border-b border-border"}`}>
-                  <span className="font-literata text-[15px] font-bold text-brick">{n}</span>
+                  <span className="font-literata text-[15px] font-bold text-brick">{verseLabel(n)}</span>
                   <span className="ml-1.5 inline-block">
                     <AddNoteButton compact onClick={() => onStartVerseNote(n)} />
                   </span>

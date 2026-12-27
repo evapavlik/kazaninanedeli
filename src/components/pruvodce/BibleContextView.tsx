@@ -7,6 +7,7 @@ import {
   type ParsedReference,
   TRANSLATION_LABELS,
   parseReferenceForApi,
+  readingChapters,
   fetchChapter,
 } from "@/lib/getbible";
 import { parseReference } from "@/lib/bible-refs";
@@ -172,13 +173,13 @@ function Facts({ rows }: { rows: [label: string, value: string][] }) {
 
 function Outline({ headings, parsed }: { headings: BookHeadings; parsed: ParsedReference }) {
   const [translation, setTranslation] = useState<BibleTranslation>("cep");
-  const { chapter } = parsed;
+  const reading = readingChapters(parsed);
   const parts = headings.bookStructure ?? [];
-  // Neighbouring parts may share a chapter; the later one is the closer match
-  // unless an earlier one is limited to exact verses.
-  const matching = parts.filter((part) => partContains(part, parsed));
-  const current = matching.find((part) => part.chapters.includes(",")) ?? matching.at(-1);
-  const nearby = headings.chapters.filter((ch) => Math.abs(ch.chapter - chapter) <= 1);
+  // A reading that runs into the next chapter may also run into the next part.
+  const current = new Set(reading.map((piece) => partOf(piece, parts)));
+  const nearby = headings.chapters.filter((ch) =>
+    reading.some((piece) => Math.abs(ch.chapter - piece.chapter) <= 1)
+  );
 
   return (
     <>
@@ -187,7 +188,7 @@ function Outline({ headings, parsed }: { headings: BookHeadings; parsed: ParsedR
           <h5 className="mb-3 mt-9 font-literata text-[18px] font-bold text-text">Kde v knize jsi</h5>
           <div className="space-y-0.5">
             {parts.map((part) => (
-              <PartRow key={part.chapters} part={part} isCurrent={part === current} />
+              <PartRow key={part.chapters} part={part} isCurrent={current.has(part)} />
             ))}
           </div>
         </>
@@ -217,7 +218,8 @@ function Outline({ headings, parsed }: { headings: BookHeadings; parsed: ParsedR
             <ChapterSections
               key={ch.chapter}
               chapter={ch}
-              parsed={parsed}
+              bookNumber={parsed.bookNumber}
+              own={reading.find((piece) => piece.chapter === ch.chapter) ?? null}
               translation={translation}
             />
           ))}
@@ -225,6 +227,15 @@ function Outline({ headings, parsed }: { headings: BookHeadings; parsed: ParsedR
       )}
     </>
   );
+}
+
+/**
+ * Neighbouring parts may share a chapter; the later one is the closer match
+ * unless an earlier one is limited to exact verses.
+ */
+function partOf(parsed: ParsedReference, parts: BookPart[]): BookPart | undefined {
+  const matching = parts.filter((part) => partContains(part, parsed));
+  return matching.find((part) => part.chapters.includes(",")) ?? matching.at(-1);
 }
 
 /**
@@ -282,19 +293,20 @@ function Here({ children }: { children: React.ReactNode }) {
 
 function ChapterSections({
   chapter,
-  parsed,
+  bookNumber,
+  own,
   translation,
 }: {
   chapter: ChapterHeadings;
-  parsed: ParsedReference;
+  bookNumber: number;
+  /** The preacher's verses in this chapter, or null when there are none. */
+  own: ParsedReference | null;
   translation: BibleTranslation;
 }) {
-  const isCurrent = chapter.chapter === parsed.chapter;
-
   return (
     <div>
       <p
-        className={`mb-0.5 ml-3 mt-4 text-sm font-semibold ${isCurrent ? "text-brick" : "text-text-light"}`}
+        className={`mb-0.5 ml-3 mt-4 text-sm font-semibold ${own ? "text-brick" : "text-text-light"}`}
       >
         {`Kapitola ${chapter.chapter}`}
       </p>
@@ -302,9 +314,9 @@ function ChapterSections({
         <SectionRow
           key={section.startVerse}
           section={section}
-          bookNumber={parsed.bookNumber}
+          bookNumber={bookNumber}
           chapterNumber={chapter.chapter}
-          ownVerses={isCurrent ? versesWithin(section, parsed) : null}
+          ownVerses={own ? versesWithin(section, own) : null}
           translation={translation}
         />
       ))}

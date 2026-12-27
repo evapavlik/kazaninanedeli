@@ -5,6 +5,7 @@ import { ACTIVE_READING_KEY, annotationsKey, type ReadingKey } from "@/lib/sunda
 import {
   parseReferenceForApi,
   getBibleHubInterlinearUrl,
+  readingChapters,
   isOldTestament,
 } from "@/lib/getbible";
 
@@ -36,8 +37,12 @@ export default function OriginalLanguagesPanel({
   const parsed = parseReferenceForApi(reference);
   if (!parsed) return null;
 
-  const { bookNumber, chapter } = parsed;
-  const interlinearUrl = getBibleHubInterlinearUrl(bookNumber, chapter);
+  const { bookNumber } = parsed;
+  // BibleHub serves one chapter per page, so a longer reading gets two links.
+  const interlinear = readingChapters(parsed).flatMap(({ chapter }) => {
+    const url = getBibleHubInterlinearUrl(bookNumber, chapter);
+    return url ? [{ chapter, url }] : [];
+  });
   const isOT = isOldTestament(bookNumber);
   const langLabel = isOT ? `hebrej\u0161tina` : `\u0159e\u010Dtina`;
   const langIcon = isOT ? "\u05D0" : "\u03B1";
@@ -60,9 +65,10 @@ export default function OriginalLanguagesPanel({
       </div>
 
       {/* Interlinear link — main CTA */}
-      {interlinearUrl && (
+      {interlinear.map(({ chapter, url }) => (
         <a
-          href={interlinearUrl}
+          key={chapter}
+          href={url}
           target="_blank"
           rel="noopener noreferrer"
           className="mb-3 flex items-center gap-3 rounded-lg border border-sage/20 bg-white/70 px-3 py-2.5 transition-all hover:border-sage/40 hover:bg-white"
@@ -76,6 +82,7 @@ export default function OriginalLanguagesPanel({
           <div className="flex-1">
             <p className="text-[14px] font-semibold text-text">
               {`Interline\u00E1rn\u00ED Bible`}
+              {interlinear.length > 1 && `, kapitola ${chapter}`}
             </p>
             <p className="text-[14px] text-text-muted">
               {`Slovo po slov\u011B: \u010De\u0161tina \u2194 ${langLabel}`}
@@ -85,7 +92,7 @@ export default function OriginalLanguagesPanel({
             <path d="M7 4l6 6-6 6" />
           </svg>
         </a>
-      )}
+      ))}
 
       {/* Keywords from annotations */}
       {keywords.length > 0 && (

@@ -238,7 +238,8 @@ function buildBubbles(): Bubble[] {
   // annotation (it has a category and a quote); a note about the whole verse is
   // a notebook entry, since it is a thought rather than a highlight.
   for (const n of readTranslationNotes()) {
-    const where = `${n.sourceLabel} ${n.verse}`;
+    const verse = n.chapter ? `${n.chapter},${n.verse}` : `${n.verse}`;
+    const where = `${n.sourceLabel} ${verse}`;
     if (n.quote && n.category) {
       const meta = ANNOTATION_LABELS[n.category] ?? {
         label: "Zvýraznění",
@@ -254,18 +255,18 @@ function buildBubbles(): Bubble[] {
         quote: n.quote,
         label: meta.label,
         pass: "Překlady",
-        where: `${n.sourceLabel}, verš ${n.verse}`,
+        where: `${n.sourceLabel}, verš ${verse}`,
       });
     } else {
       bubbles.push({
         id: `tr-${n.id}`,
         source: "notebook",
         category: "notebook",
-        tag: `Překlady · verš ${n.verse}`,
+        tag: `Překlady · verš ${verse}`,
         body: n.note,
         label: "Poznámka k verši",
         pass: "Překlady",
-        where: `verš ${n.verse}`,
+        where: `verš ${verse}`,
       });
     }
   }

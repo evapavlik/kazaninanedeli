@@ -22,6 +22,8 @@ export interface TranslationNote {
   /** Pericope the note was made in, so next Sunday's text starts clean. */
   reference: string;
   verse: number;
+  /** Only when the verse is in the reading's second chapter ("Mk 14,1-15,47"). */
+  chapter?: number;
   /** Which column: "cep" | "bkr" | "b21" | "snc" | "original" — or "csp" on notes from before ČEP replaced it. */
   sourceKey: string;
   /** Label as it read at the time — "Kralická", "Hebrejsky (WLC)". */
