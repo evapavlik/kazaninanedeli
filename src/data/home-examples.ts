@@ -32,6 +32,11 @@ export const homeExamples: Record<string, HomeExample[]> = {
     { category: "keyword", quote: "Následuj mě", note: "Dvě slova, žádné vysvětlení. Stačilo by mi to?" },
     { category: "actor", quote: "Vyhledal Filipa", note: "Ježíš hledá první. Kdo našel mě?" },
   ],
+  // 3. neděle po Zjevení, Mk 1,14-20
+  b14: [
+    { category: "tension", quote: "Když byl Jan uvězněn", note: "Zlá zpráva, a právě tehdy Ježíš začíná kázat tu dobrou. Kde to vidím dnes?" },
+    { category: "keyword", quote: "přiblížilo se království Boží", note: "Přiblížilo. Jak blízko je u nás?" },
+  ],
   // 4. neděle po Zjevení, Mk 1,21-28
   b15: [
     { category: "tension", quote: "jako ten, kdo má moc, a ne jako zákoníci", note: "Jak zní řeč, která má moc, a přitom nekřičí?" },
@@ -41,6 +46,16 @@ export const homeExamples: Record<string, HomeExample[]> = {
   b16: [
     { category: "keyword", quote: "dvě hrdličky nebo dvě holoubata", note: "Oběť chudých. Bůh přichází do rodiny, která nemá na beránka." },
     { category: "question", quote: "přinesli Ježíše do Jeruzaléma", note: "Co neseme do chrámu my?" },
+  ],
+  // 1. neděle postní, Mk 1,9-15
+  b23: [
+    { category: "actor", quote: "byl v Jordánu od Jana pokřtěn", note: "Vstoupil do stejné vody jako všichni ostatní. Proč to udělal?" },
+    { category: "keyword", quote: "nebesa rozevřená", note: "Rozevřená. A já se někdy modlím, jako by byla zavřená." },
+  ],
+  // 2. neděle postní, Mk 8,31-38
+  b24: [
+    { category: "question", quote: "musí mnoho trpět", note: "Musí? Kdo nebo co ho k tomu nutí?" },
+    { category: "tension", quote: "zavržen od starších, velekněží a zákoníků", note: "Zavrhnou ho ti nejzbožnější. Poznali bychom ho my?" },
   ],
   // 3. neděle postní, J 2,13-22
   b25: [
