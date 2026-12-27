@@ -1,6 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { hasOwnChrome } from "./nav-links";
 
 export default function Footer() {
+  if (hasOwnChrome(usePathname())) return null;
+
   return (
     <footer className="bg-[#1f1a16]">
       <div className="mx-auto max-w-5xl px-6 py-10 md:px-12">

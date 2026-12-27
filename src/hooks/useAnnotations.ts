@@ -11,6 +11,8 @@ export interface PositionedAnnotation {
   selectedText: string;
   category: CategoryId;
   note: string;
+  /** Sub-step the mark was made in, e.g. "kontext". Missing on older marks. */
+  step?: string;
 }
 
 interface AnnotationStore {
@@ -97,13 +99,14 @@ export function useAnnotations(currentText: string, storageKey: string = STORAGE
       startIndex: number,
       endIndex: number,
       selectedText: string,
-      category: CategoryId
-    ) => {
+      category: CategoryId,
+      step?: string
+    ): string | null => {
       // Check for overlaps
       const overlaps = localStore.annotations.some(
         (a) => startIndex < a.endIndex && endIndex > a.startIndex
       );
-      if (overlaps) return false;
+      if (overlaps) return null;
 
       const annotation: PositionedAnnotation = {
         id: generateId(),
@@ -112,6 +115,7 @@ export function useAnnotations(currentText: string, storageKey: string = STORAGE
         selectedText,
         category,
         note: "",
+        ...(step ? { step } : {}),
       };
       persist({
         textHash: currentHash,
@@ -119,7 +123,7 @@ export function useAnnotations(currentText: string, storageKey: string = STORAGE
           (a, b) => a.startIndex - b.startIndex
         ),
       });
-      return true;
+      return annotation.id;
     },
     [localStore, currentHash, persist]
   );

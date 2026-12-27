@@ -1,6 +1,55 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
+interface Ucel {
+  title: string;
+  subtitle?: string;
+  body: string;
+}
+
+const ucely: Ucel[] = [
+  {
+    title: "Pastorační",
+    subtitle: "poimenické",
+    body: "Vést posluchače z jeho hříchů, krizí, válek a starostí k Bohu. Útěcha, povzbuzení, doprovázení.",
+  },
+  {
+    title: "Napravující",
+    subtitle: "kázeňské",
+    body: "Ukázat Boží měřítko pro lidský život — ne moralizovat, ale volat zpět k tomu, co je živé a pravdivé.",
+  },
+  {
+    title: "Věroučné",
+    body: "Učit víře církve — tak, jak je společně vyznávána. Není to prostor pro soukromé mínění kazatele.",
+  },
+  {
+    title: "Pro obec",
+    body: "Stmelovat společenství. Prohlubovat vzájemnost obce vírou, nadějí i konkrétní láskou jeden k druhému.",
+  },
+  {
+    title: "Misijní",
+    subtitle: "evangelizační",
+    body: "Zvát k víře v Krista. Oslovovat ty, kteří hledají, a obnovovat první lásku u věřících.",
+  },
+];
+
+const liturgieItems: { label: string; highlight?: boolean }[] = [
+  { label: "Píseň" },
+  { label: "Pozdrav a vstupní modlitba" },
+  { label: "Doznání hříchu a vin" },
+  { label: "Píseň" },
+  { label: "Vstupní čtení (zpravidla SZ)" },
+  { label: "Tužby s Kyrie" },
+  { label: "Zvěstování" },
+  { label: "Epištola" },
+  { label: "Blahoslavenství" },
+  { label: "Evangelium" },
+  { label: "Kázání", highlight: true },
+  { label: "Vyznání víry (Krédo)" },
+  { label: "Píseň" },
+  { label: "Obětování…" },
+];
+
 export const metadata: Metadata = {
   title: "Metodika",
   description: "Teoretické pozadí průvodce přípravou kázání — hermeneutika, zahraniční přístupy, inspirace.",
@@ -124,6 +173,67 @@ export default function MetodikaPage() {
               <strong>{`anota\u010Dn\u00EDho n\u00E1stroje`}</strong>
               {` pro pr\u00E1ci p\u0159\u00EDmo s\u00A0textem.`}
             </p>
+          </div>
+        </section>
+
+        {/* Purposes and place in the service — moved here from the home page */}
+        <section id="ucely" className="mb-10 scroll-mt-24">
+          <h2 className="mb-3 font-lora text-xl font-bold text-text">K čemu má kázání vést</h2>
+          <p className="mb-4 text-sm leading-relaxed text-text">
+            Teolog <strong>Otto Rutrle</strong>, který položil základy homiletiky v CČSH, rozlišuje pět účelů, které
+            kázání může mít. Pomáhá si před přípravou říct: <em>Který z nich je dnes ten hlavní?</em>
+          </p>
+          <dl className="rounded-xl border border-border bg-white px-6">
+            {ucely.map((ucel) => (
+              <div key={ucel.title} className="border-b border-border py-4 last:border-b-0 sm:grid sm:grid-cols-[150px_1fr] sm:gap-4">
+                <dt className="font-lora font-semibold text-text">
+                  {ucel.title}
+                  {ucel.subtitle && (
+                    <span className="block font-jakarta text-[12px] font-normal text-text-light">{ucel.subtitle}</span>
+                  )}
+                </dt>
+                <dd className="mt-1 text-sm leading-relaxed text-text sm:mt-0">{ucel.body}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 text-sm leading-relaxed text-text">
+            <strong>Nemusí to být jen jeden.</strong> Většina kázání nese víc účelů zároveň. Ale často se vyplatí vědět,
+            který je hlavní, a podle toho volit důraz.
+          </p>
+        </section>
+
+        <section id="liturgie" className="mb-10 scroll-mt-24">
+          <h2 className="mb-3 font-lora text-xl font-bold text-text">Kam kázání v bohoslužbě patří</h2>
+          <div className="grid gap-8 md:grid-cols-[1fr_1.3fr]">
+            <ol className="rounded-xl border border-border bg-white px-6 py-4 text-sm">
+              {liturgieItems.map((item, index) => (
+                <li
+                  key={`${item.label}-${index}`}
+                  className={
+                    item.highlight
+                      ? "-mx-3 my-1 rounded-md bg-brick-pale px-3 py-2 font-semibold text-brick"
+                      : "py-1.5 text-text-muted"
+                  }
+                >
+                  {item.label}
+                </li>
+              ))}
+            </ol>
+            <div className="space-y-3 text-sm leading-relaxed text-text">
+              <h3 className="font-lora text-base font-semibold">Mezi evangeliem a Krédem</h3>
+              <p>
+                V <em>První liturgii podle patriarchy Farského</em> přichází kázání hned po evangeliu a ještě před
+                vyznáním víry. Není to náhoda.
+              </p>
+              <p>
+                Kázání je <strong>zpřítomnění Krista slovem</strong>, které předchází zpřítomnění v eucharistii. Obec
+                slyší Boží slovo, pak ho vyznává jako své a pak ho žije v obětování a přijímání.
+              </p>
+              <p>
+                I. řádný sněm CČS(H) v roce 1931 pojmenoval čtyři podstatné úkony bohoslužby.{" "}
+                <strong>Čtení z Písem s výkladem</strong> je první z nich.
+              </p>
+            </div>
           </div>
         </section>
 

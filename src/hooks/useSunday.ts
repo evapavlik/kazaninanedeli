@@ -95,7 +95,9 @@ export function useSunday() {
     const currentRef = safeString(localStorage.getItem("kazani-bible-ref"));
     const guess = guessReadingKey(currentRef, entryForTarget) ?? "gospel";
     migrateLegacyText(guess);
-    if (meta) return;
+    // Asked directly: `meta` is still empty in the first effect, and re-guessing
+    // the Sunday from the text on every visit would overwrite the real one.
+    if (![null, "null"].includes(localStorage.getItem(SUNDAY_KEY))) return;
     if (!hasWork()) {
       setMeta(target);
       return;

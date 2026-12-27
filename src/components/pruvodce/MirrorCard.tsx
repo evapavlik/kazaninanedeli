@@ -59,7 +59,7 @@ export default function MirrorCard({ bubbles }: { bubbles: Bubble[] }) {
           onClick={run}
           disabled={noteCount === 0}
           title={noteCount === 0 ? "Nejdřív si něco poznamenej" : "Podívat se na poznámky z výšky"}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-sage/40 bg-white px-3 py-2 text-[12px] font-semibold text-sage transition-colors hover:bg-sage-pale disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-sage/40 bg-white px-3 py-2 text-[14px] font-semibold text-sage transition-colors hover:bg-sage-pale disabled:opacity-50"
         >
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
             <circle cx="8" cy="8" r="5.5" />
@@ -68,7 +68,7 @@ export default function MirrorCard({ bubbles }: { bubbles: Bubble[] }) {
           {`Zrcadlo — co se v poznámkách opakuje`}
         </button>
       ) : (
-        <div className="rounded-xl border border-sage/35 bg-sage-pale px-3.5 py-3 text-[12.5px] leading-[1.65] text-text">
+        <div className="rounded-xl border border-sage/35 bg-sage-pale px-3.5 py-3 text-[14px] leading-[1.65] text-text">
           {error ? (
             <p className="text-brick">{error}</p>
           ) : (
@@ -76,19 +76,19 @@ export default function MirrorCard({ bubbles }: { bubbles: Bubble[] }) {
           )}
           {!busy && !error && (
             <>
-              <p className="mt-2.5 border-t border-sage/25 pt-2 text-[12px] italic text-text-light">
+              <p className="mt-2.5 border-t border-sage/25 pt-2 text-[14px] italic text-text-light">
                 {`Tohle není návrh kázání. Jen tvoje poznámky viděné z výšky — co s tím uděláš, je na tobě.`}
               </p>
               <div className="mt-2 flex justify-end gap-2">
                 <button
                   onClick={() => setText(null)}
-                  className="rounded-lg px-2.5 py-1 text-[12.5px] font-semibold text-text-muted hover:text-text"
+                  className="rounded-lg px-2.5 py-1 text-[14px] font-semibold text-text-muted hover:text-text"
                 >
                   {`Zavřít`}
                 </button>
                 <button
                   onClick={run}
-                  className="rounded-lg border border-border bg-white px-2.5 py-1 text-[12.5px] font-semibold text-text-muted hover:border-sage hover:text-sage"
+                  className="rounded-lg border border-border bg-white px-2.5 py-1 text-[14px] font-semibold text-text-muted hover:border-sage hover:text-sage"
                 >
                   {`Znovu`}
                 </button>
@@ -98,7 +98,7 @@ export default function MirrorCard({ bubbles }: { bubbles: Bubble[] }) {
                     setSaved(true);
                   }}
                   disabled={saved}
-                  className="rounded-lg bg-sage px-2.5 py-1 text-[12.5px] font-semibold text-white hover:bg-sage-light disabled:opacity-60"
+                  className="rounded-lg bg-sage px-2.5 py-1 text-[14px] font-semibold text-white hover:bg-sage-light disabled:opacity-60"
                 >
                   {saved ? `Uloženo ✓` : `Uložit do zápisníku`}
                 </button>
@@ -121,7 +121,7 @@ function MirrorText({ text, busy }: { text: string; busy: boolean }) {
         const clean = l.replace(/^[#*\s]+|[*:\s]+$/g, "");
         if (HEADINGS.includes(clean)) {
           return (
-            <p key={i} className="mb-0.5 mt-2.5 text-[12px] font-bold uppercase tracking-[0.12em] text-sage first:mt-0">
+            <p key={i} className="mb-0.5 mt-2.5 text-[14px] font-bold text-sage first:mt-0">
               {clean}
             </p>
           );

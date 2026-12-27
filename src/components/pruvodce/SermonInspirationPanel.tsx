@@ -51,16 +51,16 @@ export default function SermonInspirationPanel({
     <div className="space-y-5">
       {/* Pedagogický úvod podle Pokorného */}
       <div className="rounded-lg border border-sage/30 bg-sage-pale/30 px-4 py-3.5">
-        <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.15em] text-sage">
+        <p className="mb-1.5 text-[14px] font-semibold text-sage">
           {`D\u011bjiny p\u016fsoben\u00ed textu`}
         </p>
-        <p className="text-[14px] leading-[1.7] text-text">
+        <p className="text-[15px] leading-[1.7] text-text">
           {`Pod\u00edvej se, jak text \u010detli jin\u00ed kazatel\u00e9 \u2014 C\u010cSH Patriarcha Karel Farsk\u00fd a auto\u0159i \u010cesk\u00e9ho z\u00e1pasu. Podle Pokorn\u00e9ho je zn\u00e1t jin\u00e9 v\u00fdklady \u201enezbytnost\u00ed pro sou\u010dasn\u00e9ho vyklada\u010de\u201c \u2014 ale nikdy ne normou. Udr\u017ete si vlastn\u00ed centr\u00e1ln\u00ed my\u0161lenku.`}
         </p>
       </div>
 
       {loading && (
-        <div className="flex items-center gap-2 text-[13px] text-text-muted">
+        <div className="flex items-center gap-2 text-[15px] text-text-muted">
           <span className="animate-pulse">{"\u2615"}</span>
           {`Na\u010d\u00edt\u00e1m k\u00e1z\u00e1n\u00ed...`}
         </div>
@@ -69,7 +69,7 @@ export default function SermonInspirationPanel({
       {/* Farský postily */}
       {postily.length > 0 && (
         <div>
-          <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-brick/70">
+          <p className="mb-2 text-[14px] font-semibold text-brick/70">
             {`Postily Karla Farsk\u00e9ho`}
             <span className="ml-2 font-normal normal-case tracking-normal text-text-muted">
               {`\u2014 Patriarcha I., 1922\u20131924`}
@@ -93,7 +93,7 @@ export default function SermonInspirationPanel({
                     <p className="text-[15px] font-semibold text-text">
                       {p.title}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-text-muted">
+                    <p className="mt-0.5 text-[14px] text-text-muted">
                       {p.biblical_references.join(", ")}
                       {p.liturgical_context
                         ? ` \u2014 ${p.liturgical_context}`
@@ -118,10 +118,10 @@ export default function SermonInspirationPanel({
                   <div className="border-t border-brick/10 px-3 py-3">
                     {p.biblical_text && (
                       <div className="mb-3 rounded-md bg-white/60 px-3.5 py-2.5">
-                        <p className="text-[12px] font-semibold uppercase tracking-wider text-sage/80 mb-1">
+                        <p className="text-[14px] font-semibold text-sage/80 mb-1">
                           {`Biblick\u00fd text`}
                         </p>
-                        <p className="font-literata text-[14px] italic leading-[1.7] text-text">
+                        <p className="font-literata text-[15px] italic leading-[1.7] text-text">
                           {p.biblical_text}
                         </p>
                       </div>
@@ -138,7 +138,7 @@ export default function SermonInspirationPanel({
       {/* Český zápas */}
       {cZapas.length > 0 && (
         <div>
-          <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-sage/80">
+          <p className="mb-2 text-[14px] font-semibold text-sage/80">
             {`K\u00e1z\u00e1n\u00ed z \u010cesk\u00e9ho z\u00e1pasu`}
             <span className="ml-2 font-normal normal-case tracking-normal text-text-muted">
               {`\u2014 sou\u010dasn\u00ed C\u010cSH kazatel\u00e9`}
@@ -159,10 +159,10 @@ export default function SermonInspirationPanel({
                   className="flex w-full items-center justify-between px-3 py-2.5 text-left"
                 >
                   <div className="flex-1">
-                    <p className="text-[13px] font-semibold text-text">
+                    <p className="text-[15px] font-semibold text-text">
                       {a.title}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-text-light">
+                    <p className="mt-0.5 text-[14px] text-text-light">
                       {a.author ? `${a.author} \u2014 ` : ""}
                       {a.source_ref}
                       {a.biblical_refs_raw
@@ -196,7 +196,7 @@ export default function SermonInspirationPanel({
       )}
 
       {nothingFound && (
-        <p className="text-[14px] leading-[1.7] italic text-text-muted">
+        <p className="text-[15px] leading-[1.7] italic text-text-muted">
           {`Pro tuto perikopu zat\u00edm nem\u00e1me \u017e\u00e1dn\u00e9 k\u00e1z\u00e1n\u00ed Farsk\u00e9ho ani z \u010cesk\u00e9ho z\u00e1pasu. Zkus tento krok pracovat samostatn\u011b \u2014 t\u00edm l\u00e9pe se nauc\u00edte rozli\u0161ovat vlastn\u00ed my\u0161len\u00ed.`}
         </p>
       )}

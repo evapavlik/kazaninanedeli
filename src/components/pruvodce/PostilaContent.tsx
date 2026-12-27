@@ -38,7 +38,7 @@ export default function PostilaContent({ content }: { content: string }) {
 
   return (
     <div
-      className="font-lora text-[17px] leading-[1.85] tracking-[0.01em] text-text"
+      className="font-literata text-[17px] leading-[1.85] text-text"
       style={{ textAlign: "justify", hyphens: "auto" } as React.CSSProperties}
     >
       {paragraphs.map((para, i) => (
@@ -50,7 +50,7 @@ export default function PostilaContent({ content }: { content: string }) {
       {isLong && (
         <button
           onClick={() => setExpanded(!expanded)}
-          className="mt-4 font-sans text-[12px] font-medium text-brick underline decoration-brick/30 hover:decoration-brick"
+          className="mt-4 font-sans text-[14px] font-medium text-brick underline decoration-brick/30 hover:decoration-brick"
         >
           {expanded ? `Sbalit` : `Rozbalit cel\u00FD text`}
         </button>

@@ -1,21 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
-
-const navLinks: { href: string; label: string; badge?: string }[] = [
-  { href: "/pruvodce/priprava", label: "Průvodce" },
-  { href: "/kazani", label: "Kázání" },
-  { href: "/metodika", label: "Metodika" },
-  { href: "/slovnik", label: "Slovník" },
-  { href: "/zdroje", label: "Zdroje" },
-  { href: "/o-projektu", label: "O projektu", badge: "zkušební provoz" },
-];
+import { hasOwnChrome, navLinks } from "./nav-links";
 
 export default function Header() {
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
+  if (hasOwnChrome(pathname)) return null;
+
   return (
+    <>
     <header className="fixed top-0 left-0 right-0 z-50 h-[68px] border-b border-border bg-white/93 backdrop-blur-[12px]">
       <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-6 md:px-12">
         <Link
@@ -84,5 +81,8 @@ export default function Header() {
         </nav>
       )}
     </header>
+    {/* The header is fixed; this keeps the page below it. */}
+    <div className="h-[68px] shrink-0" />
+    </>
   );
 }

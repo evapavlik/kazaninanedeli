@@ -5,7 +5,10 @@
   --font-jakarta: var(--font-jakarta);
   --font-cormorant: var(--font-cormorant);
   --font-literata: var(--font-literata);
+}
 
+/* Not inline: the guide re-tunes these for its own surface (guide.module.css). */
+@theme {
   --color-white: #ffffff;
   --color-off-white: #faf8f5;
   --color-cream: #f4f0ea;
@@ -21,7 +24,34 @@
   --color-sand: #d4c4a8;
   --color-border: #e8e0d5;
   --color-border-strong: #d0c4b4;
+
+  /* The four kinds of note. Fixed: they mean something, whatever the season. */
+  --color-cat-keyword: #c41e1e;
+  --color-cat-actor: #3f6e61;
+  --color-cat-tension: #8a6d38;
+  --color-cat-question: #7b5ea7;
 }
+
+[data-cat="keyword"] { --c: var(--color-cat-keyword); }
+[data-cat="actor"] { --c: var(--color-cat-actor); }
+[data-cat="tension"] { --c: var(--color-cat-tension); }
+[data-cat="question"] { --c: var(--color-cat-question); }
+[data-cat="notebook"],
+[data-cat="artifact"] { --c: #525a63; }
+
+/*
+ * Church-year colours. The home page and the guide set data-season; everything
+ * pictorial and every button reads these. Scripture itself stays on white, so
+ * the season never mixes with the colours of the notes.
+ */
+[data-season] { --sky: #2d7048; --water: #1f5235; --deep: #113321; --light: #f5e79a; --on: #fff; --accent: #286843; }
+[data-season="advent"] { --sky: #3d2c68; --water: #291c4b; --deep: #180f2e; --light: #f6d99a; --on: #fff; --accent: #573d92; }
+[data-season="christmas"] { --sky: #eef3f6; --water: #b9ced8; --deep: #46616f; --light: #ffc93d; --on: #1b2026; --accent: #2f5061; }
+[data-season="epiphany"] { --sky: #1f5d4d; --water: #16463a; --deep: #0c2c24; --light: #ffe6a6; --on: #fff; --accent: #1f6453; }
+[data-season="lent"] { --sky: #4f3a57; --water: #36263d; --deep: #201426; --light: #dcc9e2; --on: #fff; --accent: #694674; }
+[data-season="holy-week"] { --sky: #6d1118; --water: #480a0f; --deep: #280407; --light: #efb59c; --on: #fff; --accent: #8f1820; }
+[data-season="easter"] { --sky: #f6c93f; --water: #e09c1c; --deep: #8c5706; --light: #fffbe3; --on: #241a05; --accent: #825304; }
+[data-season="pentecost"] { --sky: #c5211f; --water: #94130f; --deep: #5a0807; --light: #ffcf70; --on: #fff; --accent: #b01a18; }
 
 /* Join the character sets declared in fonts.ts back into one family each. */
 body {
@@ -74,174 +104,13 @@ body {
   color: #1f1a16;
 }
 
+/* No cream edge when the page is pulled past its end. */
+body:has([data-season]) {
+  background: #fff;
+}
+
 html {
   scroll-behavior: smooth;
-}
-
-/* Fade-up animation */
-.fade-up {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.65s ease, transform 0.65s ease;
-}
-
-.fade-up.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Guide bar pulse — draws attention on first load */
-@keyframes guideBarPulse {
-  0% { border-top-color: var(--color-border); box-shadow: 0 -2px 16px rgba(0,0,0,0.06); }
-  40% { border-top-color: var(--color-brick); box-shadow: 0 -2px 20px rgba(155,74,60,0.15); }
-  100% { border-top-color: var(--color-border); box-shadow: 0 -2px 16px rgba(0,0,0,0.06); }
-}
-
-/* Breathing circle idle animation */
-@keyframes breathe-idle {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-  50% {
-    transform: scale(1.08);
-    opacity: 1;
-  }
-}
-
-.breathe-idle {
-  animation: breathe-idle 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes breathe-ring {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.15;
-  }
-  50% {
-    transform: scale(1.12);
-    opacity: 0.3;
-  }
-}
-
-.breathe-ring {
-  animation: breathe-ring 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-/* Step entry — gentle waft when entering a new substep */
-@keyframes stepEnter {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Checkmark draws itself on — stroke-dashoffset technique */
-@keyframes drawCheck {
-  to { stroke-dashoffset: 0; }
-}
-
-/* Ring ripple expands from checkbox center and fades.
-   Colour tracks the brick token via color-mix so it always matches the
-   checkbox, regardless of which brand palette is active. */
-@keyframes checkRipple {
-  0%   { box-shadow: 0 0 0 0px color-mix(in srgb, var(--color-brick) 35%, transparent); }
-  100% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--color-brick) 0%, transparent); }
-}
-
-/* Artifact settle — sage glow on completing a written artifact */
-@keyframes artifactSettle {
-  0%   { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sage) 45%, transparent); }
-  100% { box-shadow: 0 0 0 0px color-mix(in srgb, var(--color-sage) 0%, transparent); }
-}
-
-/*
- * Bubble wiggle — gentle attention cue when „Můj zápisník" opens so the
- * preacher sees the cards are interactive (draggable / tappable). Plays once
- * on the first few visible bubbles, then stays quiet. Same spirit as the
- * guideBarPulse — dechově, ne dotěrně.
- */
-@keyframes bubbleWiggle {
-  0%   { transform: translateY(0) rotate(0deg); }
-  20%  { transform: translateY(-2px) rotate(-1.5deg); }
-  40%  { transform: translateY(-1px) rotate(1.5deg); }
-  60%  { transform: translateY(-1px) rotate(-0.8deg); }
-  80%  { transform: translateY(0) rotate(0.4deg); }
-  100% { transform: translateY(0) rotate(0deg); }
-}
-
-/* Toast fade-in — used by the undo toast in BubbleDrawer */
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/*
- * Guide workspace (desktop) — the guide lives as a left rail beside the text,
- * never over it. Columns: rail | text | "Moje kázání". The rail collapses to a
- * 56px quiet strip (data-quiet), and the sermon column only appears once the
- * viewport is wide enough (≥1280px) to fit all three comfortably. Dynamic
- * column widths live here rather than in Tailwind classes because the widths
- * switch at runtime (open ↔ quiet). Only rendered inside a `hidden lg:block`
- * wrapper, so it is desktop-only by construction.
- */
-/*
- * Breathing symbols (Příprava srdce). Continuous, breath-independent motion —
- * water keeps flowing even between breaths — plus the shared "person" shape for
- * the procession crossing the parted sea. Breath-driven changes live inline in
- * BreathingSymbols.tsx, since they are computed from the current phase.
- */
-.breath-sea-crest {
-  position: absolute;
-  left: -50%;
-  width: 200%;
-  height: 22px;
-  top: -14px;
-  background: radial-gradient(circle at 18px -6px, transparent 18px, #2f5750 19px) repeat-x;
-  background-size: 36px 30px;
-  animation: breathDrift 9s linear infinite;
-}
-@keyframes breathDrift {
-  from { transform: translateX(0); }
-  to   { transform: translateX(36px); }
-}
-
-.breath-wall {
-  background:
-    repeating-linear-gradient(6deg, rgba(255,255,255,.08) 0 12px, rgba(255,255,255,0) 12px 38px),
-    linear-gradient(180deg, #a6e0cf 0%, #66b6a2 26%, #3a7d6e 64%, #214742 100%);
-  background-size: 100% 220%, 100% 100%;
-  animation: breathFlow 13s linear infinite;
-}
-@keyframes breathFlow {
-  from { background-position: 0 0, 0 0; }
-  to   { background-position: 0 220%, 0 0; }
-}
-
-.breath-person {
-  position: absolute;
-  width: 9px;
-  height: 24px;
-}
-.breath-person::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  border-radius: 50%;
-  background: #3d4b47;
-}
-.breath-person::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 6px;
-  width: 9px;
-  height: 18px;
-  margin-left: -4.5px;
-  border-radius: 46% 46% 32% 32%;
-  background: linear-gradient(#3d4b47, #2a3431);
 }
 
 /*
@@ -266,21 +135,10 @@ html {
 }
 
 /*
- * Reading measure. Scripture is read slowly and often aloud, so the line is
- * capped at ~62 characters — past that the eye loses the line start on the
- * return sweep. The cap is on the text, not the column, so the column can stay
- * wide enough for tools and tabs.
- */
-.reading-measure {
-  max-width: 62ch;
-}
-
-/*
- * Focus mode on the reading screen: everything that is not the text steps
- * back. Chrome owned by other components marks itself data-guide-chrome.
+ * Focus mode on the reading screen: everything that is not the text leaves.
+ * Chrome marks itself data-guide-chrome; hidden, not unmounted, so nothing
+ * written in it is lost.
  */
 html[data-focus="true"] [data-guide-chrome] {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+  display: none;
 }

@@ -92,7 +92,7 @@ export const checklistToolMap: Record<string, ToolMapping[]> = {
   aktualizace: [
     {
       itemIndex: 0,
-      label: `FCF \u2014 lidsk\u00E1 pot\u0159eba`,
+      label: `Lidsk\u00E1 pot\u0159eba`,
       icon: "\uD83D\uDCA1",
       componentKey: "FCFHelper",
     },
