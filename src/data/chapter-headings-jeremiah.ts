@@ -7,7 +7,7 @@ type Row = [title: string, start: number, end: number];
  * Sections were divided from the ČEP text itself; the titles are our own.
  */
 const CHAPTERS: Record<number, Row[]> = {
-  1: [["Kdo byl Jeremjáš", 1, 3], ["Povolání: „Jsem přece chlapec“", 4, 10], ["Dvě vidění", 11, 16], ["„Neděs se jich“", 17, 19]],
+  1: [["Kdo byl Jeremjáš", 1, 3], ["Povolání: „Jsem přece chlapec“", 4, 10], ["Dvě vidění", 11, 16], ["„Jen se jich neděs“", 17, 19]],
   2: [["Láska z mládí", 1, 3], ["Opuštěný zdroj živé vody", 4, 13], ["Kam vede odchod od Boha", 14, 19], ["Izrael běhá za jinými bohy", 20, 37]],
   3: [["Nevěrná žena", 1, 5], ["Dvě sestry: Izrael a Juda", 6, 13], ["„Navraťte se, odpadlí synové“", 14, 18], ["Pláč a vyznání lidu", 19, 25]],
   4: [["Výzva k návratu", 1, 4], ["Nepřítel přichází od severu", 5, 18], ["Prorokova úzkost", 19, 22], ["Země pustá a prázdná", 23, 31]],
@@ -29,7 +29,7 @@ const CHAPTERS: Record<number, Row[]> = {
   20: [["Jeremjáš v kládě", 1, 6], ["Slovo jako oheň v kostech", 7, 13], ["„Proklet buď den, v němž jsem se narodil“", 14, 18]],
   21: [["Král se ptá, jak to dopadne", 1, 7], ["Cesta života a cesta smrti", 8, 10], ["Slovo královskému domu", 11, 14]],
   22: [["Uplatňujte právo a spravedlnost", 1, 9], ["Král, který se nevrátí", 10, 12], ["Palác postavený na bezpráví", 13, 19], ["Nářek nad Jeruzalémem", 20, 23], ["Konec krále Konjáše", 24, 30]],
-  23: [["Pastýři, kteří rozptýlili stádo", 1, 4], ["Spravedlivý výhonek Davidův", 5, 8], ["Proti falešným prorokům", 9, 22], ["Bůh blízký i daleký, slovo jako oheň", 23, 32], ["Zneužívané „výnosy“", 33, 40]],
+  23: [["Pastýři, kteří rozptýlili stádo", 1, 4], ["Spravedlivý výhonek Davidův", 5, 8], ["Proti falešným prorokům", 9, 22], ["Bůh blízký i daleký, slovo jako oheň", 23, 32], ["Zneužívané slovo „výnos“", 33, 40]],
   24: [["Dva koše fíků", 1, 10]],
   25: [["Dvacet tři let marných výzev", 1, 14], ["Číše pro národy", 15, 29], ["Soud nad celou zemí", 30, 38]],
   26: [["Řeč v chrámu", 1, 6], ["Soud s Jeremjášem", 7, 19], ["Prorok Úrijáš zaplatil životem", 20, 24]],
@@ -48,11 +48,11 @@ const CHAPTERS: Record<number, Row[]> = {
   39: [["Pád Jeruzaléma", 1, 10], ["Jeremjáš propuštěn", 11, 14], ["Slib Ebedmelekovi", 15, 18]],
   40: [["Jeremjáš zůstává v zemi", 1, 6], ["Gedaljáš správcem země", 7, 12], ["Varování před vraždou", 13, 16]],
   41: [["Vražda Gedaljáše", 1, 10], ["Záchrana zajatých", 11, 18]],
-  42: [["Lid žádá o radu", 1, 6], ["„Zůstaňte v této zemi“", 7, 22]],
+  42: [["Lid žádá o radu", 1, 6], ["Výzva zůstat v zemi", 7, 22]],
   43: [["Odchod do Egypta", 1, 7], ["Kameny před faraónovým domem", 8, 13]],
-  44: [["Varování Judejcům v Egyptě", 1, 14], ["„Neposlechneme tě“", 15, 19], ["Poslední slovo lidu", 20, 30]],
+  44: [["Varování Judejcům v Egyptě", 1, 14], ["Lid odmítá poslechnout", 15, 19], ["Poslední slovo lidu", 20, 30]],
   45: [["Slovo pro Báruka", 1, 5]],
-  46: [["Porážka faraónova vojska", 1, 12], ["Nepřítel přitáhne na Egypt", 13, 26], ["„Neboj se, Jákobe“", 27, 28]],
+  46: [["Porážka faraónova vojska", 1, 12], ["Nepřítel přitáhne na Egypt", 13, 26], ["Povzbuzení pro Jákoba", 27, 28]],
   47: [["O Pelištejcích", 1, 7]],
   48: [["Zkáza Moábu", 1, 25], ["Pýcha Moábu", 26, 47]],
   49: [["O Amónovcích", 1, 6], ["O Edómu", 7, 22], ["O Damašku", 23, 27], ["O Kédaru a Chasóru", 28, 33], ["O Élamu", 34, 39]],
