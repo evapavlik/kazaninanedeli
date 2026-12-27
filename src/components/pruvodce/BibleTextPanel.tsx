@@ -19,16 +19,14 @@ import {
   parseReferenceForApi,
   verseInReference,
   type BibleTranslation,
+  TRANSLATION_LABELS,
 } from "@/lib/getbible";
 
 /** Source of the Bible text: a specific translation code or "custom" for user-pasted text. */
 type TextSource = BibleTranslation | "custom";
 
 const TEXT_SOURCE_LABELS: Record<TextSource, string> = {
-  cep: "\u010CEP",
-  wlc: "Hebrejsky (WLC)",
-  bkr: "Kralick\u00E1",
-  textusreceptus: "\u0158ecky (TR)",
+  ...TRANSLATION_LABELS,
   custom: "Vlastn\u00ED vklad",
 };
 
