@@ -3,6 +3,7 @@
  *
  * Zdroj: https://cyklus.ccsh.cz
  * Vygenerováno: 2026-04-16
+ * Doplněno a ověřeno se zdrojem: 2026-12-27
  *
  * Cyklus A = Matouš, B = Marek, C = Lukáš
  * Janovo evangelium je rozloženo přes všechny tři roky (zejm. velikonoční období)
@@ -122,11 +123,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 35,1-6",
+      reference: "Iz 35,1-6a.10",
       bookNumber: 23,
       chapter: 35,
       verseStart: 1,
-      verseEnd: 6,
+      verseEnd: 10,
     },
       psalm: {
       label: "Žalm",
@@ -146,11 +147,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ž 85,2-3",
-      bookNumber: 19,
-      chapter: 85,
+      reference: "Mt 11,2-11",
+      bookNumber: 40,
+      chapter: 11,
       verseStart: 2,
-      verseEnd: 3,
+      verseEnd: 11,
     },
     },
     hymns: [203, 205, 160],
@@ -197,11 +198,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "2S 7,1-5",
+      reference: "2S 7,1-5.8-11.16",
       bookNumber: 10,
       chapter: 7,
       verseStart: 1,
-      verseEnd: 5,
+      verseEnd: 16,
     },
       psalm: {
       label: "Žalm",
@@ -518,11 +519,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 49,3",
+      reference: "Iz 49,3.5-6",
       bookNumber: 23,
       chapter: 49,
       verseStart: 3,
-      verseEnd: null,
+      verseEnd: 6,
     },
       psalm: {
       label: "Žalm",
@@ -559,11 +560,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 8,23-9",
+      reference: "Iz 8,23-9,3",
       bookNumber: 23,
       chapter: 8,
       verseStart: 23,
-      verseEnd: 9,
+      verseEnd: null,
     },
       psalm: {
       label: "Žalm",
@@ -583,11 +584,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ž 118,16-17",
-      bookNumber: 19,
-      chapter: 118,
-      verseStart: 16,
-      verseEnd: 17,
+      reference: "Mt 4,12-23",
+      bookNumber: 40,
+      chapter: 4,
+      verseStart: 12,
+      verseEnd: 23,
     },
     },
     hymns: [97, 9, 71, 186, 192, 312],
@@ -600,11 +601,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Mi 6,1-4",
+      reference: "Mi 6,1-4.8",
       bookNumber: 33,
       chapter: 6,
       verseStart: 1,
-      verseEnd: 4,
+      verseEnd: 8,
     },
       psalm: {
       label: "Žalm",
@@ -682,11 +683,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 58,9",
+      reference: "Iz 58,9b-12",
       bookNumber: 23,
       chapter: 58,
       verseStart: 9,
-      verseEnd: null,
+      verseEnd: 12,
     },
       psalm: {
       label: "Žalm",
@@ -764,11 +765,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Lv 19,1-2",
+      reference: "Lv 19,1-2.17-18",
       bookNumber: 3,
       chapter: 19,
       verseStart: 1,
-      verseEnd: 2,
+      verseEnd: 18,
     },
       psalm: {
       label: "Žalm",
@@ -780,11 +781,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "1K 3,10-11",
+      reference: "1K 3,10-11.16-23",
       bookNumber: 46,
       chapter: 3,
       verseStart: 10,
-      verseEnd: 11,
+      verseEnd: 23,
     },
       gospel: {
       label: "Evangelium",
@@ -805,11 +806,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 49,8-9",
+      reference: "Iz 49,8-9b.13-16a",
       bookNumber: 23,
       chapter: 49,
       verseStart: 8,
-      verseEnd: 9,
+      verseEnd: 16,
     },
       psalm: {
       label: "Žalm",
@@ -885,7 +886,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Popeleční středa - začátek postu",
     seasonId: "lent",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Jl 2,12-18",
+      bookNumber: 29,
+      chapter: 2,
+      verseStart: 12,
+      verseEnd: 18,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 57,2",
@@ -896,19 +904,19 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2K 5,20",
+      reference: "2K 5,20b-6,2",
       bookNumber: 47,
       chapter: 5,
       verseStart: 20,
-      verseEnd: null,
+      verseEnd: 21,
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mt 6,1-6",
+      reference: "Mt 6,1-6.16-18",
       bookNumber: 40,
       chapter: 6,
       verseStart: 1,
-      verseEnd: 6,
+      verseEnd: 18,
     },
     },
     hymns: [30, 2],
@@ -921,7 +929,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Gn 2,15-17",
+      reference: "Gn 2,15-17; 3,1-7",
       bookNumber: 1,
       chapter: 2,
       verseStart: 15,
@@ -962,7 +970,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Gn 12,1-4",
+      reference: "Gn 12,1-4a",
       bookNumber: 1,
       chapter: 12,
       verseStart: 1,
@@ -978,11 +986,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ř 4,1-5",
+      reference: "Ř 4,1-5.13-17",
       bookNumber: 45,
       chapter: 4,
       verseStart: 1,
-      verseEnd: 5,
+      verseEnd: 17,
     },
       gospel: {
       label: "Evangelium",
@@ -1044,11 +1052,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "1S 16,1",
+      reference: "1S 16,1b.6-7.10-13",
       bookNumber: 9,
       chapter: 16,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 13,
     },
       psalm: {
       label: "Žalm",
@@ -1150,11 +1158,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mt 26,14-27",
+      reference: "Mt 26,14-27,66",
       bookNumber: 40,
       chapter: 26,
       verseStart: 14,
-      verseEnd: 27,
+      verseEnd: 75,
     },
     },
     hymns: [239, 240, 326, 327],
@@ -1167,11 +1175,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Ex 12,1-4",
+      reference: "Ex 12,1-4.11-14",
       bookNumber: 2,
       chapter: 12,
       verseStart: 1,
-      verseEnd: 4,
+      verseEnd: 14,
     },
       psalm: {
       label: "Žalm",
@@ -1208,11 +1216,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 52,13-53",
+      reference: "Iz 52,13-53,12",
       bookNumber: 23,
       chapter: 52,
       verseStart: 13,
-      verseEnd: 53,
+      verseEnd: 15,
     },
       psalm: {
       label: "Žalm",
@@ -1224,7 +1232,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Žd 4,14-16",
+      reference: "Žd 4,14-16; 5,7-9",
       bookNumber: 58,
       chapter: 4,
       verseStart: 14,
@@ -1232,11 +1240,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "J 18,1-19",
+      reference: "J 18,1-19,42",
       bookNumber: 43,
       chapter: 18,
       verseStart: 1,
-      verseEnd: 19,
+      verseEnd: 40,
     },
     },
     hymns: [130, 244, 245, 247, 322, 327],
@@ -1249,11 +1257,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Gn 1,1-2",
+      reference: "Gn 1,1-2,2",
       bookNumber: 1,
       chapter: 1,
       verseStart: 1,
-      verseEnd: 2,
+      verseEnd: 31,
     },
       psalm: {
       label: "Žalm",
@@ -1346,11 +1354,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Sk 10,34",
+      reference: "Sk 10,34a.37-43",
       bookNumber: 44,
       chapter: 10,
       verseStart: 34,
-      verseEnd: null,
+      verseEnd: 43,
     },
       gospel: {
       label: "Evangelium",
@@ -1371,11 +1379,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Sk 2,14",
+      reference: "Sk 2,14a.22-32",
       bookNumber: 44,
       chapter: 2,
       verseStart: 14,
-      verseEnd: null,
+      verseEnd: 32,
     },
       psalm: null,
       second: {
@@ -1626,7 +1634,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "1Pt 4,12-14",
+      reference: "1Pt 4,12-14; 5,6-11",
       bookNumber: 60,
       chapter: 4,
       verseStart: 12,
@@ -1667,11 +1675,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ř 8,14-17",
+      reference: "Ř 8,14-17.22-27",
       bookNumber: 45,
       chapter: 8,
       verseStart: 14,
-      verseEnd: 17,
+      verseEnd: 27,
     },
       gospel: {
       label: "Evangelium",
@@ -1708,11 +1716,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "1K 12,3",
+      reference: "1K 12,3b-13",
       bookNumber: 46,
       chapter: 12,
       verseStart: 3,
-      verseEnd: null,
+      verseEnd: 13,
     },
       gospel: {
       label: "Evangelium",
@@ -1749,11 +1757,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Sk 10,34",
+      reference: "Sk 10,34a.42-48",
       bookNumber: 44,
       chapter: 10,
       verseStart: 34,
-      verseEnd: null,
+      verseEnd: 48,
     },
       gospel: {
       label: "Evangelium",
@@ -1849,11 +1857,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 49,8-9",
+      reference: "Iz 49,8-9b.13-16a",
       bookNumber: 23,
       chapter: 49,
       verseStart: 8,
-      verseEnd: 9,
+      verseEnd: 16,
     },
       psalm: {
       label: "Žalm",
@@ -1890,11 +1898,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Dt 11,18-21",
+      reference: "Dt 11,18-21.26-28",
       bookNumber: 5,
       chapter: 11,
       verseStart: 18,
-      verseEnd: 21,
+      verseEnd: 28,
     },
       psalm: {
       label: "Žalm",
@@ -1906,7 +1914,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ř 1,16-17",
+      reference: "Ř 1,16-17; 3,22b-28",
       bookNumber: 45,
       chapter: 1,
       verseStart: 16,
@@ -1931,11 +1939,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Oz 5,15-6",
+      reference: "Oz 5,15-6,6",
       bookNumber: 28,
       chapter: 5,
       verseStart: 15,
-      verseEnd: 6,
+      verseEnd: null,
     },
       psalm: {
       label: "Žalm",
@@ -1955,11 +1963,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mt 9,9-13",
+      reference: "Mt 9,9-13.18-26",
       bookNumber: 40,
       chapter: 9,
       verseStart: 9,
-      verseEnd: 13,
+      verseEnd: 26,
     },
     },
     hymns: [131, 145, 40, 78, 101, 166, 170, 172, 291, 295],
@@ -1972,7 +1980,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Ex 19,2-8",
+      reference: "Ex 19,2-8a",
       bookNumber: 2,
       chapter: 19,
       verseStart: 2,
@@ -1996,11 +2004,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ž 16,7-8",
-      bookNumber: 19,
-      chapter: 16,
-      verseStart: 7,
-      verseEnd: 8,
+      reference: "Mt 9,35-10,8",
+      bookNumber: 40,
+      chapter: 9,
+      verseStart: 35,
+      verseEnd: 38,
     },
     },
     hymns: [4, 9, 71, 182, 197, 199, 289],
@@ -2029,11 +2037,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ř 6,1",
+      reference: "Ř 6,1b-11",
       bookNumber: 45,
       chapter: 6,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 11,
     },
       gospel: {
       label: "Evangelium",
@@ -2093,7 +2101,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Neděle po svatém Duchu (14. v mezidobí)",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Za 9,9-12",
+      bookNumber: 38,
+      chapter: 9,
+      verseStart: 9,
+      verseEnd: 12,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 48,10-11",
@@ -2104,7 +2119,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ř 7,15-25",
+      reference: "Ř 7,15-25a",
       bookNumber: 45,
       chapter: 7,
       verseStart: 15,
@@ -2112,11 +2127,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mt 11,16-19",
+      reference: "Mt 11,16-19.25-30",
       bookNumber: 40,
       chapter: 11,
       verseStart: 16,
-      verseEnd: 19,
+      verseEnd: 30,
     },
     },
     hymns: [10, 25, 60, 70, 76, 104, 107, 148, 192],
@@ -2153,11 +2168,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mt 13,1-9",
+      reference: "Mt 13,1-9.18-23",
       bookNumber: 40,
       chapter: 13,
       verseStart: 1,
-      verseEnd: 9,
+      verseEnd: 23,
     },
     },
     hymns: [56, 71, 77, 88, 138, 163, 200],
@@ -2194,11 +2209,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mt 13,24-30",
+      reference: "Mt 13,24-30.36-43",
       bookNumber: 40,
       chapter: 13,
       verseStart: 24,
-      verseEnd: 30,
+      verseEnd: 43,
     },
     },
     hymns: [4, 39, 52, 53, 54, 83, 104, 308],
@@ -2235,11 +2250,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mt 13,31-33",
+      reference: "Mt 13,31-33.44-52",
       bookNumber: 40,
       chapter: 13,
       verseStart: 31,
-      verseEnd: 33,
+      verseEnd: 52,
     },
     },
     hymns: [32, 84, 182, 187, 290, 300, 304, 310],
@@ -2293,11 +2308,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "1Král 19,9",
+      reference: "1Král 19,9a.11-16.19",
       bookNumber: 11,
       chapter: 19,
       verseStart: 9,
-      verseEnd: null,
+      verseEnd: 19,
     },
       psalm: {
       label: "Žalm",
@@ -2334,11 +2349,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 56,1",
+      reference: "Iz 56,1.6-7",
       bookNumber: 23,
       chapter: 56,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 7,
     },
       psalm: {
       label: "Žalm",
@@ -2350,11 +2365,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ř 11,1-2",
+      reference: "Ř 11,1-2a.29-32",
       bookNumber: 45,
       chapter: 11,
       verseStart: 1,
-      verseEnd: 2,
+      verseEnd: 32,
     },
       gospel: {
       label: "Evangelium",
@@ -2539,11 +2554,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Jon 3,10-4",
+      reference: "Jon 3,10-4,11",
       bookNumber: 32,
       chapter: 3,
       verseStart: 10,
-      verseEnd: 4,
+      verseEnd: null,
     },
       psalm: {
       label: "Žalm",
@@ -2637,11 +2652,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Fp 3,4",
+      reference: "Fp 3,4b-14",
       bookNumber: 50,
       chapter: 3,
       verseStart: 4,
-      verseEnd: null,
+      verseEnd: 14,
     },
       gospel: {
       label: "Evangelium",
@@ -2744,11 +2759,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Lv 19,1-2",
+      reference: "Lv 19,1-2.15-18",
       bookNumber: 3,
       chapter: 19,
       verseStart: 1,
-      verseEnd: 2,
+      verseEnd: 18,
     },
       psalm: {
       label: "Žalm",
@@ -2783,7 +2798,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Neděle po svatém Duchu (31. v mezidobí)",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Mi 3,5-12",
+      bookNumber: 33,
+      chapter: 3,
+      verseStart: 5,
+      verseEnd: 12,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 38,22-23",
@@ -2817,7 +2839,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Neděle po svatém Duchu (32. v mezidobí)",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Am 5,18-24",
+      bookNumber: 30,
+      chapter: 5,
+      verseStart: 18,
+      verseEnd: 24,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 141,2",
@@ -2851,7 +2880,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Neděle po svatém Duchu (33. v mezidobí)",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Sf 1,7.12-18",
+      bookNumber: 36,
+      chapter: 1,
+      verseStart: 7,
+      verseEnd: 18,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 130,1-2",
@@ -2887,11 +2923,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Ez 34,11-16",
+      reference: "Ez 34,11-16.20b-24",
       bookNumber: 26,
       chapter: 34,
       verseStart: 11,
-      verseEnd: 16,
+      verseEnd: 24,
     },
       psalm: {
       label: "Žalm",
@@ -2926,7 +2962,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Zrod Církve československé husitské – 8. ledna",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "2Pa 5,6-7.13-6,2",
+      bookNumber: 14,
+      chapter: 5,
+      verseStart: 6,
+      verseEnd: 14,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 86,9-10",
@@ -2937,11 +2980,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "1K 3,9-11",
+      reference: "1K 3,9-11.16-17",
       bookNumber: 46,
       chapter: 3,
       verseStart: 9,
-      verseEnd: 11,
+      verseEnd: 17,
     },
       gospel: {
       label: "Evangelium",
@@ -3003,11 +3046,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 49,1",
+      reference: "Iz 49,1b-6",
       bookNumber: 23,
       chapter: 49,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 6,
     },
       psalm: {
       label: "Žalm",
@@ -3027,11 +3070,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Lk 1,57-66",
+      reference: "Lk 1,57-66.80",
       bookNumber: 42,
       chapter: 1,
       verseStart: 57,
-      verseEnd: 66,
+      verseEnd: 80,
     },
     },
     hymns: [133, 149, 44, 55, 297, 306, 311],
@@ -3060,11 +3103,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2Tm 4,6-8",
+      reference: "2Tm 4,6-8.17-18",
       bookNumber: 55,
       chapter: 4,
       verseStart: 6,
-      verseEnd: 8,
+      verseEnd: 18,
     },
       gospel: {
       label: "Evangelium",
@@ -3083,7 +3126,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Památka opata Prokopa",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Pís 8,6-7",
+      bookNumber: 22,
+      chapter: 8,
+      verseStart: 6,
+      verseEnd: 7,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 37,30-31",
@@ -3119,7 +3169,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 61,1-3",
+      reference: "Iz 61,1-3a",
       bookNumber: 23,
       chapter: 61,
       verseStart: 1,
@@ -3135,11 +3185,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2K 4,1-2",
+      reference: "2K 4,1-2.5-7",
       bookNumber: 47,
       chapter: 4,
       verseStart: 1,
-      verseEnd: 2,
+      verseEnd: 7,
     },
       gospel: {
       label: "Evangelium",
@@ -3176,11 +3226,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ř 8,31",
+      reference: "Ř 8,31b-39",
       bookNumber: 45,
       chapter: 8,
       verseStart: 31,
-      verseEnd: null,
+      verseEnd: 39,
     },
       gospel: {
       label: "Evangelium",
@@ -3217,11 +3267,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Zj 11,19-12",
+      reference: "Zj 11,19-12,6.10",
       bookNumber: 66,
       chapter: 11,
       verseStart: 19,
-      verseEnd: 12,
+      verseEnd: null,
     },
       gospel: {
       label: "Evangelium",
@@ -3472,7 +3522,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Památka prvomučedníka Štěpána",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "2Pa 24,20-22",
+      bookNumber: 14,
+      chapter: 24,
+      verseStart: 20,
+      verseEnd: 22,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 119,23",
@@ -3483,11 +3540,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Sk 7,2",
+      reference: "Sk 7,2a.51-60",
       bookNumber: 44,
       chapter: 7,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 60,
     },
       gospel: {
       label: "Evangelium",
@@ -3588,7 +3645,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Památka Jana Žižky a Božích bojovníků",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "1Pa 22,11-13",
+      bookNumber: 13,
+      chapter: 22,
+      verseStart: 11,
+      verseEnd: 13,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 69,15",
@@ -3681,7 +3745,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2Pt 3,3-15",
+      reference: "2Pt 3,3-15a",
       bookNumber: 61,
       chapter: 3,
       verseStart: 3,
@@ -3706,11 +3770,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 61,1-4",
+      reference: "Iz 61,1-4.8-11",
       bookNumber: 23,
       chapter: 61,
       verseStart: 1,
-      verseEnd: 4,
+      verseEnd: 11,
     },
       psalm: {
       label: "Žalm",
@@ -3730,11 +3794,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "J 1,6-8",
+      reference: "J 1,6-8.19-28",
       bookNumber: 43,
       chapter: 1,
       verseStart: 6,
-      verseEnd: 8,
+      verseEnd: 28,
     },
     },
     hymns: [203, 205, 208, 160],
@@ -3747,11 +3811,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "2S 7,1-5",
+      reference: "2S 7,1-5.11-13",
       bookNumber: 10,
       chapter: 7,
       verseStart: 1,
-      verseEnd: 5,
+      verseEnd: 13,
     },
       psalm: {
       label: "Žalm",
@@ -3786,7 +3850,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Štědrý den",
     seasonId: "christmas",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Za 2,14-17",
+      bookNumber: 38,
+      chapter: 2,
+      verseStart: 14,
+      verseEnd: 17,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 89,2",
@@ -3822,11 +3893,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 9,1",
+      reference: "Iz 9,1.5-6",
       bookNumber: 23,
       chapter: 9,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 6,
     },
       psalm: {
       label: "Žalm",
@@ -3904,11 +3975,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 61,10-62",
+      reference: "Iz 61,10-62,3",
       bookNumber: 23,
       chapter: 61,
       verseStart: 10,
-      verseEnd: 62,
+      verseEnd: 11,
     },
       psalm: {
       label: "Žalm",
@@ -3945,7 +4016,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Ex 34,1-7",
+      reference: "Ex 34,1-7a",
       bookNumber: 2,
       chapter: 34,
       verseStart: 1,
@@ -4109,11 +4180,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "1S 3,3",
+      reference: "1S 3,3b-10.19",
       bookNumber: 9,
       chapter: 3,
       verseStart: 3,
-      verseEnd: null,
+      verseEnd: 19,
     },
       psalm: {
       label: "Žalm",
@@ -4150,11 +4221,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Jr 3,21-4",
+      reference: "Jr 3,21-4,2",
       bookNumber: 24,
       chapter: 3,
       verseStart: 21,
-      verseEnd: 4,
+      verseEnd: 25,
     },
       psalm: {
       label: "Žalm",
@@ -4174,11 +4245,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ž 130,7",
-      bookNumber: 19,
-      chapter: 130,
-      verseStart: 7,
-      verseEnd: null,
+      reference: "Mk 1,14-20",
+      bookNumber: 41,
+      chapter: 1,
+      verseStart: 14,
+      verseEnd: 20,
     },
     },
     hymns: [97, 9, 71, 186, 312],
@@ -4207,11 +4278,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "1K 8,1",
+      reference: "1K 8,1b-13",
       bookNumber: 46,
       chapter: 8,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 13,
     },
       gospel: {
       label: "Evangelium",
@@ -4459,7 +4530,14 @@ export const LECTIONARY: LectionaryEntry[] = [
       verseStart: 2,
       verseEnd: 6,
     },
-      gospel: null,
+      gospel: {
+      label: "Evangelium",
+      reference: "Mk 9,2-9",
+      bookNumber: 41,
+      chapter: 9,
+      verseStart: 2,
+      verseEnd: 9,
+    },
     },
     hymns: [46, 47, 49, 101, 116, 197],
   },
@@ -4487,11 +4565,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2K 5,20",
+      reference: "2K 5,20b-6,2",
       bookNumber: 47,
       chapter: 5,
       verseStart: 20,
-      verseEnd: null,
+      verseEnd: 21,
     },
       gospel: {
       label: "Evangelium",
@@ -4536,11 +4614,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ž 91,2",
-      bookNumber: 19,
-      chapter: 91,
-      verseStart: 2,
-      verseEnd: null,
+      reference: "Mk 1,9-15",
+      bookNumber: 41,
+      chapter: 1,
+      verseStart: 9,
+      verseEnd: 15,
     },
     },
     hymns: [82, 235, 236, 179],
@@ -4553,7 +4631,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Gn 22,1-14",
+      reference: "Gn 22,1-14a",
       bookNumber: 1,
       chapter: 22,
       verseStart: 1,
@@ -4577,11 +4655,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ž 16,11",
-      bookNumber: 19,
-      chapter: 16,
-      verseStart: 11,
-      verseEnd: null,
+      reference: "Mk 8,31-38",
+      bookNumber: 41,
+      chapter: 8,
+      verseStart: 31,
+      verseEnd: 38,
     },
     },
     hymns: [46, 47, 95, 238, 172],
@@ -4741,11 +4819,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mk 14,1-15",
+      reference: "Mk 14,1-15,47",
       bookNumber: 41,
       chapter: 14,
       verseStart: 1,
-      verseEnd: 15,
+      verseEnd: 72,
     },
     },
     hymns: [239, 240, 322, 326, 201],
@@ -4758,11 +4836,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Ex 12,1-4",
+      reference: "Ex 12,1-4.11-14",
       bookNumber: 2,
       chapter: 12,
       verseStart: 1,
-      verseEnd: 4,
+      verseEnd: 14,
     },
       psalm: {
       label: "Žalm",
@@ -4799,11 +4877,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 52,13-53",
+      reference: "Iz 52,13-53,12",
       bookNumber: 23,
       chapter: 52,
       verseStart: 13,
-      verseEnd: 53,
+      verseEnd: 15,
     },
       psalm: {
       label: "Žalm",
@@ -4823,11 +4901,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "J 18,1-19",
+      reference: "J 18,1-19,42",
       bookNumber: 43,
       chapter: 18,
       verseStart: 1,
-      verseEnd: 19,
+      verseEnd: 40,
     },
     },
     hymns: [130, 247, 322, 327],
@@ -4840,11 +4918,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Gn 1,1-2",
+      reference: "Gn 1,1-2,2",
       bookNumber: 1,
       chapter: 1,
       verseStart: 1,
-      verseEnd: 2,
+      verseEnd: 31,
     },
       psalm: {
       label: "Žalm",
@@ -4922,11 +5000,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Ez 47,1-8",
+      reference: "Ez 47,1-8a.9b",
       bookNumber: 26,
       chapter: 47,
       verseStart: 1,
-      verseEnd: 8,
+      verseEnd: 9,
     },
       psalm: {
       label: "Žalm",
@@ -4938,11 +5016,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Sk 2,14",
+      reference: "Sk 2,14.22b-32",
       bookNumber: 44,
       chapter: 2,
       verseStart: 14,
-      verseEnd: null,
+      verseEnd: 32,
     },
       gospel: {
       label: "Evangelium",
@@ -4979,11 +5057,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "1J 1,1-2",
+      reference: "1J 1,1-2,2",
       bookNumber: 62,
       chapter: 1,
       verseStart: 1,
-      verseEnd: 2,
+      verseEnd: 10,
     },
       gospel: {
       label: "Evangelium",
@@ -5028,11 +5106,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Lk 24,36",
+      reference: "Lk 24,36b-48",
       bookNumber: 42,
       chapter: 24,
       verseStart: 36,
-      verseEnd: null,
+      verseEnd: 48,
     },
     },
     hymns: [163, 253, 64, 289, 304],
@@ -5192,11 +5270,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ž 47,6",
-      bookNumber: 19,
-      chapter: 47,
-      verseStart: 6,
-      verseEnd: null,
+      reference: "Mk 16,15-20",
+      bookNumber: 41,
+      chapter: 16,
+      verseStart: 15,
+      verseEnd: 20,
     },
     },
     hymns: [57, 126, 177, 195, 255],
@@ -5209,11 +5287,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Sk 1,15-17",
+      reference: "Sk 1,15-17.21-26",
       bookNumber: 44,
       chapter: 1,
       verseStart: 15,
-      verseEnd: 17,
+      verseEnd: 26,
     },
       psalm: {
       label: "Žalm",
@@ -5266,11 +5344,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ř 8,14-17",
+      reference: "Ř 8,14-17.22-27",
       bookNumber: 45,
       chapter: 8,
       verseStart: 14,
-      verseEnd: 17,
+      verseEnd: 27,
     },
       gospel: {
       label: "Evangelium",
@@ -5315,7 +5393,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "J 15,26-27",
+      reference: "J 15,26-27; 16,4b-16",
       bookNumber: 43,
       chapter: 15,
       verseStart: 26,
@@ -5330,7 +5408,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Pondělí svatodušní",
     seasonId: "pentecost",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Jl 2,23-24.26-27",
+      bookNumber: 29,
+      chapter: 2,
+      verseStart: 23,
+      verseEnd: 27,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 71,15",
@@ -5364,7 +5449,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "1. neděle po Svatém Duchu - Nejsvětější Trojice",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Jl 2,23-24.26-27",
+      bookNumber: 29,
+      chapter: 2,
+      verseStart: 23,
+      verseEnd: 27,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 71,15",
@@ -5416,11 +5508,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "1K 10,1-4",
+      reference: "1K 10,1-4.16-17",
       bookNumber: 46,
       chapter: 10,
       verseStart: 1,
-      verseEnd: 4,
+      verseEnd: 17,
     },
       gospel: {
       label: "Evangelium",
@@ -5506,11 +5598,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mk 2,23-3",
+      reference: "Mk 2,23-3,6",
       bookNumber: 41,
       chapter: 2,
       verseStart: 23,
-      verseEnd: 3,
+      verseEnd: 28,
     },
     },
     hymns: [13, 97, 31, 83, 199, 200],
@@ -5539,11 +5631,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2K 4,13-5",
+      reference: "2K 4,13-5,1",
       bookNumber: 47,
       chapter: 4,
       verseStart: 13,
-      verseEnd: 5,
+      verseEnd: 18,
     },
       gospel: {
       label: "Evangelium",
@@ -5580,11 +5672,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2K 5,6-10",
+      reference: "2K 5,6-10.14-17",
       bookNumber: 47,
       chapter: 5,
       verseStart: 6,
-      verseEnd: 10,
+      verseEnd: 17,
     },
       gospel: {
       label: "Evangelium",
@@ -5726,7 +5818,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Neděle po svatém Duchu (15. v mezidobí)",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Am 7,7-15",
+      bookNumber: 30,
+      chapter: 7,
+      verseStart: 7,
+      verseEnd: 15,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 17,7-8",
@@ -5786,11 +5885,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mk 6,30-34",
+      reference: "Mk 6,30-34.53-56",
       bookNumber: 41,
       chapter: 6,
       verseStart: 30,
-      verseEnd: 34,
+      verseEnd: 56,
     },
     },
     hymns: [25, 105, 113, 129, 160, 169, 290],
@@ -5844,11 +5943,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Ex 16,2-4",
+      reference: "Ex 16,2-4.9-15",
       bookNumber: 2,
       chapter: 16,
       verseStart: 2,
-      verseEnd: 4,
+      verseEnd: 15,
     },
       psalm: {
       label: "Žalm",
@@ -5860,11 +5959,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ef 4,1-7",
+      reference: "Ef 4,1-7.11-16",
       bookNumber: 49,
       chapter: 4,
       verseStart: 1,
-      verseEnd: 7,
+      verseEnd: 16,
     },
       gospel: {
       label: "Evangelium",
@@ -5901,11 +6000,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ef 4,25-5",
+      reference: "Ef 4,25-5,2",
       bookNumber: 49,
       chapter: 4,
       verseStart: 25,
-      verseEnd: 5,
+      verseEnd: 32,
     },
       gospel: {
       label: "Evangelium",
@@ -5967,11 +6066,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Joz 24,1-2",
+      reference: "Joz 24,1-2a.14-17.18b",
       bookNumber: 6,
       chapter: 24,
       verseStart: 1,
-      verseEnd: 2,
+      verseEnd: 18,
     },
       psalm: {
       label: "Žalm",
@@ -6008,11 +6107,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Dt 4,1-2",
+      reference: "Dt 4,1-2.6-9",
       bookNumber: 5,
       chapter: 4,
       verseStart: 1,
-      verseEnd: 2,
+      verseEnd: 9,
     },
       psalm: {
       label: "Žalm",
@@ -6032,11 +6131,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mk 7,1-8",
+      reference: "Mk 7,1-8.14-15.21-23",
       bookNumber: 41,
       chapter: 7,
       verseStart: 1,
-      verseEnd: 8,
+      verseEnd: 23,
     },
     },
     hymns: [52, 53, 54, 97, 142, 295, 306],
@@ -6049,7 +6148,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 35,4-7",
+      reference: "Iz 35,4-7a",
       bookNumber: 23,
       chapter: 35,
       verseStart: 4,
@@ -6090,7 +6189,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 50,4-9",
+      reference: "Iz 50,4-9a",
       bookNumber: 23,
       chapter: 50,
       verseStart: 4,
@@ -6114,11 +6213,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ž 28,6-7",
-      bookNumber: 19,
-      chapter: 28,
-      verseStart: 6,
-      verseEnd: 7,
+      reference: "Mk 8,27-38",
+      bookNumber: 41,
+      chapter: 8,
+      verseStart: 27,
+      verseEnd: 38,
     },
     },
     hymns: [36, 37, 95, 110, 111, 118, 188],
@@ -6147,11 +6246,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Jk 3,16-4",
+      reference: "Jk 3,16-4,3.7-8a",
       bookNumber: 59,
       chapter: 3,
       verseStart: 16,
-      verseEnd: 4,
+      verseEnd: 18,
     },
       gospel: {
       label: "Evangelium",
@@ -6172,11 +6271,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Nu 11,16",
+      reference: "Nu 11,16.24-29",
       bookNumber: 4,
       chapter: 11,
       verseStart: 16,
-      verseEnd: null,
+      verseEnd: 29,
     },
       psalm: {
       label: "Žalm",
@@ -6229,7 +6328,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Žd 1,1-4",
+      reference: "Žd 1,1-4; 2,5-12",
       bookNumber: 58,
       chapter: 1,
       verseStart: 1,
@@ -6252,7 +6351,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Neděle po svatém Duchu (28. v mezidobí)",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Am 5,6-7.10-15",
+      bookNumber: 30,
+      chapter: 5,
+      verseStart: 6,
+      verseEnd: 15,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 130,1-2",
@@ -6271,11 +6377,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ž 133,1-2",
-      bookNumber: 19,
-      chapter: 133,
-      verseStart: 1,
-      verseEnd: 2,
+      reference: "Mk 10,17-31",
+      bookNumber: 41,
+      chapter: 10,
+      verseStart: 17,
+      verseEnd: 31,
     },
     },
     hymns: [84, 87, 100, 140, 172, 182, 290, 308, 313],
@@ -6394,11 +6500,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mk 12,28",
+      reference: "Mk 12,28b-34",
       bookNumber: 41,
       chapter: 12,
       verseStart: 28,
-      verseEnd: null,
+      verseEnd: 34,
     },
     },
     hymns: [99, 36, 53, 69, 102, 140, 183, 188, 289, 292],
@@ -6476,11 +6582,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ž 73,28",
-      bookNumber: 19,
-      chapter: 73,
-      verseStart: 28,
-      verseEnd: null,
+      reference: "Mk 13,1-11",
+      bookNumber: 41,
+      chapter: 13,
+      verseStart: 1,
+      verseEnd: 11,
     },
     },
     hymns: [300, 34, 59, 63, 70, 153, 167, 180, 310],
@@ -6493,11 +6599,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Dan 7,9-10",
+      reference: "Dan 7,9-10.13-14",
       bookNumber: 27,
       chapter: 7,
       verseStart: 9,
-      verseEnd: 10,
+      verseEnd: 14,
     },
       psalm: {
       label: "Žalm",
@@ -6509,11 +6615,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Zj 1,4",
+      reference: "Zj 1,4b-8",
       bookNumber: 66,
       chapter: 1,
       verseStart: 4,
-      verseEnd: null,
+      verseEnd: 8,
     },
       gospel: {
       label: "Evangelium",
@@ -6534,11 +6640,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 56,1",
+      reference: "Iz 56,1.6-7",
       bookNumber: 23,
       chapter: 56,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 7,
     },
       psalm: {
       label: "Žalm",
@@ -6616,11 +6722,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 49,1",
+      reference: "Iz 49,1b-6",
       bookNumber: 23,
       chapter: 49,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 6,
     },
       psalm: {
       label: "Žalm",
@@ -6640,11 +6746,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Lk 1,57-66",
+      reference: "Lk 1,57-66.80",
       bookNumber: 42,
       chapter: 1,
       verseStart: 57,
-      verseEnd: 66,
+      verseEnd: 80,
     },
     },
     hymns: [133, 149, 44, 55, 297, 309, 311],
@@ -6696,7 +6802,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Památka opata Prokopa",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Pís 8,6-7",
+      bookNumber: 22,
+      chapter: 8,
+      verseStart: 6,
+      verseEnd: 7,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 37,30-31",
@@ -6830,11 +6943,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Zj 11,19-12",
+      reference: "Zj 11,19-12,6.10",
       bookNumber: 66,
       chapter: 11,
       verseStart: 19,
-      verseEnd: 12,
+      verseEnd: null,
     },
       gospel: {
       label: "Evangelium",
@@ -6887,7 +7000,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Díkůvzdání za úrodu",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Iz 35,1-4",
+      bookNumber: 23,
+      chapter: 35,
+      verseStart: 1,
+      verseEnd: 4,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 65,10",
@@ -6980,7 +7100,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Zj 21,1-6",
+      reference: "Zj 21,1-6a",
       bookNumber: 66,
       chapter: 21,
       verseStart: 1,
@@ -7080,11 +7200,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Jr 26,1-9",
+      reference: "Jr 26,1-9.12-15",
       bookNumber: 24,
       chapter: 26,
       verseStart: 1,
-      verseEnd: 9,
+      verseEnd: 15,
     },
       psalm: {
       label: "Žalm",
@@ -7096,11 +7216,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Sk 7,2",
+      reference: "Sk 7,2a.51-60",
       bookNumber: 44,
       chapter: 7,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 60,
     },
       gospel: {
       label: "Evangelium",
@@ -7137,11 +7257,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "1J 1,5-2",
+      reference: "1J 1,5-2,2",
       bookNumber: 62,
       chapter: 1,
       verseStart: 5,
-      verseEnd: 2,
+      verseEnd: 10,
     },
       gospel: {
       label: "Evangelium",
@@ -7186,11 +7306,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mk 11,12-14",
+      reference: "Mk 11,12-14.20-25",
       bookNumber: 41,
       chapter: 11,
       verseStart: 12,
-      verseEnd: 14,
+      verseEnd: 25,
     },
     },
     hymns: [271, 213, 275, 291, 15],
@@ -7201,7 +7321,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Památka Jana Žižky a Božích bojovníků",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "1Pa 22,11-13",
+      bookNumber: 13,
+      chapter: 22,
+      verseStart: 11,
+      verseEnd: 13,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 69,15",
@@ -7310,7 +7437,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "3. neděle adventní",
     seasonId: "advent",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Sf 3,14-20",
+      bookNumber: 36,
+      chapter: 3,
+      verseStart: 14,
+      verseEnd: 20,
+    },
       psalm: null,
       second: {
       label: "2. čtení",
@@ -7339,7 +7473,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Mi 5,1-4",
+      reference: "Mi 5,1-4a",
       bookNumber: 33,
       chapter: 5,
       verseStart: 1,
@@ -7380,11 +7514,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "2S 7,1-5",
+      reference: "2S 7,1-5.8-11.16",
       bookNumber: 10,
       chapter: 7,
       verseStart: 1,
-      verseEnd: 5,
+      verseEnd: 16,
     },
       psalm: {
       label: "Žalm",
@@ -7421,11 +7555,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 9,1",
+      reference: "Iz 9,1.5-6",
       bookNumber: 23,
       chapter: 9,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 6,
     },
       psalm: {
       label: "Žalm",
@@ -7496,11 +7630,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "1S 2,18-20",
+      reference: "1S 2,18-20.26",
       bookNumber: 9,
       chapter: 2,
       verseStart: 18,
-      verseEnd: 20,
+      verseEnd: 26,
     },
       psalm: {
       label: "Žalm",
@@ -7677,11 +7811,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Lk 3,16-17",
+      reference: "Lk 3,16-17.21-22",
       bookNumber: 42,
       chapter: 3,
       verseStart: 16,
-      verseEnd: 17,
+      verseEnd: 22,
     },
     },
     hymns: [5, 6, 60, 155, 170, 335],
@@ -7735,11 +7869,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Neh 8,1-3",
+      reference: "Neh 8,1-3.5-6.8-10",
       bookNumber: 16,
       chapter: 8,
       verseStart: 1,
-      verseEnd: 3,
+      verseEnd: 10,
     },
       psalm: {
       label: "Žalm",
@@ -7751,7 +7885,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "1K 12,12-31",
+      reference: "1K 12,12-31a",
       bookNumber: 46,
       chapter: 12,
       verseStart: 12,
@@ -7940,11 +8074,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Gn 45,3-11",
+      reference: "Gn 45,3-11.15",
       bookNumber: 1,
       chapter: 45,
       verseStart: 3,
-      verseEnd: 11,
+      verseEnd: 15,
     },
       psalm: {
       label: "Žalm",
@@ -7956,11 +8090,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "1K 15,35-38",
+      reference: "1K 15,35-38.42-50",
       bookNumber: 46,
       chapter: 15,
       verseStart: 35,
-      verseEnd: 38,
+      verseEnd: 50,
     },
       gospel: {
       label: "Evangelium",
@@ -8038,11 +8172,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2K 3,12-4",
+      reference: "2K 3,12-4,2",
       bookNumber: 47,
       chapter: 3,
       verseStart: 12,
-      verseEnd: 4,
+      verseEnd: 18,
     },
       gospel: {
       label: "Evangelium",
@@ -8079,11 +8213,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2K 5,20",
+      reference: "2K 5,20b-6,2",
       bookNumber: 47,
       chapter: 5,
       verseStart: 20,
-      verseEnd: null,
+      verseEnd: 21,
     },
       gospel: {
       label: "Evangelium",
@@ -8120,11 +8254,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ř 10,8",
+      reference: "Ř 10,8b-13",
       bookNumber: 45,
       chapter: 10,
       verseStart: 8,
-      verseEnd: null,
+      verseEnd: 13,
     },
       gospel: {
       label: "Evangelium",
@@ -8145,11 +8279,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Gn 15,5-12",
+      reference: "Gn 15,5-12.17-18",
       bookNumber: 1,
       chapter: 15,
       verseStart: 5,
-      verseEnd: 12,
+      verseEnd: 18,
     },
       psalm: {
       label: "Žalm",
@@ -8161,11 +8295,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Fp 3,17-4",
+      reference: "Fp 3,17-4,1",
       bookNumber: 50,
       chapter: 3,
       verseStart: 17,
-      verseEnd: 4,
+      verseEnd: 21,
     },
       gospel: {
       label: "Evangelium",
@@ -8251,11 +8385,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Lk 15,1-3",
+      reference: "Lk 15,1-3.11b-32",
       bookNumber: 42,
       chapter: 15,
       verseStart: 1,
-      verseEnd: 3,
+      verseEnd: 32,
     },
     },
     hymns: [20, 24, 29, 53, 91, 118, 245],
@@ -8309,11 +8443,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 52,13-53",
+      reference: "Iz 52,13-53,12",
       bookNumber: 23,
       chapter: 52,
       verseStart: 13,
-      verseEnd: 53,
+      verseEnd: 15,
     },
       psalm: {
       label: "Žalm",
@@ -8333,11 +8467,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Lk 22,39-23",
+      reference: "Lk 22,39-23,56",
       bookNumber: 42,
       chapter: 22,
       verseStart: 39,
-      verseEnd: 23,
+      verseEnd: 71,
     },
     },
     hymns: [239, 240, 322, 326, 201],
@@ -8350,11 +8484,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Ex 12,1-4",
+      reference: "Ex 12,1-4.11-14",
       bookNumber: 2,
       chapter: 12,
       verseStart: 1,
-      verseEnd: 4,
+      verseEnd: 14,
     },
       psalm: {
       label: "Žalm",
@@ -8407,19 +8541,19 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Žd 11,1",
+      reference: "Žd 11,1.17-19",
       bookNumber: 58,
       chapter: 11,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 19,
     },
       gospel: {
       label: "Evangelium",
-      reference: "J 18,1-19",
+      reference: "J 18,1-19,42",
       bookNumber: 43,
       chapter: 18,
       verseStart: 1,
-      verseEnd: 19,
+      verseEnd: 40,
     },
     },
     hymns: [130, 247, 322, 327],
@@ -8432,11 +8566,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Gn 1,1-2",
+      reference: "Gn 1,1-2,2",
       bookNumber: 1,
       chapter: 1,
       verseStart: 1,
-      verseEnd: 2,
+      verseEnd: 31,
     },
       psalm: {
       label: "Žalm",
@@ -8530,11 +8664,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "1K 5,6",
+      reference: "1K 5,6b-8",
       bookNumber: 46,
       chapter: 5,
       verseStart: 6,
-      verseEnd: null,
+      verseEnd: 8,
     },
       gospel: {
       label: "Evangelium",
@@ -8728,11 +8862,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Zj 21,10",
+      reference: "Zj 21,10.22-22,5",
       bookNumber: 66,
       chapter: 21,
       verseStart: 10,
-      verseEnd: null,
+      verseEnd: 27,
     },
       gospel: {
       label: "Evangelium",
@@ -8810,11 +8944,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Zj 22,12-14",
+      reference: "Zj 22,12-14.16-17.20-21",
       bookNumber: 66,
       chapter: 22,
       verseStart: 12,
-      verseEnd: 14,
+      verseEnd: 21,
     },
       gospel: {
       label: "Evangelium",
@@ -8851,11 +8985,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ř 8,14-17",
+      reference: "Ř 8,14-17.22-27",
       bookNumber: 45,
       chapter: 8,
       verseStart: 14,
-      verseEnd: 17,
+      verseEnd: 27,
     },
       gospel: {
       label: "Evangelium",
@@ -8917,20 +9051,20 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Sk 10,34",
+      reference: "Sk 10,34a.42-48",
       bookNumber: 44,
       chapter: 10,
       verseStart: 34,
-      verseEnd: null,
+      verseEnd: 48,
     },
       psalm: null,
       second: {
       label: "2. čtení",
-      reference: "1K 12,3",
+      reference: "1K 12,3b-7.12-13",
       bookNumber: 46,
       chapter: 12,
       verseStart: 3,
-      verseEnd: null,
+      verseEnd: 13,
     },
       gospel: {
       label: "Evangelium",
@@ -8951,11 +9085,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Př 8,1-3",
+      reference: "Př 8,1-3.22-31",
       bookNumber: 20,
       chapter: 8,
       verseStart: 1,
-      verseEnd: 3,
+      verseEnd: 31,
     },
       psalm: null,
       second: {
@@ -9067,11 +9201,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "1Král 8,22-23",
+      reference: "1Král 8,22-23.41-43",
       bookNumber: 11,
       chapter: 8,
       verseStart: 22,
-      verseEnd: 23,
+      verseEnd: 43,
     },
       psalm: {
       label: "Žalm",
@@ -9149,11 +9283,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "2S 11,26-12",
+      reference: "2S 11,26-12,10.13",
       bookNumber: 10,
       chapter: 11,
       verseStart: 26,
-      verseEnd: 12,
+      verseEnd: 27,
     },
       psalm: {
       label: "Žalm",
@@ -9173,11 +9307,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Lk 7,36-8",
+      reference: "Lk 7,36-8,3",
       bookNumber: 42,
       chapter: 7,
       verseStart: 36,
-      verseEnd: 8,
+      verseEnd: 50,
     },
     },
     hymns: [4, 12, 28, 54, 83, 133, 156, 167],
@@ -9231,11 +9365,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "1Král 19,15-16",
+      reference: "1Král 19,15-16.19-21",
       bookNumber: 11,
       chapter: 19,
       verseStart: 15,
-      verseEnd: 16,
+      verseEnd: 21,
     },
       psalm: {
       label: "Žalm",
@@ -9247,11 +9381,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Ga 5,1",
+      reference: "Ga 5,1.13-25",
       bookNumber: 48,
       chapter: 5,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 25,
     },
       gospel: {
       label: "Evangelium",
@@ -9286,14 +9420,21 @@ export const LECTIONARY: LectionaryEntry[] = [
       verseStart: 14,
       verseEnd: null,
     },
-      second: null,
+      second: {
+      label: "2. čtení",
+      reference: "Ga 6,7-16",
+      bookNumber: 48,
+      chapter: 6,
+      verseStart: 7,
+      verseEnd: 16,
+    },
       gospel: {
       label: "Evangelium",
-      reference: "Lk 10,1-11",
+      reference: "Lk 10,1-11.16-20",
       bookNumber: 42,
       chapter: 10,
       verseStart: 1,
-      verseEnd: 11,
+      verseEnd: 20,
     },
     },
     hymns: [9, 71, 76, 84, 115, 199, 201],
@@ -9429,11 +9570,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Kaz 1,2",
+      reference: "Kaz 1,2.12-14; 2,18-23",
       bookNumber: 21,
       chapter: 1,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 14,
     },
       psalm: {
       label: "Žalm",
@@ -9486,11 +9627,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Žd 11,1-3",
+      reference: "Žd 11,1-3.8-16",
       bookNumber: 58,
       chapter: 11,
       verseStart: 1,
-      verseEnd: 3,
+      verseEnd: 16,
     },
       gospel: {
       label: "Evangelium",
@@ -9527,11 +9668,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Žd 11,29-12",
+      reference: "Žd 11,29-12,2",
       bookNumber: 58,
       chapter: 11,
       verseStart: 29,
-      verseEnd: 12,
+      verseEnd: 40,
     },
       gospel: {
       label: "Evangelium",
@@ -9552,11 +9693,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 58,9",
+      reference: "Iz 58,9b-14",
       bookNumber: 23,
       chapter: 58,
       verseStart: 9,
-      verseEnd: null,
+      verseEnd: 14,
     },
       psalm: {
       label: "Žalm",
@@ -9602,19 +9743,19 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Žd 13,1-8",
+      reference: "Žd 13,1-8.15-16",
       bookNumber: 58,
       chapter: 13,
       verseStart: 1,
-      verseEnd: 8,
+      verseEnd: 16,
     },
       gospel: {
       label: "Evangelium",
-      reference: "Lk 14,1",
+      reference: "Lk 14,1.7-14",
       bookNumber: 42,
       chapter: 14,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 14,
     },
     },
     hymns: [134, 150, 41, 104, 162, 167, 307],
@@ -9641,7 +9782,14 @@ export const LECTIONARY: LectionaryEntry[] = [
       verseStart: 137,
       verseEnd: null,
     },
-      second: null,
+      second: {
+      label: "2. čtení",
+      reference: "Fm 1,1-21",
+      bookNumber: 57,
+      chapter: 1,
+      verseStart: 1,
+      verseEnd: 21,
+    },
       gospel: {
       label: "Evangelium",
       reference: "Lk 14,25-33",
@@ -9661,11 +9809,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Ex 32,1",
+      reference: "Ex 32,1.7-14",
       bookNumber: 2,
       chapter: 32,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 14,
     },
       psalm: {
       label: "Žalm",
@@ -9700,7 +9848,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Neděle po svatém Duchu (25. v mezidobí)",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Am 8,4-7",
+      bookNumber: 30,
+      chapter: 8,
+      verseStart: 4,
+      verseEnd: 7,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 113,5-7",
@@ -9734,7 +9889,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Neděle po svatém Duchu (26. v mezidobí)",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Am 6,1a.4-7",
+      bookNumber: 30,
+      chapter: 6,
+      verseStart: 1,
+      verseEnd: 7,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 78,1",
@@ -9743,7 +9905,14 @@ export const LECTIONARY: LectionaryEntry[] = [
       verseStart: 1,
       verseEnd: null,
     },
-      second: null,
+      second: {
+      label: "2. čtení",
+      reference: "1Tm 6,11b-19",
+      bookNumber: 54,
+      chapter: 6,
+      verseStart: 11,
+      verseEnd: 19,
+    },
       gospel: {
       label: "Evangelium",
       reference: "Lk 16,19-31",
@@ -9761,7 +9930,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Neděle po svatém Duchu (27. v mezidobí)",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Abk 1,1-4; 2,1-4",
+      bookNumber: 35,
+      chapter: 1,
+      verseStart: 1,
+      verseEnd: 4,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 37,5",
@@ -9797,7 +9973,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "2Král 5,1-15",
+      reference: "2Král 5,1-15c",
       bookNumber: 12,
       chapter: 5,
       verseStart: 1,
@@ -9854,11 +10030,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2Tm 3,14-4",
+      reference: "2Tm 3,14-4,5",
       bookNumber: 55,
       chapter: 3,
       verseStart: 14,
-      verseEnd: 4,
+      verseEnd: 17,
     },
       gospel: {
       label: "Evangelium",
@@ -9879,11 +10055,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Jr 14,7-9",
+      reference: "Jr 14,7-9.19-22",
       bookNumber: 24,
       chapter: 14,
       verseStart: 7,
-      verseEnd: 9,
+      verseEnd: 22,
     },
       psalm: {
       label: "Žalm",
@@ -9895,11 +10071,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2Tm 4,6-8",
+      reference: "2Tm 4,6-8.16-18",
       bookNumber: 55,
       chapter: 4,
       verseStart: 6,
-      verseEnd: 8,
+      verseEnd: 18,
     },
       gospel: {
       label: "Evangelium",
@@ -9936,11 +10112,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2Te 1,1-4",
+      reference: "2Te 1,1-4.11-12",
       bookNumber: 53,
       chapter: 1,
       verseStart: 1,
-      verseEnd: 4,
+      verseEnd: 12,
     },
       gospel: {
       label: "Evangelium",
@@ -9961,7 +10137,7 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Jb 19,23-27",
+      reference: "Jb 19,23-27a",
       bookNumber: 18,
       chapter: 19,
       verseStart: 23,
@@ -9977,11 +10153,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "2Te 2,1-5",
+      reference: "2Te 2,1-5.13-17",
       bookNumber: 53,
       chapter: 2,
       verseStart: 1,
-      verseEnd: 5,
+      verseEnd: 17,
     },
       gospel: {
       label: "Evangelium",
@@ -10082,7 +10258,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Zrod Církve československé husitské – 8. ledna",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Am 5,21-25",
+      bookNumber: 30,
+      chapter: 5,
+      verseStart: 21,
+      verseEnd: 25,
+    },
       psalm: null,
       second: {
       label: "2. čtení",
@@ -10145,11 +10328,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Iz 49,1",
+      reference: "Iz 49,1b-6",
       bookNumber: 23,
       chapter: 49,
       verseStart: 1,
-      verseEnd: null,
+      verseEnd: 6,
     },
       psalm: {
       label: "Žalm",
@@ -10169,11 +10352,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Lk 1,57-66",
+      reference: "Lk 1,57-66.80",
       bookNumber: 42,
       chapter: 1,
       verseStart: 57,
-      verseEnd: 66,
+      verseEnd: 80,
     },
     },
     hymns: [133, 149, 44, 55, 297, 309, 311],
@@ -10225,7 +10408,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Památka opata Prokopa",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Pís 8,6-7",
+      bookNumber: 22,
+      chapter: 8,
+      verseStart: 6,
+      verseEnd: 7,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 37,30-31",
@@ -10285,11 +10475,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ž 117,1-2",
-      bookNumber: 19,
-      chapter: 117,
-      verseStart: 1,
-      verseEnd: 2,
+      reference: "Mk 16,15-20",
+      bookNumber: 41,
+      chapter: 16,
+      verseStart: 15,
+      verseEnd: 20,
     },
     },
     hymns: [16, 42, 159, 293],
@@ -10300,7 +10490,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Památka Mistra Jana Husa",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "Za 1,1b-4",
+      bookNumber: 38,
+      chapter: 1,
+      verseStart: 1,
+      verseEnd: 4,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 79,1",
@@ -10352,11 +10549,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Zj 11,19-12",
+      reference: "Zj 11,19-12,6.10",
       bookNumber: 66,
       chapter: 11,
       verseStart: 19,
-      verseEnd: 12,
+      verseEnd: null,
     },
       gospel: {
       label: "Evangelium",
@@ -10387,11 +10584,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mt 5,2",
+      reference: "Mt 5,2.10-12",
       bookNumber: 40,
       chapter: 5,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 12,
     },
     },
     hymns: [27, 95, 110, 159, 171, 172, 173, 201],
@@ -10428,11 +10625,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Ex 34,21",
-      bookNumber: 2,
-      chapter: 34,
-      verseStart: 21,
-      verseEnd: null,
+      reference: "Mt 9,35-38",
+      bookNumber: 40,
+      chapter: 9,
+      verseStart: 35,
+      verseEnd: 38,
     },
     },
     hymns: [74, 99, 41, 98, 165],
@@ -10495,11 +10692,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Žd 11,32-12",
+      reference: "Žd 11,32-12,2",
       bookNumber: 58,
       chapter: 11,
       verseStart: 32,
-      verseEnd: 12,
+      verseEnd: 40,
     },
       gospel: {
       label: "Evangelium",
@@ -10520,11 +10717,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Jb 7,1-4",
+      reference: "Jb 7,1-4.7-8",
       bookNumber: 18,
       chapter: 7,
       verseStart: 1,
-      verseEnd: 4,
+      verseEnd: 8,
     },
       psalm: null,
       second: {
@@ -10578,11 +10775,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       gospel: {
       label: "Evangelium",
-      reference: "Mt 13,43",
+      reference: "Mt 13,43.47-52",
       bookNumber: 40,
       chapter: 13,
       verseStart: 43,
-      verseEnd: null,
+      verseEnd: 52,
     },
     },
     hymns: [3, 26, 27, 78, 193, 197, 334, 338],
@@ -10611,11 +10808,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     },
       second: {
       label: "2. čtení",
-      reference: "Sk 7,2",
+      reference: "Sk 7,2a.51-60",
       bookNumber: 44,
       chapter: 7,
       verseStart: 2,
-      verseEnd: null,
+      verseEnd: 60,
     },
       gospel: {
       label: "Evangelium",
@@ -10677,11 +10874,11 @@ export const LECTIONARY: LectionaryEntry[] = [
     readings: {
       first: {
       label: "1. čtení",
-      reference: "Dan 5,1-7",
+      reference: "Dan 5,1-7.17-18.23-28",
       bookNumber: 27,
       chapter: 5,
       verseStart: 1,
-      verseEnd: 7,
+      verseEnd: 28,
     },
       psalm: {
       label: "Žalm",
@@ -10699,7 +10896,14 @@ export const LECTIONARY: LectionaryEntry[] = [
       verseStart: 1,
       verseEnd: 8,
     },
-      gospel: null,
+      gospel: {
+      label: "Evangelium",
+      reference: "Lk 13,6-9",
+      bookNumber: 42,
+      chapter: 13,
+      verseStart: 6,
+      verseEnd: 9,
+    },
     },
     hymns: [271, 213, 275, 291, 15],
   },
@@ -10709,7 +10913,14 @@ export const LECTIONARY: LectionaryEntry[] = [
     sundayName: "Památka Jana Žižky a Božích bojovníků",
     seasonId: "ordinary",
     readings: {
-      first: null,
+      first: {
+      label: "1. čtení",
+      reference: "1Pa 22,11-13",
+      bookNumber: 13,
+      chapter: 22,
+      verseStart: 11,
+      verseEnd: 13,
+    },
       psalm: {
       label: "Žalm",
       reference: "Ž 69,15",
