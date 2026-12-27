@@ -7,8 +7,11 @@ import {
   verseInReference,
   fetchChapter,
   fetchChapterBolls,
+  fetchChapterHelloAo,
   isOldTestament,
+  type BibleChapter,
   type BibleVerse,
+  type ParsedReference,
 } from "@/lib/getbible";
 import SelectionPopup from "./SelectionPopup";
 import { useTranslationNotes, type TranslationNote } from "@/hooks/useTranslationNotes";
@@ -35,141 +38,171 @@ const MODES: { id: CompareMode; label: string }[] = [
   { id: "table", label: "Tabulka" },
 ];
 
+interface TranslationOption {
+  key: string;
+  label: (isOT: boolean) => string;
+  /** What this one is good for, in two or three words. */
+  about: string;
+  load: (ref: ParsedReference, isOT: boolean) => Promise<BibleChapter | null>;
+  /** Hebrew or Greek — the source text, set in a serif face and (for Hebrew) RTL. */
+  isOriginal?: boolean;
+  ntOnly?: boolean;
+  credit?: React.ReactNode;
+}
+
+/**
+ * Everything the comparison can show, in reading order: what a preacher reads
+ * most comes first, the source text you consult once something looks odd last.
+ */
+const OPTIONS: TranslationOption[] = [
+  {
+    key: "cep",
+    label: () => "ČEP",
+    about: "text tvé přípravy",
+    load: (r) => fetchChapter(r.bookNumber, r.chapter, "cep"),
+    credit: "Český ekumenický překlad © Česká biblická společnost",
+  },
+  {
+    key: "bkr",
+    label: () => "Kralická",
+    about: "z roku 1613",
+    load: (r) => fetchChapter(r.bookNumber, r.chapter, "bkr"),
+  },
+  {
+    key: "b21",
+    label: () => "Bible 21",
+    about: "dnešní čeština",
+    load: (r) => fetchChapterHelloAo(r.bookNumber, r.chapter, "b21"),
+    credit: (
+      <>
+        {`Bible, překlad 21. století © Biblion, z. s., `}
+        <LicenseLink href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</LicenseLink>
+      </>
+    ),
+  },
+  {
+    key: "snc",
+    label: () => "Slovo na cestu",
+    about: "volné převyprávění",
+    ntOnly: true,
+    load: (r) => fetchChapterHelloAo(r.bookNumber, r.chapter, "snc"),
+    credit: (
+      <>
+        {`Biblica® Open Slovo na cestu © Biblica, Inc., `}
+        <LicenseLink href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</LicenseLink>
+      </>
+    ),
+  },
+  {
+    key: "original",
+    label: (isOT) => (isOT ? "Hebrejsky" : "Řecky"),
+    about: "původní jazyk",
+    isOriginal: true,
+    load: (r, isOT) => fetchChapterBolls(r.bookNumber, r.chapter, isOT ? "WLC" : "TR"),
+  },
+];
+
+const DEFAULT_KEYS = ["cep", "bkr", "original"];
+
 interface TranslationSource {
   key: string;
   label: string;
-  verses: BibleVerse[];
-  /** Hebrew or Greek — the source text, set in a serif face and (for Hebrew) RTL. */
+  /** The whole chapter; null while it is still on its way. */
+  verses: BibleVerse[] | null;
   isOriginal?: boolean;
   isRTL?: boolean;
 }
 
-type FetchState =
-  | { status: "idle" }
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "success"; original: BibleVerse[]; cep: BibleVerse[]; bkr: BibleVerse[]; isOT: boolean };
-
 export default function TranslationCompare({
   reference,
 }: TranslationCompareProps) {
-  const [state, setState] = useState<FetchState>({ status: "idle" });
-  const abortRef = useRef<AbortController | null>(null);
-
-  // Remembered across visits — a preacher who prefers the table shouldn't have
-  // to re-pick it every Sunday.
+  // Both remembered across visits — a preacher who prefers the table, or likes
+  // Bible 21 alongside, shouldn't have to re-pick it every Sunday.
   const [mode, setMode] = useLocalStorage<CompareMode>("kazani-compare-mode", "verse");
+  const [savedKeys, setSavedKeys] = useLocalStorage<string[]>(
+    "kazani-compare-translations",
+    DEFAULT_KEYS
+  );
 
-  const fetchTranslations = useCallback(async (ref: string) => {
-    const parsed = parseReferenceForApi(ref);
-    if (!parsed) {
-      setState({
-        status: "error",
-        message: `Nepoda\u0159ilo se rozpoznat odkaz. Zkus form\u00E1t nap\u0159. \u201EMk 4,1\u201320\u201C.`,
-      });
-      return;
-    }
+  const parsed = useMemo(() => parseReferenceForApi(reference), [reference]);
+  const isOT = parsed ? isOldTestament(parsed.bookNumber) : false;
 
-    // Cancel any in-flight request
-    if (abortRef.current) {
-      abortRef.current.abort();
-    }
-    abortRef.current = new AbortController();
+  const available = useMemo(() => OPTIONS.filter((o) => !(o.ntOnly && isOT)), [isOT]);
+  // Never empty: someone who kept only Slovo na cestu still gets a text when
+  // the reading comes from the Old Testament.
+  const selected = useMemo(() => {
+    const keys = Array.isArray(savedKeys) ? savedKeys : DEFAULT_KEYS;
+    const picked = available.filter((o) => keys.includes(o.key));
+    return picked.length > 0 ? picked : available.slice(0, 1);
+  }, [available, savedKeys]);
 
-    setState({ status: "loading" });
-
-    try {
-      const isOT = isOldTestament(parsed.bookNumber);
-      // Original: Hebrew (WLC) for OT, Greek (TR) for NT — both from Bolls
-      const originalCode = isOT ? "WLC" : "TR";
-
-      const [originalChapter, cepChapter, bkrChapter] = await Promise.all([
-        fetchChapterBolls(parsed.bookNumber, parsed.chapter, originalCode),
-        fetchChapter(parsed.bookNumber, parsed.chapter, "cep"),
-        fetchChapter(parsed.bookNumber, parsed.chapter, "bkr"),
+  const toggle = (key: string) => {
+    const shown = selected.map((o) => o.key);
+    if (!shown.includes(key)) {
+      setSavedKeys((prev) => [
+        ...new Set([...(Array.isArray(prev) ? prev : []), ...shown, key]),
       ]);
-
-      // Check if this request was aborted while fetching
-      if (abortRef.current?.signal.aborted) return;
-
-      if (!cepChapter && !bkrChapter) {
-        setState({
-          status: "error",
-          message: `Kapitolu se nepoda\u0159ilo na\u010D\u00EDst. Zkontrolujte odkaz a p\u0159ipojen\u00ED k internetu.`,
-        });
-        return;
-      }
-
-      // Segment-aware: discontinuous pericopes ("Mt 13,31-33.44-52") keep
-      // exactly the verses the lectionary prescribes — no silent truncation
-      // to the first run, no filler verses from the gap.
-      const filterVerses = (verses: BibleVerse[]): BibleVerse[] =>
-        verses.filter((v) => verseInReference(v.verse, parsed));
-
-      setState({
-        status: "success",
-        original: originalChapter ? filterVerses(originalChapter.verses) : [],
-        cep: cepChapter ? filterVerses(cepChapter.verses) : [],
-        bkr: bkrChapter ? filterVerses(bkrChapter.verses) : [],
-        isOT,
-      });
-    } catch {
-      if (abortRef.current?.signal.aborted) return;
-      setState({
-        status: "error",
-        message: `Chyba p\u0159i na\u010D\u00EDt\u00E1n\u00ED p\u0159eklad\u016F. Zkus to pros\u00EDm znovu.`,
-      });
+    } else if (shown.length > 1) {
+      setSavedKeys((prev) => (Array.isArray(prev) ? prev : shown).filter((k) => k !== key));
     }
-  }, []);
+  };
+
+  // Chapters by "book:chapter:translation"; "error" when the source failed.
+  // Keyed rather than reset per reading, so a late response can never land
+  // under a different pericope and switching back costs nothing.
+  const [chapters, setChapters] = useState<Record<string, BibleVerse[] | "error">>({});
+  const inFlight = useRef(new Set<string>());
+  const idFor = useCallback(
+    (key: string) => (parsed ? `${parsed.bookNumber}:${parsed.chapter}:${key}` : ""),
+    [parsed]
+  );
 
   useEffect(() => {
-    const trimmed = reference.trim();
-    if (!trimmed) {
-      setState({ status: "idle" });
-      return;
+    if (!parsed) return;
+    for (const option of selected) {
+      const id = idFor(option.key);
+      if (chapters[id] || inFlight.current.has(id)) continue;
+      inFlight.current.add(id);
+      option.load(parsed, isOT).then((chapter) => {
+        inFlight.current.delete(id);
+        setChapters((prev) => ({ ...prev, [id]: chapter?.verses ?? "error" }));
+      });
     }
+  }, [parsed, isOT, selected, chapters, idFor]);
 
-    // Debounce to avoid firing on every keystroke
-    const timeout = setTimeout(() => {
-      fetchTranslations(trimmed);
-    }, 400);
+  const failed = selected.filter((o) => chapters[idFor(o.key)] === "error");
+  const retry = () =>
+    setChapters((prev) => {
+      const next = { ...prev };
+      for (const o of failed) delete next[idFor(o.key)];
+      return next;
+    });
 
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, [reference, fetchTranslations]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (abortRef.current) abortRef.current.abort();
-    };
-  }, []);
-
-  // The Czech translations first — that's what gets read — then the source
-  // text, which is what you consult once something looks odd.
-  const sources: TranslationSource[] = useMemo(() => {
-    if (state.status !== "success") return [];
-    return [
-      { key: "cep", label: "ČEP", verses: state.cep },
-      { key: "bkr", label: "Kralická", verses: state.bkr },
-      {
-        key: "original",
-        label: state.isOT ? "Hebrejsky (WLC)" : "Řecky (TR)",
-        verses: state.original,
-        isOriginal: true,
-        isRTL: state.isOT,
-      },
-    ].filter((s) => s.verses.length > 0);
-  }, [state]);
+  const sources: TranslationSource[] = useMemo(
+    () =>
+      selected
+        .filter((o) => chapters[idFor(o.key)] !== "error")
+        .map((o) => ({
+          key: o.key,
+          label: o.label(isOT),
+          verses: (chapters[idFor(o.key)] as BibleVerse[] | undefined) ?? null,
+          isOriginal: o.isOriginal,
+          isRTL: o.isOriginal && isOT,
+        })),
+    [selected, chapters, idFor, isOT]
+  );
+  const anyLoaded = sources.some((s) => s.verses);
 
   // Every verse any source has, in order — a translation missing one verse must
-  // not shift the rest out of alignment.
+  // not shift the rest out of alignment. Segment-aware: discontinuous pericopes
+  // ("Mt 13,31-33.44-52") keep exactly the verses the lectionary prescribes.
   const verseNumbers: number[] = useMemo(() => {
+    if (!parsed) return [];
     const all = new Set<number>();
-    for (const s of sources) for (const v of s.verses) all.add(v.verse);
+    for (const s of sources)
+      for (const v of s.verses ?? []) if (verseInReference(v.verse, parsed)) all.add(v.verse);
     return [...all].sort((a, b) => a - b);
-  }, [sources]);
+  }, [sources, parsed]);
 
   // ---- Notes -------------------------------------------------------------
   // Selection popup and composers live here rather than in the two layout
@@ -226,7 +259,7 @@ export default function TranslationCompare({
       sourceKey: holder.dataset.sourceKey || "",
       sourceLabel: holder.dataset.sourceLabel || "",
     });
-  }, []);
+  }, [setPendingSelection]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -261,7 +294,7 @@ export default function TranslationCompare({
       setPendingSelection(null);
       window.getSelection()?.removeAllRanges();
     },
-    [pendingSelection, add, reference]
+    [pendingSelection, setPendingSelection, add, reference]
   );
 
   const saveVerseNote = useCallback(
@@ -284,8 +317,13 @@ export default function TranslationCompare({
   // Don't render anything if no reference
   if (!reference.trim()) return null;
 
-  // Don't render in idle state
-  if (state.status === "idle") return null;
+  if (!parsed) {
+    return (
+      <p className="py-4 text-center text-[12px] leading-relaxed text-text-muted">
+        {`Nepodařilo se rozpoznat odkaz. Zkus formát např. „Mk 4,1–20“.`}
+      </p>
+    );
+  }
 
   const noteProps: NoteProps = {
     notes,
@@ -311,8 +349,41 @@ export default function TranslationCompare({
        layout stacks, the table scrolls. */
     <section>
       <div>
-          {/* Loading state */}
-          {state.status === "loading" && (
+          <div
+            className="mb-4 flex flex-wrap gap-2"
+            role="group"
+            aria-label="Které překlady chceš vidět"
+          >
+            {available.map((o) => (
+              <TranslationToggle
+                key={o.key}
+                label={o.label(isOT)}
+                about={o.about}
+                on={selected.includes(o)}
+                onClick={() => toggle(o.key)}
+              />
+            ))}
+          </div>
+
+          {failed.length > 0 && (
+            <div
+              role="status"
+              className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-border bg-cream/60 px-3 py-2.5"
+            >
+              <p className="text-[12.5px] leading-[1.6] text-text-muted">
+                {`Teď se nepodařilo načíst: ${failed.map((o) => o.label(isOT)).join(", ")}.`}
+              </p>
+              <button
+                onClick={retry}
+                className="rounded-[7px] border border-sage/40 bg-white px-3 py-1 text-[12px] font-semibold text-sage transition-colors hover:border-sage"
+              >
+                {`Zkusit znovu`}
+              </button>
+            </div>
+          )}
+
+          {/* Nothing to read yet, but something is on its way */}
+          {!anyLoaded && sources.length > 0 && (
             <div className="flex items-center justify-center gap-2 py-8">
               <svg
                 className="h-4 w-4 animate-spin text-sage"
@@ -341,17 +412,7 @@ export default function TranslationCompare({
             </div>
           )}
 
-          {/* Error state */}
-          {state.status === "error" && (
-            <div className="py-4 text-center">
-              <p className="text-[12px] leading-relaxed text-text-muted">
-                {state.message}
-              </p>
-            </div>
-          )}
-
-          {/* Success state */}
-          {state.status === "success" && sources.length > 0 && (
+          {anyLoaded && (
             <>
               <div
                 className="mb-2 flex flex-wrap items-center gap-1.5"
@@ -386,13 +447,14 @@ export default function TranslationCompare({
                   <CompareTable sources={sources} verseNumbers={verseNumbers} {...noteProps} />
                 )}
               </div>
-            </>
-          )}
+              {verseNumbers.length === 0 && (
+                <p className="py-4 text-center text-[12px] italic text-text-muted">
+                  {`Tyto verše v kapitole nejsou. Zkontroluj prosím odkaz.`}
+                </p>
+              )}
 
-          {state.status === "success" && sources.length === 0 && (
-            <p className="py-4 text-center text-[12px] italic text-text-muted">
-              {`Pro tento odkaz se nepodařilo načíst žádný překlad.`}
-            </p>
+              <Credits options={selected.filter((o) => !failed.includes(o))} />
+            </>
           )}
       </div>
 
@@ -438,15 +500,99 @@ const CATEGORY_BY_ID = Object.fromEntries(
   annotationCategories.map((c) => [c.id, c])
 ) as Record<CategoryId, (typeof annotationCategories)[number]>;
 
-/** Look up one verse in one source. */
-function verseText(source: TranslationSource, n: number): string | null {
-  return source.verses.find((v) => v.verse === n)?.text ?? null;
+/** One translation's checkbox: its name and, underneath, what it is good for. */
+function TranslationToggle({
+  label,
+  about,
+  on,
+  onClick,
+}: {
+  label: string;
+  about: string;
+  on: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      aria-pressed={on}
+      onClick={onClick}
+      className={`flex items-start gap-2 rounded-[11px] border py-2 pl-2.5 pr-3 text-left transition-colors hover:border-sage ${
+        on ? "border-sage bg-sage-pale" : "border-border bg-white"
+      }`}
+    >
+      <span
+        className={`mt-px grid h-4 w-4 shrink-0 place-items-center rounded-[5px] border-[1.5px] ${
+          on ? "border-sage bg-sage text-white" : "border-border-strong bg-white text-transparent"
+        }`}
+      >
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.4">
+          <path d="M2 6.5 5 9.5 10 3" />
+        </svg>
+      </span>
+      <span>
+        <span className="block text-[13px] font-semibold leading-snug text-text">{label}</span>
+        <span className="block text-[12px] leading-snug text-text-light">{about}</span>
+      </span>
+    </button>
+  );
+}
+
+function LicenseLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
+      {children}
+    </a>
+  );
+}
+
+/** Attribution the licences ask for — only for what is on screen. */
+function Credits({ options }: { options: TranslationOption[] }) {
+  const credited = options.filter((o) => o.credit);
+  if (credited.length === 0) return null;
+  return (
+    <p className="mt-4 border-t border-border pt-3 text-[12px] leading-[1.6] text-text-light">
+      {credited.map((o, i) => (
+        <span key={o.key}>
+          {i > 0 && " · "}
+          {o.credit}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** One verse in one source, with the marks painted in — or why it isn't there. */
+function VerseText({
+  source,
+  verse,
+  notes,
+}: {
+  source: TranslationSource;
+  verse: number;
+  notes: TranslationNote[];
+}) {
+  if (!source.verses) return <Aside>{`Načítám…`}</Aside>;
+  const text = source.verses.find((v) => v.verse === verse)?.text;
+  if (text) {
+    return withMarks(
+      text,
+      notes.filter((n) => n.verse === verse && n.sourceKey === source.key)
+    );
+  }
+  // Slovo na cestu retells some verses together and files them under the first.
+  return source.key === "snc" && source.verses.some((v) => v.verse < verse) ? (
+    <Aside>{`(spojeno s předchozím veršem)`}</Aside>
+  ) : (
+    <Aside>{"—"}</Aside>
+  );
+}
+
+function Aside({ children }: { children: React.ReactNode }) {
+  return <span className="italic text-text-light">{children}</span>;
 }
 
 const bodyClass = (s: TranslationSource) =>
   `text-[15px] leading-[1.75] text-text ${s.isOriginal ? "font-serif" : "font-literata"}`;
-
-const MISSING = <span className="italic text-text-light">{"—"}</span>;
 
 /**
  * Paint the marked phrases into a verse. Marks are stored as the quoted text
@@ -653,7 +799,7 @@ function VerseByVerse({
           </div>
 
           {sources.map((s) => (
-            <div key={s.key} className="grid grid-cols-[84px_minmax(0,1fr)] gap-3 py-0.5">
+            <div key={s.key} className="grid grid-cols-[96px_minmax(0,1fr)] gap-3 py-0.5">
               <p className="pt-[5px] text-[12px] font-bold uppercase leading-tight tracking-[0.12em] text-sage">
                 {s.label}
               </p>
@@ -663,12 +809,7 @@ function VerseByVerse({
                 data-source-key={s.key}
                 data-source-label={s.label}
               >
-                {verseText(s, n)
-                  ? withMarks(
-                      verseText(s, n) as string,
-                      notes.filter((x) => x.verse === n && x.sourceKey === s.key)
-                    )
-                  : MISSING}
+                <VerseText source={s} verse={n} notes={notes} />
               </p>
             </div>
           ))}
@@ -754,12 +895,7 @@ function CompareTable({
                     data-source-label={s.label}
                     className={`px-3 py-2.5 ${extra ? "" : "border-b border-border"} ${bodyClass(s)}`}
                   >
-                    {verseText(s, n)
-                      ? withMarks(
-                          verseText(s, n) as string,
-                          notes.filter((x) => x.verse === n && x.sourceKey === s.key)
-                        )
-                      : MISSING}
+                    <VerseText source={s} verse={n} notes={notes} />
                     {/* Notes hang off the last column so they get the full row width. */}
                     {extra && i === sources.length - 1 && (
                       <div className="font-jakarta">

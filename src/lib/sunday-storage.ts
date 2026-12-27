@@ -56,6 +56,7 @@ const PREFERENCE_KEYS = new Set([
   "kazani-guide-quiet",
   "kazani-minimal-path",
   "kazani-compare-mode",
+  "kazani-compare-translations",
   "kazani-breath-symbol",
   "kazani-onboarding-seen",
   // One-time repairs of stored readings — see BibleTextPanel.

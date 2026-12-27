@@ -3,7 +3,7 @@
  * Fetches Bible chapters in Czech translations (CEP, BKR)
  */
 
-export type BibleTranslation = "cep" | "bkr" | "wlc" | "textusreceptus";
+export type BibleTranslation = "cep" | "bkr" | "b21" | "snc" | "wlc" | "textusreceptus";
 
 /**
  * How long to wait for a Bible API response before giving up. Without this a
@@ -212,6 +212,8 @@ export function getBibleHubTextUrl(bookNumber: number, chapter: number): string 
 export const TRANSLATION_LABELS: Record<BibleTranslation, string> = {
   cep: "\u010CEP",
   bkr: "Kralick\u00E1",
+  b21: "Bible 21",
+  snc: "Slovo na cestu",
   wlc: "Hebrejsky (WLC)",
   textusreceptus: "\u0158ecky (TR)",
 };
@@ -415,6 +417,61 @@ export async function fetchChapterBolls(
     if (isPlaceholderChapter(verses)) return null;
 
     return { bookNumber, chapter, verses, translation: translationCode === "WLC" ? "wlc" : "textusreceptus" };
+  } catch {
+    return null;
+  }
+}
+
+/** USFM book codes in canonical order — how HelloAO addresses books. */
+const USFM_CODES = [
+  "GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "1KI", "2KI",
+  "1CH", "2CH", "EZR", "NEH", "EST", "JOB", "PSA", "PRO", "ECC", "SNG", "ISA", "JER",
+  "LAM", "EZK", "DAN", "HOS", "JOL", "AMO", "OBA", "JON", "MIC", "NAM", "HAB", "ZEP",
+  "HAG", "ZEC", "MAL", "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL",
+  "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE",
+  "2PE", "1JN", "2JN", "3JN", "JUD", "REV",
+];
+
+const HELLOAO_IDS = { b21: "ces_bible", snc: "ces_bib" } as const;
+
+/**
+ * Fetch a chapter from bible.helloao.org: Bible 21, or Slovo na cestu (New
+ * Testament only). A verse arrives as plain strings mixed with poetry lines,
+ * line breaks and footnote markers; only the pieces carrying text are kept.
+ */
+export async function fetchChapterHelloAo(
+  bookNumber: number,
+  chapter: number,
+  translation: keyof typeof HELLOAO_IDS,
+): Promise<BibleChapter | null> {
+  const maxChapters = getChapterCount(bookNumber);
+  if (chapter < 1 || chapter > maxChapters) return null;
+
+  try {
+    const url = `https://bible.helloao.org/api/${HELLOAO_IDS[translation]}/${USFM_CODES[bookNumber - 1]}/${chapter}.json`;
+    const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+
+    if (!response.ok) return null;
+
+    const data = await response.json();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const verses: BibleVerse[] = (data.chapter.content as any[])
+      .filter((item) => item.type === "verse")
+      .map((v) => ({
+        chapter,
+        verse: v.number as number,
+        name: `${bookNumber} ${chapter}:${v.number}`,
+        text: (v.content as (string | { text?: string })[])
+          .map((part) => (typeof part === "string" ? part : part.text ?? ""))
+          .filter(Boolean)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim(),
+      }));
+
+    if (isPlaceholderChapter(verses)) return null;
+
+    return { bookNumber, chapter, verses, translation };
   } catch {
     return null;
   }
