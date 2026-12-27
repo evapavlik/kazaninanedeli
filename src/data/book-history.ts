@@ -224,6 +224,97 @@ const BOOK_HISTORY: Record<string, BookHistory> = {
       "Wikipedie: Book of Revelation (uvádí mj. A. Yarbro Collinsovou)",
     ],
   },
+  "2corinthians": {
+    lead: "Mezi Pavlem a sborem v Korintu to skřípalo. Jedna návštěva skončila bolestí, pak přišel dopis psaný v slzách. Teď je většina věcí urovnaná a Pavel píše znovu. Je to jeho nejosobnější dopis: mluví o útěše, o vlastní křehkosti a o tom, že Boží síla se ukazuje ve slabosti.",
+    timeline: [
+      { when: "kolem 50", what: "Pavel přichází do Korintu, zůstává rok a půl a vzniká sbor", ref: "Sk 18,1-11" },
+      { when: "asi 53–57", what: "Žije v Efezu a do Korintu píše. Krátká návštěva skončí zármutkem, po ní posílá dopis v slzách", ref: "2K 2,1-4" },
+      { when: "potom", what: "Titus přináší dobrou zprávu. Pavel z Makedonie píše tento dopis", ref: "2K 7,5-7", turningPoint: true },
+      { when: "nakonec", what: "Pavel se do Korintu chystá potřetí", ref: "2K 13,1; Sk 20,2-3" },
+    ],
+    speakerLabel: "Kdo píše",
+    speaker: "Pavel. V pozdravu je s ním uvedený i Timoteus.",
+    audience: "Sboru v Korintu a křesťanům v celé Achaji, tedy v okolí.",
+    origin: [
+      "Pavel psal do Korintu nejméně čtyřikrát. Zachovaly se dva dopisy. Ten nejstarší zmiňuje v 1K 5,9, dopis v slzách ve 2K 2,4 a oba se nejspíš ztratily.",
+      "Od desáté kapitoly se tón prudce změní, ze smíru je ostrá obrana. Mnozí proto soudí, že tyto kapitoly patřily k jinému dopisu, možná právě k tomu v slzách.",
+      "Do Korintu mezitím přišli jiní kazatelé, kteří Pavla zlehčovali. Pavel jim s ironií říká „veleapoštolové“ (2K 11,5).",
+    ],
+    disputed: "Že píše Pavel, vážně zpochybňované není. Sporné je, zda jde o jeden dopis, nebo o dva či víc spojených dohromady. Týká se to hlavně kapitol 10 až 13, někdy i 8 a 9 a oddílu 6,14–7,1. Nejisté je také, co přesně Pavel myslel ostnem v těle (2K 12,7).",
+    sources: [
+      "2K 1–2; 7; 10–13; 1K 5,9; Sk 18; 20 (ČEP)",
+      "Asbury Bible Commentary, 1992, 2 Corinthians: The Church and Its Problems; The Occasion and Purpose",
+      "Wikipedie: Second Epistle to the Corinthians (k dělení dopisu a sledu návštěv); Paul the Apostle (letopočty)",
+    ],
+  },
+  "1peter": {
+    lead: "Dopis lidem, kteří kvůli víře přestali zapadat. Sousedé je pomlouvají a nerozumějí, proč už nežijí jako dřív. Dopis jim neslibuje, že to hned přejde. Připomíná jim, čí jsou, a dává jim naději, se kterou se dá vydržet a neoplácet zlým.",
+    timeline: [
+      { when: "do roku 64", what: "Sem dopis patří, pokud ho psal Petr. Podle tradice zemřel v Římě za císaře Nerona", ref: "1Pt 1,1" },
+      { when: "po roce 70", what: "Římu se začíná říkat Babylón. Stejné jméno je na konci dopisu, proto ho mnozí kladou až sem", ref: "1Pt 5,13" },
+      { when: "kolem 81–96", what: "Vláda císaře Domiciána, další navrhovaná doba vzniku", ref: "sporné" },
+    ],
+    speakerLabel: "Kdo píše",
+    speaker: "Podle úvodu apoštol Petr. Většina badatelů myslí na někoho z jeho okruhu v Římě.",
+    audience: "Křesťanům v pěti krajích Malé Asie, většinou z pohanů.",
+    origin: [
+      "Dopis byl oběžný. Kraje v prvním verši možná jdou za sebou tak, jak je měl posel projít.",
+      "Čtenářům říká cizinci. Tehdy to bylo i označení lidí bez domovského práva, kteří na daném místě žili, ale nepatřili tam.",
+      "Podle závěru dopis vznikl „prostřednictvím Silvána“ (1Pt 5,12). Mohl ho za Petra napsat, ale také jen doručit.",
+    ],
+    disputed: "Zda dopis napsal Petr. Proti mluví vytříbená řečtina a jméno Babylón, pro něj úvod, stará tradice a možná pomoc Silvána. Nejisté je i to, zda šlo o úřední pronásledování. Dopis sám mluví hlavně o pomluvách a urážkách. Slova o duších ve vězení (1Pt 3,19) patří k nejtemnějším místům Nového zákona a výklady se liší.",
+    sources: [
+      "1Pt 1,1; 1,17-18; 2,11-12; 3,16-19; 4,3-4; 5,12-13 (ČEP)",
+      "Asbury Bible Commentary, 1992, 1 Peter: Author; Recipients; Occasion (zastává Petrovo autorství)",
+      "Wikipedie: First Epistle of Peter (uvádí mj. J. H. Elliotta, G. Stantona a K. Jobesovou)",
+    ],
+  },
+  "1john": {
+    lead: "Část lidí ze sboru odešla a ti, kdo zůstali, jsou nejistí. Kdo má pravdu? Patříme ještě Bohu? Dopis jim odpovídá klidně a stále dokola: Bůh je světlo, Bůh je láska a pozná se to podle toho, jak se máte rádi.",
+    timeline: [
+      { when: "předtím", what: "Sbor se rozdělil a část lidí odešla", ref: "1J 2,19", turningPoint: true },
+      { when: "asi 95–110", what: "Vzniká dopis, nejspíš v Efezu", ref: "pravděpodobný odhad" },
+      { when: "2. století", what: "Dopis zná Polykarp a později se připisuje apoštolu Janovi", ref: "Polykarp ze Smyrny" },
+    ],
+    speakerLabel: "Kdo píše",
+    speaker: "Autor se nejmenuje. Tradice myslí na apoštola Jana.",
+    audience: "Těm, kdo ve sboru zůstali. Kde žili, dopis neříká.",
+    origin: [
+      "Chybí pozdrav na začátku i na konci, jaký dopisy mívají. Autor čtenáře oslovuje „děti“ a „milovaní“.",
+      "Myšlenky nejdou rovně za sebou, ale v kruzích. Světlo, láska a víra se vracejí a pokaždé něco přibude.",
+      "Slovy i myšlenkami je dopis blízko Janovu evangeliu. Ti, kdo odešli, podle všeho popírali, že Ježíš přišel jako skutečný člověk (1J 4,2-3).",
+      "V Kralické má verš 1J 5,7 navíc slova o Otci, Slovu a Duchu svatém. Do textu se dostala až později z latinských překladů, řecké rukopisy před 15. stoletím je nemají. Proto v ČEP nejsou.",
+    ],
+    disputed: "Kdo dopis napsal. Většina badatelů připisuje všechny tři Janovy listy jednomu autorovi. Zda je to tentýž člověk jako autor evangelia, v tom shoda není a většina kritických badatelů apoštola Jana za autora nepovažuje. Nejisté je i to, kdo přesně byli ti, kdo odešli.",
+    sources: [
+      "1J 1,1-4; 2,18-27; 4,1-6; 5,7-8.13 (ČEP, Kralická)",
+      "Asbury Bible Commentary, 1992, 1 John: Author; Destination; The Situation",
+      "Wikipedie: First Epistle of John (k autorství, stylu a k verši 1J 5,7)",
+    ],
+  },
+  ezekiel: {
+    lead: "Ezechiel byl kněz, kterého odvlekli do Babylónie, daleko od chrámu. Právě tam, u průplavu v cizí zemi, uviděl Boží slávu. Nejdřív musí říkat, že Jeruzalém padne. Když se to stane, obrátí se jeho řeč k naději: nové srdce, dobrý pastýř a kosti, které ožijí.",
+    timeline: [
+      { when: "597", what: "Ezechiel je s králem Jójakínem odveden do Babylónie", ref: "Ez 1,1-3" },
+      { when: "593", what: "Vidění Boží slávy a povolání proroka", ref: "Ez 1–3" },
+      { when: "587/586", what: "Pád Jeruzaléma. Zpráva o něm dorazí i k vyhnancům a prorok začne mluvit o obnově", ref: "Ez 33,21-22", turningPoint: true },
+      { when: "573", what: "Vidění nového chrámu", ref: "Ez 40,1" },
+      { when: "571", what: "Poslední datované proroctví", ref: "Ez 29,17" },
+    ],
+    speaker: "Ezechiel, syn Buzího, z kněžské rodiny.",
+    audience: "Lidem odvedeným do Babylónie, kteří přišli o domov i chrám.",
+    origin: [
+      "Žádný jiný prorok neuvádí tolik přesných dat. Proto se dá jeho působení dobře zařadit, trvalo nejméně 22 let.",
+      "Ezechiel nejen mluví, ale i předvádí: kreslí obležené město na cihlu, holí si vlasy, leží na boku. Když mu zemře žena, nesmí nad ní truchlit (Ez 24,15-24).",
+      "Většina badatelů má za to, že jádro knihy pochází od Ezechiela a že ji doplňovali jeho pokračovatelé. Řecký překlad je o něco kratší než hebrejský text.",
+    ],
+    disputed: "Kolik z knihy napsal Ezechiel sám a co přidali jeho žáci. V první polovině 20. století ji někteří kladli do úplně jiné doby, dnes se většinou počítá s vyhnanstvím. Rok pádu Jeruzaléma se uvádí 587, nebo 586. Letopočty jsou před Kristem.",
+    sources: [
+      "Ez 1,1-3; 3,15; 4–5; 24,15-27; 29,17; 33,21-22; 40,1 (ČEP)",
+      "Asbury Bible Commentary, 1992, Ezekiel: Historical Setting; Ezekiel’s Dates; Summary of Ezekiel’s Teachings",
+      "Wikipedie: Book of Ezekiel (uvádí mj. W. Zimmerliho, 1969)",
+    ],
+  },
 };
 
 export function getBookHistory(bookId: string): BookHistory | null {

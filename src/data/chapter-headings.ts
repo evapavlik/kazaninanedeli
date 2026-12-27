@@ -16,6 +16,11 @@ import {
   HEBREWS_HEADINGS,
   PHILIPPIANS_HEADINGS,
 } from "./chapter-headings-letters";
+import {
+  FIRST_JOHN_HEADINGS,
+  FIRST_PETER_HEADINGS,
+  SECOND_CORINTHIANS_HEADINGS,
+} from "./chapter-headings-letters-2";
 import { REVELATION_HEADINGS } from "./chapter-headings-revelation";
 
 export interface SectionHeading {
@@ -422,6 +427,9 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
   5: DEUTERONOMY_HEADINGS,
   11: FIRST_KINGS_HEADINGS,
   54: FIRST_TIMOTHY_HEADINGS,
+  47: SECOND_CORINTHIANS_HEADINGS,
+  60: FIRST_PETER_HEADINGS,
+  62: FIRST_JOHN_HEADINGS,
   66: REVELATION_HEADINGS,
 
   // ==================== EZEKIEL (26) ====================
@@ -429,9 +437,24 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
     bookId: "ezekiel",
     bookName: "Ezechiel",
     bookStructure: [
-      { title: `Povol\u00E1n\u00ED a soudy nad Izraelem`, chapters: "1\u201324", description: `Vidn\u00ED Bo\u017E\u00ED sl\u00E1vy, symbolick\u00E1 jedn\u00E1n\u00ED, proroctv\u00ED soudu nad Jeruzal\u00E9mem` },
-      { title: `Proroctv\u00ED proti n\u00E1rod\u016Fm`, chapters: "25\u201332", description: `Soudy nad Am\u00F3nem, Mo\u00E1bem, Edomem, Pelištejci, T\u00FDrem, Egyptem` },
-      { title: `Obnova a nad\u011Bje`, chapters: "33\u201348", description: `Str\u00E1\u017Ece, dobr\u00FD past\u00FD\u0159, such\u00E9 kosti (37), nov\u00FD chr\u00E1m, nov\u00E1 zem\u011B` },
+      {
+        title: "Povolání a soudy nad Izraelem",
+        chapters: "1–24",
+        description: "Vidění Boží slávy, předváděná znamení, pád Jeruzaléma",
+        note: "Lidé ve vyhnanství doufali, že se brzy vrátí domů. Ezechiel jim tu naději bere: Jeruzalém padne a Boží sláva chrám opustí. I tady ale zaznívá, že Bůh nemá radost ze smrti nikoho (Ez 18,32).",
+      },
+      {
+        title: "Proroctví proti národům",
+        chapters: "25–32",
+        description: "Sousedé Izraele, Týr, Egypt",
+        note: "Soud se netýká jen Izraele. Ezechiel mluví k sousedům a nejvíc k Týru a Egyptu, dvěma mocnostem, které spoléhaly na bohatství a sílu.",
+      },
+      {
+        title: "Obnova a naděje",
+        chapters: "33–48",
+        description: "Strážce, dobrý pastýř, suché kosti, nový chrám",
+        note: "Jeruzalém padl a prorok začíná mluvit jinak. Bůh sám bude pást své ovce, dá nové srdce a oživí suché kosti. Kniha končí jménem města: „Zde je Hospodin“.",
+      },
     ],
     chapters: [
       {
@@ -521,7 +544,7 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
         chapter: 14,
         sections: [
           { title: "Proti modl\u00E1\u0159\u016Fm", startVerse: 1, endVerse: 11 },
-          { title: "Noe Daniel a J\u00F3b", startVerse: 12, endVerse: 23 },
+          { title: "Noe, Daniel a Jób", startVerse: 12, endVerse: 23 },
         ],
       },
       {
@@ -541,7 +564,8 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
       {
         chapter: 17,
         sections: [
-          { title: "Podobenstv\u00ED o orlech", startVerse: 1, endVerse: 24 },
+          { title: "Podobenství o orlech a révě", startVerse: 1, endVerse: 21 },
+          { title: "Bůh zasadí nový cedr", startVerse: 22, endVerse: 24 },
         ],
       },
       {
@@ -638,7 +662,7 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
       {
         chapter: 31,
         sections: [
-          { title: "Farao jako cedr libanonsk\u00FD", startVerse: 1, endVerse: 18 },
+          { title: "Farao jako libanonský cedr", startVerse: 1, endVerse: 18 },
         ],
       },
       {
