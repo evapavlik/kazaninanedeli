@@ -6,7 +6,13 @@
  * go to a file of their own (see chapter-headings-jeremiah.ts).
  */
 
+import { EXODUS_HEADINGS } from "./chapter-headings-exodus";
 import { JEREMIAH_HEADINGS } from "./chapter-headings-jeremiah";
+import {
+  EPHESIANS_HEADINGS,
+  HEBREWS_HEADINGS,
+  PHILIPPIANS_HEADINGS,
+} from "./chapter-headings-letters";
 
 export interface SectionHeading {
   title: string;
@@ -401,6 +407,12 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
 
   // ==================== JEREMIAH (24) ====================
   24: JEREMIAH_HEADINGS,
+
+  // ==================== EXODUS (2), EPHESIANS (49), PHILIPPIANS (50), HEBREWS (58) ====================
+  2: EXODUS_HEADINGS,
+  49: EPHESIANS_HEADINGS,
+  50: PHILIPPIANS_HEADINGS,
+  58: HEBREWS_HEADINGS,
 
   // ==================== EZEKIEL (26) ====================
   26: {

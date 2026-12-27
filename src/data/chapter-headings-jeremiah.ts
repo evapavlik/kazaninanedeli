@@ -1,12 +1,10 @@
-import type { BookHeadings, ChapterHeadings, SectionHeading } from "./chapter-headings";
-
-/** Section as [title, first verse, last verse]. */
-type Row = [title: string, start: number, end: number];
+import type { BookHeadings } from "./chapter-headings";
+import { buildChapters, type SectionRow } from "./chapter-headings-build";
 
 /**
  * Sections were divided from the ČEP text itself; the titles are our own.
  */
-const CHAPTERS: Record<number, Row[]> = {
+const CHAPTERS: Record<number, SectionRow[]> = {
   1: [["Kdo byl Jeremjáš", 1, 3], ["Povolání: „Jsem přece chlapec“", 4, 10], ["Dvě vidění", 11, 16], ["„Jen se jich neděs“", 17, 19]],
   2: [["Láska z mládí", 1, 3], ["Opuštěný zdroj živé vody", 4, 13], ["Kam vede odchod od Boha", 14, 19], ["Izrael běhá za jinými bohy", 20, 37]],
   3: [["Nevěrná žena", 1, 5], ["Dvě sestry: Izrael a Juda", 6, 13], ["„Navraťte se, odpadlí synové“", 14, 18], ["Pláč a vyznání lidu", 19, 25]],
@@ -61,13 +59,6 @@ const CHAPTERS: Record<number, Row[]> = {
   52: [["Pád Jeruzaléma", 1, 11], ["Zničení chrámu a odvedení lidu", 12, 30], ["Propuštěný král Jójakín", 31, 34]],
 };
 
-const toSection = ([title, startVerse, endVerse]: Row): SectionHeading => ({ title, startVerse, endVerse });
-
-const chapters: ChapterHeadings[] = Object.entries(CHAPTERS).map(([chapter, rows]) => ({
-  chapter: Number(chapter),
-  sections: rows.map(toSection),
-}));
-
 export const JEREMIAH_HEADINGS: BookHeadings = {
   bookId: "jeremiah",
   bookName: "Jeremjáš",
@@ -110,5 +101,5 @@ export const JEREMIAH_HEADINGS: BookHeadings = {
       note: "Kniha se ještě jednou vrací k pádu města. Končí ale vězněm, kterého babylónský král propustil a pozval ke svému stolu.",
     },
   ],
-  chapters,
+  chapters: buildChapters(CHAPTERS),
 };

@@ -323,7 +323,7 @@ export const bibleBooks: BibleBook[] = [
     testament: "nz",
     genre: `Epi\u0161tola`,
     author: `Pavlovsk\u00E1 tradice`,
-    dateRange: `kolem 60\u201390 n. l.`,
+    dateRange: `kolem 60\u2013100 n. l.`,
     audience: `Sbory v Mal\u00E9 Asii`,
     keyThemes: [
       `C\u00EDrkev jako t\u011Blo Kristovo`,
@@ -339,7 +339,7 @@ export const bibleBooks: BibleBook[] = [
     testament: "nz",
     genre: `Epi\u0161tola`,
     author: `Apo\u0161tol Pavel`,
-    dateRange: `kolem 60\u201362 n. l.`,
+    dateRange: `kolem 52\u201362 n. l.`,
     audience: `Sbor ve Filipech`,
     keyThemes: [
       `Radost v utrpen\u00ED`,
@@ -403,7 +403,7 @@ export const bibleBooks: BibleBook[] = [
     testament: "nz",
     genre: `Teologick\u00FD traktát / homilie`,
     author: `Anonymní`,
-    dateRange: `kolem 60\u201390 n. l.`,
+    dateRange: `kolem 60\u2013100 n. l.`,
     audience: `\u017Didok\u0159es\u0165an\u00E9 v pokušen\u00ED odpadnout`,
     keyThemes: [
       `Kristus jako velekn\u011Bz`,
