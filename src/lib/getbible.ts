@@ -3,7 +3,7 @@
  * Fetches Bible chapters in Czech translations (CEP, BKR)
  */
 
-export type BibleTranslation = "cep" | "bkr" | "csp" | "textusreceptus";
+export type BibleTranslation = "cep" | "bkr" | "wlc" | "textusreceptus";
 
 /**
  * How long to wait for a Bible API response before giving up. Without this a
@@ -32,11 +32,11 @@ const ABBREV_TO_BOOK_NUMBER: Record<string, number> = {
   // Old Testament — abbreviations
   "Gn": 1, "Ex": 2, "Lv": 3, "Nu": 4, "Dt": 5,
   "Joz": 6, "Sd": 7, "Rt": 8,
-  "1Sam": 9, "2Sam": 10, "Sam": 9,
+  "1Sam": 9, "2Sam": 10, "Sam": 9, "S": 9,
   "1Kr\u00E1l": 11, "2Kr\u00E1l": 12, "Kr\u00E1l": 11,
   "1Pa": 13, "2Pa": 14,
   "Ezd": 15, "Neh": 16, "Est": 17,
-  "Job": 18, "\u017D": 19, "Z": 19,
+  "Job": 18, "Jb": 18, "\u017D": 19, "Z": 19,
   "P\u0159": 20, "Kaz": 21, "P\u00EDs": 22,
   "Iz": 23, "Jr": 24, "Pl": 25,
   "Ez": 26, "Dan": 27,
@@ -60,16 +60,16 @@ const ABBREV_TO_BOOK_NUMBER: Record<string, number> = {
   "Mt": 40, "Mk": 41, "Lk": 42, "J": 43,
   "Sk": 44,
   "\u0158": 45, "R": 45,
-  "1Kor": 46, "2Kor": 47, "Kor": 46,
-  "Gal": 48, "Ef": 49, "Fp": 50, "Kol": 51,
-  "1Sol": 52, "2Sol": 53, "Sol": 52,
-  "1Tim": 54, "2Tim": 55, "Tim": 54,
+  "1Kor": 46, "2Kor": 47, "Kor": 46, "K": 46,
+  "Gal": 48, "Ga": 48, "Ef": 49, "Fp": 50, "Kol": 51, "Ko": 51,
+  "1Sol": 52, "2Sol": 53, "Sol": 52, "Te": 52,
+  "1Tim": 54, "2Tim": 55, "Tim": 54, "Tm": 54,
   "Tt": 56, "Fm": 57,
   "\u017Dd": 58, "Zd": 58,
   "Jk": 59,
   "1Pt": 60, "2Pt": 61, "Pt": 60,
   "1J": 62, "2J": 63, "3J": 64,
-  "Jud": 65, "Zj": 66,
+  "Jud": 65, "Ju": 65, "Zj": 66,
   // New Testament — full Czech names
   "Matou\u0161": 40, "Marek": 41, "Markus": 41, "Luk\u00E1\u0161": 42, "Jan": 43,
   "Skutky": 44,
@@ -80,6 +80,26 @@ const ABBREV_TO_BOOK_NUMBER: Record<string, number> = {
   "\u017Did\u016Fm": 58, "Jakub": 59, "Petr": 60,
   "Juda": 65, "Zjeven\u00ED": 66,
 };
+
+/** First volume of each two-part book; the second one follows it directly. */
+const TWO_VOLUME_BOOKS = new Set([9, 11, 13, 46, 52, 54, 60]);
+
+/**
+ * "1K" / "1 Kor" / "2 Korintským" \u2192 book number. A numeral that makes no sense
+ * for the book gives null rather than the unnumbered book: "1 Jan" is a letter,
+ * not the Gospel.
+ */
+function lookupBook(volume: number | null, name: string): number | null {
+  if (volume === null) return ABBREV_TO_BOOK_NUMBER[name] ?? null;
+
+  const exact = ABBREV_TO_BOOK_NUMBER[`${volume}${name}`];
+  if (exact) return exact;
+
+  const base = ABBREV_TO_BOOK_NUMBER[name];
+  if (base === 43 && volume <= 3) return 61 + volume; // Jan \u2192 1\u20133J
+  if (TWO_VOLUME_BOOKS.has(base) && volume <= 2) return base + volume - 1;
+  return null;
+}
 
 /** Book number \u2192 standard Czech abbreviation (CČSH conventions: 1Pt, 1K, 1J, 1Sol, 1Tm) */
 const BOOK_NUMBER_TO_ABBREV: Record<number, string> = {
@@ -191,8 +211,8 @@ export function getBibleHubTextUrl(bookNumber: number, chapter: number): string 
 /** Translation labels */
 export const TRANSLATION_LABELS: Record<BibleTranslation, string> = {
   cep: "\u010CEP",
-  csp: "\u010CSP",
   bkr: "Kralick\u00E1",
+  wlc: "Hebrejsky (WLC)",
   textusreceptus: "\u0158ecky (TR)",
 };
 
@@ -228,12 +248,12 @@ export function parseReferenceForApi(raw: string): ParsedReference | null {
   const ref = raw.trim();
   if (!ref) return null;
 
-  // Handle numbered books: "1 Kor", "2 Pt", "1. Jan"
-  const numberedMatch = ref.match(/^([12345])\.?\s+(.+)$/i);
-  let prefix = "";
+  // Handle numbered books, spaced or not: "1 Kor", "1K", "1. Jan"
+  const numberedMatch = ref.match(/^([12345])\.?\s*(.+)$/i);
+  let volume: number | null = null;
   let rest = ref;
   if (numberedMatch) {
-    prefix = numberedMatch[1];
+    volume = parseInt(numberedMatch[1], 10);
     rest = numberedMatch[2];
   }
 
@@ -246,13 +266,7 @@ export function parseReferenceForApi(raw: string): ParsedReference | null {
   const bookRaw = bookMatch[1].replace(/\.$/, "");
   const chapterVerse = bookMatch[2].trim();
 
-  // Try direct match, then with prefix
-  const fullAbbrev = prefix ? `${prefix}${bookRaw}` : bookRaw;
-  const bookNumber =
-    ABBREV_TO_BOOK_NUMBER[fullAbbrev] ||
-    ABBREV_TO_BOOK_NUMBER[bookRaw] ||
-    null;
-
+  const bookNumber = lookupBook(volume, bookRaw);
   if (!bookNumber) return null;
 
   // Chapter, then everything after "," / ":" as the verse expression
@@ -331,6 +345,8 @@ export async function fetchChapter(
       text: v.text as string,
     }));
 
+    if (isPlaceholderChapter(verses)) return null;
+
     return { bookNumber, chapter, verses, translation };
   } catch {
     return null;
@@ -360,19 +376,22 @@ export async function fetchContext(
 }
 
 /**
- * Fetch a chapter from Bolls.life API (used for \u010CSP).
- * Returns BibleChapter in the same format as getBible.net data.
- * HTML tags in text are stripped.
+ * True when every verse carries the same text — a notice served in place of
+ * scripture. Bolls did exactly that with ČSP once its publisher withdrew
+ * permission: HTTP 200, the right verse numbers, and a protest in each of them.
  */
+function isPlaceholderChapter(verses: BibleVerse[]): boolean {
+  return verses.length > 1 && verses.every((v) => v.text === verses[0].text);
+}
+
 /**
- * Fetch a chapter from Bolls.life API.
- * Supports CSP09 (\u010CSP), WLC (Hebrew OT), TR (Greek NT), and others.
- * HTML tags in text are stripped.
+ * Fetch a chapter from Bolls.life API — the original languages: WLC (Hebrew OT)
+ * and TR (Greek NT). HTML tags in text are stripped.
  */
 export async function fetchChapterBolls(
   bookNumber: number,
   chapter: number,
-  translationCode: string = "CSP09",
+  translationCode: "WLC" | "TR",
 ): Promise<BibleChapter | null> {
   const maxChapters = getChapterCount(bookNumber);
   if (chapter < 1 || chapter > maxChapters) return null;
@@ -393,7 +412,9 @@ export async function fetchChapterBolls(
       text: (v.text as string).replace(/<[^>]*>/g, "").replace(/\[\d+\]/g, "").trim(),
     }));
 
-    return { bookNumber, chapter, verses, translation: "csp" };
+    if (isPlaceholderChapter(verses)) return null;
+
+    return { bookNumber, chapter, verses, translation: translationCode === "WLC" ? "wlc" : "textusreceptus" };
   } catch {
     return null;
   }

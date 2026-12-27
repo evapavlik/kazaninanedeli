@@ -48,7 +48,7 @@ type FetchState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "success"; original: BibleVerse[]; csp: BibleVerse[]; bkr: BibleVerse[]; isOT: boolean };
+  | { status: "success"; original: BibleVerse[]; cep: BibleVerse[]; bkr: BibleVerse[]; isOT: boolean };
 
 export default function TranslationCompare({
   reference,
@@ -83,16 +83,16 @@ export default function TranslationCompare({
       // Original: Hebrew (WLC) for OT, Greek (TR) for NT — both from Bolls
       const originalCode = isOT ? "WLC" : "TR";
 
-      const [originalChapter, cspChapter, bkrChapter] = await Promise.all([
+      const [originalChapter, cepChapter, bkrChapter] = await Promise.all([
         fetchChapterBolls(parsed.bookNumber, parsed.chapter, originalCode),
-        fetchChapterBolls(parsed.bookNumber, parsed.chapter),
+        fetchChapter(parsed.bookNumber, parsed.chapter, "cep"),
         fetchChapter(parsed.bookNumber, parsed.chapter, "bkr"),
       ]);
 
       // Check if this request was aborted while fetching
       if (abortRef.current?.signal.aborted) return;
 
-      if (!cspChapter && !bkrChapter) {
+      if (!cepChapter && !bkrChapter) {
         setState({
           status: "error",
           message: `Kapitolu se nepoda\u0159ilo na\u010D\u00EDst. Zkontrolujte odkaz a p\u0159ipojen\u00ED k internetu.`,
@@ -109,7 +109,7 @@ export default function TranslationCompare({
       setState({
         status: "success",
         original: originalChapter ? filterVerses(originalChapter.verses) : [],
-        csp: cspChapter ? filterVerses(cspChapter.verses) : [],
+        cep: cepChapter ? filterVerses(cepChapter.verses) : [],
         bkr: bkrChapter ? filterVerses(bkrChapter.verses) : [],
         isOT,
       });
@@ -151,7 +151,7 @@ export default function TranslationCompare({
   const sources: TranslationSource[] = useMemo(() => {
     if (state.status !== "success") return [];
     return [
-      { key: "csp", label: "ČSP", verses: state.csp },
+      { key: "cep", label: "ČEP", verses: state.cep },
       { key: "bkr", label: "Kralická", verses: state.bkr },
       {
         key: "original",
@@ -684,7 +684,7 @@ function VerseByVerse({
           />
           {verseDraft === n && (
             <NoteEditor
-              placeholder={`Co tě u toho napadlo? Např. „Kralická ‚zadělala\', ČSP ‚skryla\' — kvas se do těsta zapracovává, ne ukrývá."`}
+              placeholder={`Co tě u toho napadlo? Např. „Kralická ‚zadělala\', ČEP ‚vmísí\' — kvas pak v těstě není vidět, a přece prokvasí všecko."`}
               saveLabel={`Uložit do zápisníku`}
               onSave={onSaveVerseNote}
               onCancel={onCancelVerseNote}
@@ -774,7 +774,7 @@ function CompareTable({
           />
                         {verseDraft === n && (
                           <NoteEditor
-              placeholder={`Co tě u toho napadlo? Např. „Kralická ‚zadělala\', ČSP ‚skryla\' — kvas se do těsta zapracovává, ne ukrývá."`}
+              placeholder={`Co tě u toho napadlo? Např. „Kralická ‚zadělala\', ČEP ‚vmísí\' — kvas pak v těstě není vidět, a přece prokvasí všecko."`}
               saveLabel={`Uložit do zápisníku`}
               onSave={onSaveVerseNote}
               onCancel={onCancelVerseNote}
