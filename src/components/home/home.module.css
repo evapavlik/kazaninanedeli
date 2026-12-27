@@ -99,6 +99,7 @@
 .tag { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
 .tag b { color: var(--c); font-weight: 600; }
 .bubble h3 { font: 600 16px/1.4 var(--read); margin: 4px 0 3px; }
+.bubble p { font: 400 15px/1.55 var(--read); }
 .bubble textarea { display: block; width: 100%; padding: 2px 0; font: 400 15px/1.55 var(--read); background: none; border-bottom: 1px solid var(--line); resize: none; }
 .bubble textarea::placeholder { color: #6b737b; }
 .page .bubble textarea:focus { outline: 0; border-color: var(--c); }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { annotationCategories, type CategoryId } from "@/data/annotation-categories";
+import { homeExamples } from "@/data/home-examples";
 import { useAnnotations } from "@/hooks/useAnnotations";
 import type { HomeSunday } from "@/lib/home-sunday";
 import {
@@ -96,6 +97,18 @@ export default function SundayText({ sunday }: { sunday: HomeSunday }) {
     () => (desk?.state === "same" ? annotations.filter((a) => a.endIndex <= end) : []),
     [annotations, desk, end]
   );
+
+  // Sample notes show what this is about until the first own one. They are only
+  // drawn here: nothing of them is stored, so none can reach the notebook.
+  const examples = useMemo(() => {
+    if (desk?.state === "busy" || (desk?.state === "same" && annotations.length > 0)) return [];
+    return (homeExamples[sunday.meta.sundayId] ?? []).flatMap((x, i) => {
+      const startIndex = text.indexOf(x.quote);
+      const endIndex = startIndex + x.quote.length;
+      return startIndex < 0 || endIndex > end ? [] : [{ ...x, id: `example-${i}`, startIndex, endIndex }];
+    });
+  }, [annotations.length, desk, end, sunday.meta.sundayId, text]);
+  const highlighted = marks.length > 0 ? marks : examples;
 
   const words = useMemo(
     () => [...text.slice(0, end).matchAll(/\S+/g)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length })),
@@ -207,7 +220,7 @@ export default function SundayText({ sunday }: { sunday: HomeSunday }) {
 
   const pieces: React.ReactNode[] = [];
   for (let i = 0; i < words.length; ) {
-    const mark = marks.find((a) => a.startIndex < words[i].end && a.endIndex > words[i].start);
+    const mark = highlighted.find((a) => a.startIndex < words[i].end && a.endIndex > words[i].start);
     if (!mark) {
       pieces.push(renderWord(i), " ");
       i++;
@@ -286,7 +299,7 @@ export default function SundayText({ sunday }: { sunday: HomeSunday }) {
                   kázání.
                 </p>
               )}
-              {desk?.state !== "busy" && marks.length === 0 && (
+              {desk?.state !== "busy" && marks.length === 0 && examples.length === 0 && (
                 <ul className={s.legend}>
                   {annotationCategories.map((c) => (
                     <li key={c.id} data-cat={c.id}>
@@ -296,6 +309,22 @@ export default function SundayText({ sunday }: { sunday: HomeSunday }) {
                   ))}
                 </ul>
               )}
+              {examples.map((x) => (
+                <div
+                  key={x.id}
+                  data-cat={x.category}
+                  className={`${s.bubble} ${active === x.id ? s.bubbleOn : ""}`}
+                  onPointerEnter={() => setActive(x.id)}
+                  onPointerLeave={() => setActive(null)}
+                >
+                  <div className={s.tag}>
+                    <b>{annotationCategories.find((c) => c.id === x.category)?.name}</b>
+                    <span>Ukázka</span>
+                  </div>
+                  <h3>{x.quote}</h3>
+                  <p>{x.note}</p>
+                </div>
+              ))}
               {marks.map((a) => (
                 <div
                   key={a.id}
