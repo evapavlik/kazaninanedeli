@@ -90,7 +90,7 @@ function HistoryStory({ history }: { history: BookHistory }) {
       <ol className="mt-6 grid @2xl:grid-flow-col @2xl:auto-cols-fr">
         {history.timeline.map((event, i) => (
           <li
-            key={event.ref}
+            key={event.what}
             className="relative pb-3.5 pl-[22px] text-[13.5px] leading-[1.45] text-text-muted @2xl:pb-0 @2xl:pl-0 @2xl:pr-3 @2xl:pt-[18px]"
           >
             {i < history.timeline.length - 1 && (
@@ -114,7 +114,7 @@ function HistoryStory({ history }: { history: BookHistory }) {
 
       <Facts
         rows={[
-          ["Kdo mluví", history.speaker],
+          [history.speakerLabel ?? "Kdo mluví", history.speaker],
           ["Komu", history.audience],
         ]}
       />
