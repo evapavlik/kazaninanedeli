@@ -19,6 +19,8 @@ const ABBREV_TO_BOOK_ID: Record<string, string> = {
   // Old Testament
   "Gn": "genesis",
   "Ex": "exodus",
+  "Dt": "deuteronomy",
+  "1Král": "1kings",
   "Ž": "psalms",
   "Z": "psalms",
   "Iz": "isaiah",

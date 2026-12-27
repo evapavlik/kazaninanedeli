@@ -134,6 +134,96 @@ const BOOK_HISTORY: Record<string, BookHistory> = {
       "Wikipedie: Epistle to the Hebrews (k pozdější dataci cituje H. W. Attridge, 1989)",
     ],
   },
+  deuteronomy: {
+    lead: "Izrael stojí na hranici zaslíbené země a Mojžíš se s ním loučí. Ohlíží se za cestou a prosí lid, ať nezapomene, kdo ho vyvedl z otroctví. Celá kniha vede k jedné volbě: vybrat si život.",
+    timeline: [
+      { when: "příběh", what: "Mojžíš mluví k lidu v Moábu, těsně před vstupem do země", ref: "Dt 1,1-5" },
+      { when: "7. století", what: "Za krále Jošijáše se v chrámu najde kniha zákona. Mnozí v ní vidí jádro Deuteronomia", ref: "2Kr 22,8", turningPoint: true },
+      { when: "6. století", what: "Babylónské zajetí. Kniha se čte jako vysvětlení, proč se to stalo", ref: "Dt 28,64" },
+      { when: "konec zajetí", what: "Přibývá začátek a konec knihy", ref: "podle části badatelů" },
+    ],
+    speaker: "Mojžíš. Kniha je psaná jako jeho řeči na rozloučenou.",
+    audience: "Lidu před vstupem do země. Později i těm, kdo se do ní vraceli ze zajetí.",
+    origin: [
+      "Za nejstarší část se považují zákony v kapitolách 12 až 26. Kolem nich postupně přibývaly řeči a závěr.",
+      "Kniha se podobá starověkým smlouvám mezi králem a jeho poddanými. Místo strachu z krále ale stojí na lásce k Bohu.",
+      "Část tradic nejspíš přinesli do Judska uprchlíci ze severního království, když ho zničila Asýrie.",
+    ],
+    disputed: "Kdo a kdy knihu napsal. Tradice ji připisuje Mojžíšovi. Většina badatelů ji klade do 7. až 5. století, konzervativnější výklad hlavní podobu už do doby prvních králů. Jisté není ani to, že kniha nalezená v chrámu bylo právě Deuteronomium. Letopočty jsou před Kristem.",
+    sources: [
+      "Dt 1,1-5; 12–26; 28,64; 2Kr 22,8 (ČEP)",
+      "Asbury Bible Commentary, 1992, Deuteronomy: Structure, Meaning, and Significance; Authorship, Composition, Date",
+      "Wikipedie: Book of Deuteronomy (uvádí mj. W. M. L. de Wetteho, 1805, a M. Weinfelda)",
+    ],
+  },
+  "1kings": {
+    lead: "Kniha začíná slávou krále Šalomouna a končí rozdělenou zemí. Vypráví ji někdo, kdo už ví, jak to dopadlo: království zaniklo a chrám shořel. Ptá se proč. A všímá si proroků, které králové nechtěli slyšet.",
+    timeline: [
+      { when: "kolem 971", what: "Šalomoun se stává králem a pak staví chrám", ref: "1Kr 1; 6,1" },
+      { when: "po něm", what: "Království se dělí na Izrael a Judu. Za krále Achaba vystoupí Elijáš", ref: "1Kr 12; 17" },
+      { when: "kolem 586", what: "Babylóňané zničí Jeruzalém i chrám", ref: "2Kr 25", turningPoint: true },
+      { when: "po roce 561", what: "Kniha dostává konečnou podobu", ref: "2Kr 25,27" },
+    ],
+    speakerLabel: "Kdo vypráví",
+    speaker: "Vypravěče neznáme. Židovská tradice myslela na Jeremjáše.",
+    audience: "Lidem, kteří přišli o zemi, krále i chrám.",
+    origin: [
+      "První a druhá Královská byly původně jedna kniha. Rozdělil je až řecký překlad.",
+      "Autor sám jmenuje starší prameny, třeba Knihu příběhů Šalomounových (1Kr 11,41). Vyprávění o Elijášovi nejspíš kolovala samostatně.",
+      "Knihu většina badatelů spojuje s Deuteronomiem a s řadou od Jozua po Královské. Všechny měří dějiny stejně: věrností Bohu.",
+      "Není to kronika v dnešním smyslu. Mocného krále Omrího odbude pár větami, chudé vdově v Sareptě věnuje celý příběh.",
+    ],
+    disputed: "Kolikrát se kniha přepracovávala. Mnozí počítají s prvním vydáním za krále Jošijáše, ještě před pádem Jeruzaléma, a s druhým v zajetí. Přesné letopočty králů jsou také nejisté. Letopočty jsou před Kristem.",
+    sources: [
+      "1Kr 6,1; 11,41; 12; 16,21-28; 17; 2Kr 25 (ČEP)",
+      "Asbury Bible Commentary, 1992, 1–2 Kings: Title and Content; Authorship, Composition, and Date; Literary Structure and Purpose",
+      "Wikipedie: Books of Kings (k jednotným dějinám uvádí M. Notha)",
+    ],
+  },
+  "1timothy": {
+    lead: "Dopis mladému člověku, který má vést sbor a není to pro něj lehké. Šíří se tam zmatené učení a on má držet směr. Dostává rady k bohoslužbě, službě i penězům. A hlavně povzbuzení, ať nezanedbává svůj dar.",
+    timeline: [
+      { when: "62–66", what: "Sem dopis patří, pokud ho psal Pavel", ref: "1Tm 1,3" },
+      { when: "konec 1. až půlka 2. století", what: "Sem ho klade většina dnešních badatelů", ref: "sporné" },
+      { when: "kolem 180", what: "Irenej z Lyonu dopis jasně připisuje Pavlovi", ref: "Proti herezím" },
+    ],
+    speakerLabel: "Kdo píše",
+    speaker: "Podle úvodu Pavel. Většina badatelů myslí na pozdějšího autora.",
+    audience: "Timoteovi, který má na starosti sbor v Efezu.",
+    origin: [
+      "Spolu s druhým dopisem Timoteovi a s dopisem Titovi se mu říká pastorální, tedy pastýřský. Všechny tři mluví o vedení sboru.",
+      "Proti Pavlovi jako autorovi mluví jiný slovník a styl, propracovanější služby v církvi a cesta, kterou Skutky neznají.",
+      "Zastánci Pavla odpovídají, že píše blízkému spolupracovníkovi, ne sboru, a že cesta mohla spadat do doby, kterou už Skutky nepopisují.",
+    ],
+    disputed: "Zda dopis napsal Pavel, a tím i kdy vznikl. Sporný je také výklad slov o mlčení žen (1Tm 2,11-12). Některé církve jimi zdůvodňují, proč ženy nemohou být kněžkami, jiné je vykládají jinak. Badatelé upozorňují i na rozdíl proti Ga 3,28.",
+    sources: [
+      "1Tm 1,1-3; 2,11-12; 3; 4,14 (ČEP)",
+      "Asbury Bible Commentary, 1992, 1 Timothy: Authorship and Dating; Historical Background and Purpose",
+      "Wikipedie: First Epistle to Timothy; Pastoral epistles",
+    ],
+  },
+  revelation: {
+    lead: "Kniha plná divokých obrazů vznikla pro obyčejné sbory pod tlakem. Neměla je vyděsit, ale podržet. Říká, že poslední slovo nemá Řím ani smrt, ale Beránek, a že Bůh jednou setře každou slzu.",
+    timeline: [
+      { when: "54–68", what: "V Římě vládne Nero. Číslo 666 nejspíš naráží na něj", ref: "Zj 13,18" },
+      { when: "81–96", what: "Vládne císař Domicián. Sbory v Malé Asii jsou pod tlakem", ref: "Zj 2,10; 2,13" },
+      { when: "kolem 95", what: "Jan na ostrově Patmos píše sedmi církvím", ref: "Zj 1,9-11", turningPoint: true },
+    ],
+    speakerLabel: "Kdo píše",
+    speaker: "Jan, prorok na ostrově Patmos. Víc o sobě neříká.",
+    audience: "Sedmi církvím v Malé Asii, třeba v Efezu nebo Laodikeji.",
+    origin: [
+      "Kniha je dopis, proroctví i apokalypsa zároveň. Apokalypsa znamená odhalení, ne konec světa.",
+      "Obrazy vycházejí ze Starého zákona, hlavně z Daniele, Ezechiela, Izajáše, Zachariáše a žalmů. Kniha je málokdy přímo cituje, spíš na ně naráží.",
+      "Do Bible se dostávala pomalu. Na Východě o ní dlouho pochybovali a výhrady k ní měl i Luther, který je později zmírnil.",
+    ],
+    disputed: "Který Jan ji napsal. Tradice myslí na apoštola, dnes v tom shoda není. Nejisté je i to, jak silné pronásledování bylo. Podle některých kniha hlavně varuje sbory, ať se nepřizpůsobují Římu. Na výkladu obrazů se křesťané neshodnou dodnes.",
+    sources: [
+      "Zj 1,1-11; 2–3; 13,18; 21,4 (ČEP)",
+      "Asbury Bible Commentary, 1992, Revelation: Authorship, Date and Cultural Situation",
+      "Wikipedie: Book of Revelation (uvádí mj. A. Yarbro Collinsovou)",
+    ],
+  },
 };
 
 export function getBookHistory(bookId: string): BookHistory | null {
