@@ -5,6 +5,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import {
   parseReferenceForApi,
   verseInReference,
+  anchorToReference,
   fetchChapter,
   fetchChapterHelloAo,
   isOldTestament,
@@ -67,6 +68,7 @@ const OPTIONS: TranslationOption[] = [
     label: () => "Kralická",
     about: "z roku 1613",
     load: (r) => fetchChapter(r.bookNumber, r.chapter, "bkr"),
+    credit: () => "Kralická: verše očíslované podle ČEP",
   },
   {
     key: "b21",
@@ -184,14 +186,17 @@ export default function TranslationCompare({
     () =>
       selected
         .filter((o) => chapters[idFor(o.key)] !== "error")
-        .map((o) => ({
-          key: o.key,
-          label: o.label(isOT),
-          verses: (chapters[idFor(o.key)] as BibleVerse[] | undefined) ?? null,
-          isOriginal: o.isOriginal,
-          isRTL: o.isOriginal && isOT,
-        })),
-    [selected, chapters, idFor, isOT]
+        .map((o) => {
+          const verses = chapters[idFor(o.key)] as BibleVerse[] | undefined;
+          return {
+            key: o.key,
+            label: o.label(isOT),
+            verses: (parsed && verses?.map((v) => anchorToReference(v, parsed))) ?? null,
+            isOriginal: o.isOriginal,
+            isRTL: o.isOriginal && isOT,
+          };
+        }),
+    [selected, chapters, idFor, isOT, parsed]
   );
   const anyLoaded = sources.some((s) => s.verses);
 
@@ -575,8 +580,14 @@ function VerseText({
       notes.filter((n) => n.verse === verse && n.sourceKey === source.key)
     );
   }
-  // Slovo na cestu retells some verses together and files them under the first.
-  return source.key === "snc" && source.verses.some((v) => v.verse < verse) ? (
+  // Slovo na cestu retells some verses together and files them under the first;
+  // the Kralická does it mostly with psalm titles, and says which verses.
+  const joined = source.verses.some((v) =>
+    source.key === "snc"
+      ? v.verse < verse
+      : v.verse < verse && verse <= (v.verseThrough ?? v.verse)
+  );
+  return joined ? (
     <Aside>{`(spojeno s předchozím veršem)`}</Aside>
   ) : (
     <Aside>{"—"}</Aside>

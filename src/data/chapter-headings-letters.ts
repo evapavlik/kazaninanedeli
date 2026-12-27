@@ -118,3 +118,42 @@ export const HEBREWS_HEADINGS: BookHeadings = {
     13: [["Láska v běžném životě", 1, 6], ["Ježíš Kristus tentýž včera i dnes", 7, 16], ["Prosba o modlitbu", 17, 19], ["Požehnání a pozdravy", 20, 25]],
   }),
 };
+
+export const FIRST_TIMOTHY_HEADINGS: BookHeadings = {
+  bookId: "1timothy",
+  bookName: "1. Timoteovi",
+  bookStructure: [
+    {
+      title: "Cílem je láska",
+      chapters: "1",
+      description: "Zmatené učení, Pavlova vlastní zkušenost",
+      note: "Ve sboru se šíří učení, které vede jen k dohadům. Dopis proti němu staví jednoduché měřítko: cílem je láska. A příběh člověka, který církev pronásledoval, a přesto došel milosti.",
+    },
+    {
+      title: "Jak se žije v Božím domě",
+      chapters: "2–3",
+      description: "Modlitba za všechny, muži a ženy, biskupové a jáhnové",
+      note: "Praktické pokyny pro bohoslužbu a pro ty, kdo ve sboru slouží. Od vedoucích se nečeká hlavně výřečnost, ale charakter. Slova o mlčení žen (1Tm 2,11-12) si církve vykládají různě.",
+    },
+    {
+      title: "Rady mladému vedoucímu",
+      chapters: "4,1–6,2",
+      description: "Vlastní příklad, vdovy, starší, otroci",
+      note: "Timoteus je mladý a má vést starší. Dopis mu radí, ať přesvědčuje vlastním životem a ke každému se chová jako k členu rodiny. Slova o otrocích berou tehdejší společnost, jaká byla.",
+    },
+    {
+      title: "Bohatství a dobrý boj",
+      chapters: "6,3–21",
+      description: "Spokojenost, láska k penězům, poslední prosba",
+      note: "Závěr varuje před zbožností, která chce vydělat. Bohatým nepřikazuje, aby se všeho vzdali, ale aby byli štědří a nespoléhali na nejisté bohatství.",
+    },
+  ],
+  chapters: buildChapters({
+    1: [["Pozdrav", 1, 2], ["Zmatené učení", 3, 11], ["Vděčnost za milost", 12, 17], ["Pověření pro Timotea", 18, 20]],
+    2: [["Modlitba za všechny lidi", 1, 7], ["Muži a ženy ve shromáždění", 8, 15]],
+    3: [["Jaký má být biskup", 1, 7], ["Jací mají být jáhnové", 8, 13], ["Tajemství zbožnosti", 14, 16]],
+    4: [["Všechno, co Bůh stvořil, je dobré", 1, 5], ["Cvič se ve zbožnosti", 6, 11], ["Nikdo ať tebou nepohrdá", 12, 16]],
+    5: [["Jako v rodině", 1, 2], ["Péče o vdovy", 3, 16], ["Starší ve sboru", 17, 25]],
+    6: [["Otroci a páni", 1, 2], ["Spokojenost a láska k penězům", 3, 10], ["Dobrý boj víry", 11, 16], ["Bohatým", 17, 19], ["Poslední prosba", 20, 21]],
+  }),
+};

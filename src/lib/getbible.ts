@@ -3,6 +3,8 @@
  * Fetches Bible chapters in Czech translations (CEP, BKR)
  */
 
+import { KRALICKA_ABSENT_CHAPTERS, KRALICKA_RUNS } from "@/data/kralicka-versification";
+
 export type BibleTranslation = "cep" | "bkr" | "b21" | "snc" | "wlc" | "textusreceptus";
 
 /**
@@ -16,6 +18,8 @@ const FETCH_TIMEOUT_MS = 8000;
 export interface BibleVerse {
   chapter: number;
   verse: number;
+  /** Set when the text also covers the following verses, up to this one. */
+  verseThrough?: number;
   name: string;
   text: string;
 }
@@ -153,7 +157,7 @@ const BOOK_CHAPTER_COUNTS: Record<number, number> = {
   9: 31, 10: 24, 11: 22, 12: 25, 13: 29, 14: 36,
   15: 10, 16: 13, 17: 10, 18: 42, 19: 150, 20: 31,
   21: 12, 22: 8, 23: 66, 24: 52, 25: 5, 26: 48, 27: 12,
-  28: 14, 29: 3, 30: 9, 31: 1, 32: 4, 33: 7, 34: 3, 35: 3,
+  28: 14, 29: 4, 30: 9, 31: 1, 32: 4, 33: 7, 34: 3, 35: 3,
   36: 3, 37: 2, 38: 14, 39: 4,
   40: 28, 41: 16, 42: 24, 43: 21, 44: 28,
   45: 16, 46: 16, 47: 13, 48: 6, 49: 6, 50: 4, 51: 4,
@@ -314,6 +318,19 @@ export function verseInReference(verse: number, parsed: ParsedReference): boolea
 }
 
 /**
+ * A verse that covers several (a psalm title counted into verse 1) belongs to
+ * the first of them the reading contains. "Ž 51,3-14" skips the title but still
+ * needs the words filed under it.
+ */
+export function anchorToReference(v: BibleVerse, parsed: ParsedReference): BibleVerse {
+  if (!v.verseThrough || verseInReference(v.verse, parsed)) return v;
+  for (let n = v.verse + 1; n <= v.verseThrough; n++) {
+    if (verseInReference(n, parsed)) return { ...v, verse: n };
+  }
+  return v;
+}
+
+/**
  * Get total chapter count for a book.
  */
 export function getChapterCount(bookNumber: number): number {
@@ -321,13 +338,63 @@ export function getChapterCount(bookNumber: number): number {
 }
 
 /**
- * Fetch a single chapter from getBible.net API.
- * Returns null on error (graceful fallback).
+ * Fetch a single chapter, numbered the way ČEP numbers it — the lectionary and
+ * the preacher's own text both follow ČEP. Returns null on error (graceful
+ * fallback).
  */
 export async function fetchChapter(
   bookNumber: number,
   chapter: number,
   translation: BibleTranslation = "cep"
+): Promise<BibleChapter | null> {
+  return translation === "bkr"
+    ? fetchKralickaChapter(bookNumber, chapter)
+    : fetchGetBibleChapter(bookNumber, chapter, translation);
+}
+
+/**
+ * A Kralická chapter renumbered to match ČEP. Where the two break chapters
+ * differently, the verses come from the neighbouring Kralická chapter too.
+ */
+async function fetchKralickaChapter(
+  bookNumber: number,
+  chapter: number
+): Promise<BibleChapter | null> {
+  const runs = KRALICKA_RUNS.filter((r) => r[0] === bookNumber);
+  const sources = new Set(runs.filter((r) => r[4] === chapter).map((r) => r[1]));
+  if (!KRALICKA_ABSENT_CHAPTERS.has(`${bookNumber}:${chapter}`)) sources.add(chapter);
+
+  const fetched = await Promise.all(
+    [...sources].sort((a, b) => a - b).map((c) => fetchGetBibleChapter(bookNumber, c, "bkr"))
+  );
+
+  const byVerse = new Map<number, BibleVerse>();
+  for (const source of fetched) {
+    // Half a chapter would look like verses missing from the translation.
+    if (!source) return null;
+    for (const v of source.verses) {
+      const run = runs.find((r) => r[1] === source.chapter && v.verse >= r[2] && v.verse <= r[3]);
+      if ((run ? run[4] : source.chapter) !== chapter) continue;
+      const verse = run ? run[5] + (v.verse - run[2]) : v.verse;
+      const joined = byVerse.get(verse);
+      byVerse.set(verse, {
+        chapter,
+        verse,
+        verseThrough: run?.[6],
+        name: v.name,
+        text: joined ? `${joined.text.trim()} ${v.text}` : v.text,
+      });
+    }
+  }
+
+  const verses = [...byVerse.values()].sort((a, b) => a.verse - b.verse);
+  return { bookNumber, chapter, verses, translation: "bkr" };
+}
+
+async function fetchGetBibleChapter(
+  bookNumber: number,
+  chapter: number,
+  translation: BibleTranslation
 ): Promise<BibleChapter | null> {
   const maxChapters = getChapterCount(bookNumber);
   if (chapter < 1 || chapter > maxChapters) return null;
