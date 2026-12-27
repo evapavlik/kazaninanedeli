@@ -130,7 +130,24 @@ dl.facts{display:grid;grid-template-columns:110px 1fr;gap:6px 16px;margin-top:14
 .focus .band,.focus .guide,.focus .tabs,.focus .side,.focus .bar,.focus .tool,.focus footer{display:none}
 .focus .reading{padding-top:9vh}.focus .cols{display:block;max-width:760px;margin:auto}.focus .scripture{font-size:32px}
 
-/* Zápisník */
+/* Zápisník: vlevo list, vpravo poznámky */
+.work{position:fixed;inset:0;z-index:50;background:#fff;display:grid;grid-template:auto 1fr/minmax(0,1fr) 400px}
+.work header{grid-column:1/-1;display:flex;align-items:baseline;gap:20px;padding:16px 32px;border-bottom:1px solid var(--line)}.work header h2{font:600 22px/1.3 var(--read)}.work header p{font-size:15px;color:var(--muted)}.work header .quiet{margin-left:auto}
+.sheet{overflow:auto;padding:44px 40px 160px}.paper{max-width:680px;margin:0 auto}
+.blk{position:relative;padding:6px 0 6px 20px;border-left:3px solid transparent;margin-bottom:12px}
+.blk textarea{display:block;width:100%;border:0;background:none;resize:none;overflow:hidden;font:400 21px/1.65 var(--read)}.blk textarea:focus{outline:0}
+.blk.points{border-color:var(--line)}.blk.points textarea{font-size:17px;color:var(--muted)}
+.blk.draft{background:color-mix(in srgb,var(--light) 20%,#fff);border-color:var(--light);padding:14px 20px;border-radius:0 6px 6px 0}
+.blk.over{box-shadow:0 5px 0 -1px var(--accent)}
+.from{font-size:14px;color:var(--muted);margin-bottom:4px}
+.ops{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;min-height:28px;opacity:0;transition:opacity .15s}.blk:hover .ops,.blk:focus-within .ops,.blk.draft .ops,.blk.points .ops{opacity:1}
+.ops button{padding:4px 0;color:var(--muted);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}.ops button:hover{color:var(--ink)}.ops .strong{font-weight:600;color:var(--accent);text-decoration-color:currentColor}
+.work .pool{overflow:auto;background:var(--soft);padding:22px 24px 140px}.pool h4{font:600 16px/1.4 var(--read);margin:24px 0 10px}
+.pk{display:block;width:100%;cursor:pointer}.pk strong{display:block;font:600 16px/1.4 var(--read);margin-top:3px}.pk .nb-t{display:block;font:400 15px/1.5 var(--read)}.pk:hover{border-color:var(--c)}
+.pk.sel{box-shadow:0 0 0 2px var(--c)}.pk .num{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--c);color:#fff;font:600 13px/1 var(--ui)}
+.pk.used{background:none;box-shadow:none;opacity:.8}.pk.used strong{font-weight:400}.pk.used.sel{box-shadow:0 0 0 2px var(--c)}
+.act2{position:absolute;right:24px;bottom:20px;width:352px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 34px rgb(27 32 38/.22);font-size:15px}.act2 span{flex-basis:100%;font-weight:600}.act2 .btn{padding:10px 16px}.act2 button:not(.btn){text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);font-weight:500}.act2 #mkx{color:var(--muted)}
+.mt{display:none}
 .shade{position:fixed;inset:0;z-index:50;background:rgb(27 32 38/.42)}
 .drawer{position:fixed;z-index:51;top:0;right:0;bottom:0;width:min(1040px,96vw);background:#fff;overflow:auto;padding:28px 36px 36px;box-shadow:-10px 0 40px rgb(27 32 38/.2)}
 .drawer.small{width:min(440px,96vw)}
@@ -147,6 +164,7 @@ footer{background:var(--deep);color:#fff;margin-top:60px}footer .wrap{padding-bl
 .toast{position:fixed;z-index:60;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:12px 20px;font-size:15px;width:max-content;max-width:90vw}
 
 @media(max-width:960px){.nav{gap:18px;font-size:14px}.cols,.gbody,.desk{grid-template-columns:minmax(0,1fr);gap:30px}.gbody{gap:22px}.gside ol{display:flex;margin-bottom:14px}.gside li{flex:1}.gside li button{border-left:0;border-bottom:3px solid var(--line);padding:9px 6px;text-align:center}.gline .tip{display:none}.gline .open{margin-left:auto}.desk textarea.in-{min-height:34vh}}
+@media(max-width:820px){.work{grid-template:auto 1fr/1fr}.work header{flex-wrap:wrap;gap:6px 18px;padding:12px 20px}.work header p{order:9;flex-basis:100%;font-size:14px}.work header p:empty{display:none}.mt{display:flex;gap:16px}.mt button{padding:4px 0;border-bottom:3px solid transparent;color:var(--muted);font-weight:500}.mt [aria-pressed=true]{color:var(--ink);border-color:var(--accent)}.work.text .pool,.work.notes .sheet{display:none}.sheet{padding:22px 20px 120px}.work .pool{padding:18px 20px 180px}.blk{padding-left:12px}.blk textarea{font-size:19px}.blk.draft{padding:12px 14px}.act2{left:16px;right:16px;width:auto;bottom:14px}.ops{opacity:1}.ops button{padding:8px 0}}
 @media(max-width:680px){.wrap{padding-inline:20px}.burger{display:block}.nav{display:none;position:absolute;z-index:9;left:20px;right:20px;top:62px;flex-direction:column;gap:0;padding:8px;background:#fff;color:var(--ink);border-radius:8px;box-shadow:0 10px 34px rgb(27 32 38/.25)}.nav.o{display:flex}.nav a{padding:12px;font-size:16px}
 .day{padding-bottom:56px}.day h1{font-size:25px}.sun{width:60px;height:60px;margin-left:-30px;top:-32px;box-shadow:0 0 0 12px color-mix(in srgb,var(--light) 32%,transparent),0 0 0 26px color-mix(in srgb,var(--light) 15%,transparent)}
 .steps button{padding:18px 2px 14px;font-size:15px}.long{display:none}
@@ -173,9 +191,8 @@ const SHORT=['Příprava','Text','Tvorba','Přednes'];
 const HINT={aktualizace:'Začni centrální myšlenkou textu.',prednes:'Nejdřív dokonči osnovu kázání.'};
 const PIC=[['Duch nad vodami','„Země byla pustá a prázdná… a duch Boží se vznášel nad vodami.“','Genesis 1,2'],['Holubice','„Spatřil Ducha Božího, jak sestupuje jako holubice a přichází na něho.“','Matouš 3,16'],['Voda se rozestoupí','„Vody se rozestoupily a Izraelci šli prostředkem moře po suchu.“','Exodus 14,21–22']];
 const find=(r,t)=>{const s=READ[r].text.indexOf(t);return[s,s+t.length]};
-const S={p:1,sub:0,open:false,min:false,read:2,tool:null,art:{},chk:{},notes:[
- {id:1,r:2,s:find(2,'svět ho nepoznal')[0],e:find(2,'svět ho nepoznal')[1],c:'tension',n:'Kde ho přehlížím já?'},
- {id:2,r:2,s:find(2,'milostí za milostí')[0],e:find(2,'milostí za milostí')[1],c:'keyword',n:''}],on:null,pic:0,done:false,ver:['cep','kr','gr'],used:{}};
+const S={p:1,sub:0,open:false,min:false,read:2,tool:null,art:{listenerSituation:'únava po svátcích, návrat do práce',takeaway:'Bůh zůstává i po Vánocích',centralIdea:'Bůh přišel bydlet mezi nás, nečeká, až ho poznáme'},chk:{},notes:[
+ ['svět ho nepoznal','tension','Kde ho přehlížím já?','Čtení'],['jeho vlastní ho nepřijali','actor','vlastní lidi, bolí víc než cizí','Čtení'],['milostí za milostí','keyword','pořád znovu, nedojde','Čtení'],['přebývalo mezi námi','keyword','doslova postavil stan','Kontext'],['dal moc stát se Božími dětmi','tension','ne odměna, dar. stačí přijmout','Výklad'],['Boha nikdy nikdo neviděl','question','a přesto ho známe, z Ježíše','Výklad']].map((x,i)=>({id:i+1,r:2,s:find(2,x[0])[0],e:find(2,x[0])[1],c:x[1],n:x[2],w:x[3]})),on:null,pic:0,done:false,ver:['cep','kr','gr'],used:{}};
 let nid=9;
 let wave='M0 10';for(let x=0;x<2400;x+=120)wave+='c22 0 38-10 60-10s38 10 60 10';wave+='V16H0z';
 const waves=`<div class="waves"><svg viewBox="0 0 2400 16" aria-hidden="true"><path fill="currentColor" d="${wave}"/></svg></div>`;
@@ -237,19 +254,43 @@ document.addEventListener('mouseup',e=>{if(!e.target.closest?.('#sc')||e.target.
  const sel=getSelection();if(!sel.isCollapsed){const r=sel.getRangeAt(0);const hit=$$('#sc [data-w]').filter(w=>r.intersectsNode(w)&&!(r.endContainer===w.firstChild&&r.endOffset===0));if(hit.length){let a=+hit[0].dataset.w,l=hit.at(-1);const b=+l.dataset.w+l.textContent.replace(/[.,;:!?“‘]+$/,'').length;sel.removeAllRanges();pick(a,b);return}}
  const w=e.target.closest('[data-w]');if(w)pick(+w.dataset.w,+w.dataset.w+w.textContent.replace(/[.,;:!?“‘]+$/,'').length)});
 /* Zápisník */
-let fil='vse';
-const pool=()=>{const a=S.notes.map(n=>({k:'n'+n.id,t:'pozn',cat:n.c,l:CAT[n.c][0],ref:READ[n.r].ref,h:READ[n.r].text.slice(n.s,n.e),b:n.n}));
- PH.forEach(p=>p.subSteps.forEach(s=>s.flow.forEach(f=>{if(f.field&&f.field!=='sermonText'&&(S.art[f.field]||'').trim())a.push({k:f.field,t:'odp',cat:'actor',l:s.shortTitle,ref:'',h:f.text,b:S.art[f.field]})})));return a.filter(x=>fil==='vse'||x.t===fil)};
+let fil='Vše',sel=[],sheet=[{id:1,t:'',src:[],st:'own'}],cur=1,bid=2,mtab='text';
+const pool=()=>{const a=S.notes.slice().sort((x,y)=>x.r-y.r||x.s-y.s).map(n=>({k:'n'+n.id,w:n.w,cat:n.c,l:CAT[n.c][0],ref:READ[n.r].ref,h:READ[n.r].text.slice(n.s,n.e),b:n.n}));
+ PH.forEach(p=>p.subSteps.forEach(s=>s.flow.forEach(f=>{if(f.field&&f.field!=='sermonText'&&(S.art[f.field]||'').trim())a.push({k:f.field,w:s.shortTitle,cat:'actor',ans:1,l:s.shortTitle,ref:'',h:S.art[f.field],b:'',q:f.text})})));return a};
+/* Ukázkové věty. V aplikaci je napíše AI jen z vybraných poznámek. */
+const SENT={n1:['Svět, který skrze něj povstal, ho nepoznal. Ptám se, kde ho přehlížím já.','Byl na světě a svět ho nepoznal. A tak se ptám sebe: kde kolem něj chodím a nevidím ho?'],n2:['Nepřijali ho jeho vlastní. To bolí víc, než když nás odmítne někdo cizí.','Odmítli ho vlastní lidé. Od cizích by to bolelo míň.'],n3:['Jan píše milost za milostí. Přichází pořád znovu a nedojde.','Dostáváme milost za milostí. Pořád znovu. A nedojde.'],n4:['Slovo přebývalo mezi námi. Doslova si mezi námi postavilo stan.','Přišel a postavil si mezi námi stan. Tak to Jan doslova píše.'],n5:['Stát se Božím dítětem není odměna, je to dar. Stačí ho přijmout.','Božími dětmi se nestáváme za odměnu. Je to dar a stačí ho přijmout.'],n6:['Boha nikdy nikdo neviděl. A přesto ho známe, z Ježíše.','Nikdo z nás Boha neviděl. A přesto ho známe, protože známe Ježíše.'],listenerSituation:['Je po svátcích. Jsme unavení a vracíme se do práce.','Svátky skončily, vracíme se do práce a jsme unavení.'],takeaway:['Bůh zůstává i po Vánocích.','Vánoce končí, Bůh zůstává.'],centralIdea:['Bůh přišel bydlet mezi nás. Nečeká, až ho poznáme.','Bůh nečekal, až ho poznáme. Přišel bydlet mezi nás.']};
+const byK=k=>pool().find(x=>x.k===k),pts=ks=>ks.map(k=>{const b=byK(k);return b?(b.ans?b.h:`„${b.h}“${b.b?' '+b.b:''}`):''}).filter(Boolean).join('\n');
+const usedK=()=>new Set(sheet.flatMap(b=>b.src));
+const words=()=>sheet.filter(b=>b.st!=='points').map(b=>b.t).join(' ').split(/\s+/).filter(Boolean).length;
+const mins=()=>{const w=words();return w?`${w} slov, ${w<130?'necelá minuta':'asi '+Math.round(w/130)+' min'} čtení. Cíl je 12–15 minut.`:''};
+const grow=()=>$$('.sheet textarea').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'});
+const blk=(b,i)=>`<div class="blk ${b.st} ${cur===b.id?'cur':''}" data-blk="${b.id}">${b.st==='draft'?`<p class="from">Napsáno z ${b.src.length===1?'jedné poznámky':b.src.length+' poznámek'}. Uprav si to, ať to zní jako ty.</p>`:b.st==='points'?'<p class="from">Zatím v bodech</p>':''}<textarea rows="1" data-bt="${b.id}" aria-label="Odstavec ${i+1}" placeholder="${sheet.length===1?'Piš, nebo si vyber poznámky, ze kterých má odstavec vzniknout.':'Piš dál.'}">${esc(b.t)}</textarea><div class="ops">${b.st==='points'?`<button data-op="write" class="strong">Rozepsat do vět</button>`:''}${b.st==='draft'?`<button data-op="keep" class="strong">Nechat</button><button data-op="again">Zkusit jinak</button>`:''}${b.src.length&&b.st!=='points'?`<button data-op="points">Zpět na body</button>`:''}${b.t&&i?`<button data-op="up">Posunout výš</button>`:''}${b.src.length||b.t?`<button data-op="del">Odebrat</button>`:''}</div></div>`;
+const PASS=()=>['Vše',...new Set(pool().map(b=>b.w))];
+function poolHtml(){const u=usedK(),l=pool().filter(b=>fil==='Vše'||b.w===fil).sort((a,b)=>u.has(a.k)-u.has(b.k));let split=false;
+ return l.map(b=>{const n=sel.indexOf(b.k),head=u.has(b.k)&&!split?(split=true,'<h4>Už v textu</h4>'):'';return head+`<button class="note pk ${n>=0?'sel':''} ${u.has(b.k)?'used':''}" draggable="true" data-b="${b.k}" data-cat="${b.cat}" aria-pressed="${n>=0}"><span class="tag"><b>${b.l}</b><span>${n>=0?`<i class="num">${n+1}</i>`:b.ans?'':b.w}</span></span><strong>${esc(b.h)}</strong>${b.b?`<span class="nb-t">${esc(b.b)}</span>`:''}</button>`}).join('')||'<p class="hint">Zatím tu nic není. Označ slovo v textu nebo odpověz na otázku v průvodci.</p>'}
+function work(){const y=$('.sheet')?.scrollTop||0,py=$('.pool')?.scrollTop||0;
+ $('#over').innerHTML=`<div class="work ${mtab}" role="dialog" aria-label="Zápisník"><header><h2>Zápisník</h2><p id="len">${mins()}</p><div class="mt"><button data-mt="text" aria-pressed="${mtab==='text'}">Text</button><button data-mt="notes" aria-pressed="${mtab==='notes'}">Poznámky</button></div><button class="quiet" data-close>Zpět k textu</button></header>
+ <section class="sheet"><div class="paper">${sheet.map(blk).join('')}<div class="ai"><button data-toast="Zpětnou vazbu zkus v aplikaci, v prototypu není.">Chci zpětnou vazbu</button><button data-toast="Doplňky k textu zkus v aplikaci, v prototypu nejsou.">Projít celé kázání</button></div></div></section>
+ <aside class="pool"><div class="fil">${PASS().map(f=>`<button data-fil="${f}" aria-pressed="${fil===f}">${f}</button>`).join('')}</div>${poolHtml()}</aside>
+ ${sel.length?`<div class="act2"><span>${sel.length===1?'1 poznámka':sel.length<5?sel.length+' poznámky':sel.length+' poznámek'}</span><button class="btn" id="mk">Rozepsat do vět</button><button id="mkp">Vložit jako body</button><button id="mkx">Zrušit výběr</button></div>`:''}</div>`;
+ grow();$('.sheet').scrollTop=y;$('.pool').scrollTop=py}
+const prose=(ks,v)=>ks.map(k=>SENT[k]?SENT[k][v%2]:null);
+function insert(b,after){let i=after?sheet.findIndex(x=>x.id===after):sheet.findIndex(x=>x.id===cur);if(i<0)i=sheet.length-1;const at=sheet[i];if(!at.t&&!at.src.length)sheet.splice(i,0,b);else sheet.splice(i+1,0,b);const l=sheet.at(-1);if(l.t||l.src.length)sheet.push({id:bid++,t:'',src:[],st:'own'});cur=b.id}
+function make(ks,st,after){const p=prose(ks,0);const b={id:bid++,src:ks.slice(),st,v:0,t:''};
+ if(st==='draft'&&p.includes(null)){toast('Věty k vlastním novým poznámkám napíše až aplikace. Vkládám je jako body.');st=b.st='points'}
+ b.t=st==='points'?pts(ks):p.join(' ');insert(b,after);sel=[];mtab='text';work();const e=$(`[data-blk="${b.id}"]`);e.scrollIntoView({block:'center'});if(st==='draft')stream(b)}
+/* věty přibývají postupně jako v aplikaci */
+let st_;function stream(b){clearInterval(st_);const full=b.t,ws=full.split(' ');let i=0;const el=()=>$(`[data-bt="${b.id}"]`);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ st_=setInterval(()=>{const t=el();i+=2;if(!t||i>=ws.length){clearInterval(st_);if(t){t.value=full;grow()}return}t.value=ws.slice(0,i).join(' ');grow()},60)}
 function drawer(kind){let h;
- if(kind==='nb')h=`<aside class="drawer" role="dialog" aria-label="Můj zápisník"><button class="x" data-close>Zavřít</button><h2>Můj zápisník</h2><p>Tady skládáš kázání z toho, co se během přípravy nasbíralo.</p><div class="desk"><div><h3>Celý text kázání</h3><textarea class="in-" id="work" data-art="sermonText" placeholder="Piš, nebo sem přetáhni poznámku.">${esc(S.art.sermonText||'')}</textarea><div class="ai"><button data-toast="Zpětnou vazbu zkus v aplikaci, v prototypu není.">Chci zpětnou vazbu</button><button data-toast="Doplňky k textu zkus v aplikaci, v prototypu nejsou.">Projít celé kázání</button><p>Zpětná vazba nic nepřepisuje. Doplňky přijmeš po jednom.</p></div></div><div><h3>Poznámky a odpovědi</h3><div class="fil">${[['vse','Vše'],['pozn','Poznámky z textu'],['odp','Odpovědi']].map(f=>`<button data-fil="${f[0]}" aria-pressed="${fil===f[0]}">${f[1]}</button>`).join('')}</div><div class="pool">${pool().map(b=>`<div class="note ${S.used[b.k]?'used':''}" draggable="true" data-b="${b.k}" data-cat="${b.cat}"><div class="tag"><b>${b.l}</b><span>${b.ref}</span></div><h3>${esc(b.h)}</h3>${b.b?`<p>${esc(b.b)}</p>`:''}<button class="put" data-put="${b.k}">${S.used[b.k]?'Použito, vložit znovu':'Vložit do textu'}</button></div>`).join('')||'<p class="hint">Zatím tu nic není. Označ slovo v textu nebo odpověz na otázku v průvodci a objeví se to tady.</p>'}</div></div></div></aside>`;
+ if(kind==='nb')return work();
  if(kind==='mine'){const it=[];PH.forEach(p=>p.subSteps.forEach(s=>s.flow.forEach(f=>{if(f.field&&(S.art[f.field]||'').trim())it.push(`<li><b>${esc(f.text.replace('Thesis','Teze'))}</b><span>${esc(S.art[f.field])}</span></li>`)})));h=`<aside class="drawer small" role="dialog" aria-label="Moje kázání"><button class="x" data-close>Zavřít</button><h2>Moje kázání</h2>${it.length?`<ul class="sum">${it.join('')}</ul>`:'<p>Tady uvidíš všechno, co si v průvodci zapíšeš. Začni třeba celkovým dojmem z textu.</p><button class="btn" style="margin-top:20px" data-openguide>Otevřít průvodce</button>'}</aside>`}
  if(kind==='tools')h=`<aside class="drawer small" role="dialog" aria-label="Nástroje"><button class="x" data-close>Zavřít</button><h2>Nástroje</h2><ul class="sum">${TOOLS.map(t=>`<li><button data-tool="${t[0]}" style="width:100%;font:600 19px var(--read)">${t[1]}</button></li>`).join('')}<li><button id="mine" style="width:100%;font:600 19px var(--read)">Moje kázání</button></li></ul></aside>`;
  $('#over').innerHTML='<div class="shade" data-close></div>'+h;$('.drawer .x').focus()}
-function put(k){const b=pool().find(x=>x.k===k),w=$('#work');if(!b)return;const t=b.t==='pozn'?`„${b.h}“${b.b?' '+b.b:''}`:b.b;S.art.sermonText=(w.value.trim()?w.value.trimEnd()+'\n\n':'')+t+'\n';S.used[k]=1;drawer('nb')}
 let tt;function toast(t){$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.role='status';d.textContent=t;document.body.append(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),2600)}
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let m;
  if(q('a[href="#"]'))e.preventDefault();
- if(m=q('[data-pickc]')){const n={id:nid++,r:S.read,s:pend[0],e:pend[1],c:m.dataset.pickc,n:''};S.notes.push(n);S.on=n.id;notes();$(`[data-note="${n.id}"]`).focus();return}
+ if(m=q('[data-pickc]')){const n={id:nid++,r:S.read,s:pend[0],e:pend[1],c:m.dataset.pickc,n:'',w:sub().shortTitle};S.notes.push(n);S.on=n.id;notes();$(`[data-note="${n.id}"]`).focus();return}
  if(!q('#sc')&&$('.picker')){$('.picker').remove();$$('.picked').forEach(x=>x.classList.remove('picked'))}
  if(m=q('[data-go]'))return go(+m.dataset.go);
  if(m=q('[data-sub]')){S.sub=+m.dataset.sub;S.open=true;S.min=false;main();$('.guide').scrollIntoView({block:'start'});return}
@@ -265,21 +306,30 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let m;
  if(q('#nb'))return drawer('nb');if(q('#mine'))return drawer('mine');if(q('#mtools'))return drawer('tools');
  if(q('[data-openguide]')){$('#over').innerHTML='';S.open=true;main();return scrollTo({top:0})}
  if(q('[data-close]')){$('#over').innerHTML='';return main()}
- if(m=q('[data-fil]')){fil=m.dataset.fil;return drawer('nb')}
- if(m=q('[data-put]'))return put(m.dataset.put);
+ if(m=q('[data-fil]')){fil=m.dataset.fil;return work()}
+ if(m=q('[data-mt]')){mtab=m.dataset.mt;return work()}
+ if(m=q('.pk')){const k=m.dataset.b;sel=sel.includes(k)?sel.filter(x=>x!==k):[...sel,k];work();$(`[data-b="${k}"]`).focus({preventScroll:true});return}
+ if(q('#mk'))return make(sel,'draft');if(q('#mkp'))return make(sel,'points');if(q('#mkx')){sel=[];return work()}
+ if(m=q('[data-op]')){clearInterval(st_);const id=+m.closest('.blk').dataset.blk,i=sheet.findIndex(x=>x.id===id),b=sheet[i],o=m.dataset.op;cur=id;
+  if(o==='keep')b.st='own';if(o==='points'){b.st='points';b.t=pts(b.src)}if(o==='up')sheet.splice(i-1,0,sheet.splice(i,1)[0]);
+  if(o==='del'){sheet.splice(i,1);if(!sheet.length||sheet.at(-1).t)sheet.push({id:bid++,t:'',src:[],st:'own'})}
+  if(o==='again'||o==='write'){const v=o==='again'?b.v+1:0,p=prose(b.src,v);if(p.includes(null))return toast('Věty k vlastním novým poznámkám napíše až aplikace.');b.v=v;b.t=p.join(' ');b.st='draft';work();return stream(b)}return work()}
  if(m=q('[data-toast]'))return toast(m.dataset.toast);
  if(q('.burger'))return $('.nav').classList.toggle('o');
  if(m=q('#side .note')){if(!q('textarea')&&S.on!=m.dataset.n){S.on=+m.dataset.n;notes()}}});
 document.addEventListener('input',e=>{const d=e.target.dataset;
+ if(d.bt){const b=sheet.find(x=>x.id==d.bt);b.t=e.target.value;grow();$('#len').textContent=mins();const l=sheet.at(-1);if(b===l&&b.t.includes('\n\n')){b.t=b.t.trim();const n={id:bid++,t:'',src:[],st:'own'};sheet.push(n);cur=n.id;work();$(`[data-bt="${n.id}"]`).focus()}}
  if(d.art){S.art[d.art]=e.target.value;if($('#cnt'))$('#cnt').textContent=count()}
  if(d.note){S.notes.find(n=>n.id==d.note).n=e.target.value;fit()}
  if(d.chk!==undefined){S.chk[d.chk]=e.target.checked;e.target.closest('label').classList.toggle('done',e.target.checked);$('#cnt').textContent=count()}
  if(d.ver){S.ver=Object.keys(VN).filter(k=>k===d.ver?e.target.checked:S.ver.includes(k));$('#tool').innerHTML=tool()}
  if(e.target.id==='season')document.body.dataset.season=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#over').innerHTML){$('#over').innerHTML='';main()}else if($('.unfocus'))$('.unfocus').click();else if($('.picker'))notes()}});
-document.addEventListener('dragstart',e=>{const b=e.target.closest?.('[data-b]');if(b)e.dataTransfer.setData('text/x-b',b.dataset.b)});
-document.addEventListener('dragover',e=>{if(e.target.id==='work'){e.preventDefault();e.target.classList.add('over')}});
-document.addEventListener('dragleave',e=>{if(e.target.id==='work')e.target.classList.remove('over')});
-document.addEventListener('drop',e=>{if(e.target.id==='work'){const k=e.dataTransfer.getData('text/x-b');if(k){e.preventDefault();put(k)}}});
+addEventListener('resize',()=>{grow();fit()});
+document.addEventListener('focusin',e=>{const d=e.target.dataset;if(d?.bt){cur=+d.bt;$$('.blk').forEach(x=>x.classList.toggle('cur',x.dataset.blk==d.bt))}});
+document.addEventListener('dragstart',e=>{const b=e.target.closest?.('[data-b]');if(b){const ks=sel.includes(b.dataset.b)?sel:[b.dataset.b];e.dataTransfer.setData('text/x-b',ks.join())}});
+document.addEventListener('dragover',e=>{const z=e.target.closest?.('.sheet');if(z){e.preventDefault();$$('.over').forEach(x=>x.classList.remove('over'));(e.target.closest('.blk')||$('.blk:last-of-type')).classList.add('over')}});
+document.addEventListener('dragend',()=>$$('.over').forEach(x=>x.classList.remove('over')));
+document.addEventListener('drop',e=>{if(e.target.closest?.('.sheet')){const k=e.dataTransfer.getData('text/x-b');if(k){e.preventDefault();make(k.split(','),'points',+(e.target.closest('.blk')?.dataset.blk||0)||sheet.at(-1).id)}}});
 band();main();
 </script></body></html>
