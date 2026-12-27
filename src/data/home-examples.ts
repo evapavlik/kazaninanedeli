@@ -34,8 +34,8 @@ export const homeExamples: Record<string, HomeExample[]> = {
   ],
   // 3. neděle po Zjevení, Mk 1,14-20
   b14: [
-    { category: "tension", quote: "Když byl Jan uvězněn", note: "Zlá zpráva, a právě tehdy Ježíš začíná kázat tu dobrou. Kde to vidím dnes?" },
-    { category: "keyword", quote: "přiblížilo se království Boží", note: "Přiblížilo. Jak blízko je u nás?" },
+    { category: "tension", quote: "Když byl Jan uvězněn", note: "Jednoho umlčeli a druhý začíná kázat. Odkud bere odvahu?" },
+    { category: "keyword", quote: "Naplnil se čas", note: "Ne „až bude líp“. Teď. Co u nás pořád odkládáme?" },
   ],
   // 4. neděle po Zjevení, Mk 1,21-28
   b15: [
@@ -49,13 +49,13 @@ export const homeExamples: Record<string, HomeExample[]> = {
   ],
   // 1. neděle postní, Mk 1,9-15
   b23: [
-    { category: "actor", quote: "byl v Jordánu od Jana pokřtěn", note: "Vstoupil do stejné vody jako všichni ostatní. Proč to udělal?" },
-    { category: "keyword", quote: "nebesa rozevřená", note: "Rozevřená. A já se někdy modlím, jako by byla zavřená." },
+    { category: "actor", quote: "přišel Ježíš z Nazareta", note: "Staví se do řady mezi hříšníky. Stojím tam s ním?" },
+    { category: "keyword", quote: "nebesa rozevřená", note: "Nad řekou, ne nad chrámem. Kde se otevírají nám?" },
   ],
   // 2. neděle postní, Mk 8,31-38
   b24: [
-    { category: "question", quote: "musí mnoho trpět", note: "Musí? Kdo nebo co ho k tomu nutí?" },
-    { category: "tension", quote: "zavržen od starších, velekněží a zákoníků", note: "Zavrhnou ho ti nejzbožnější. Poznali bychom ho my?" },
+    { category: "question", quote: "musí mnoho trpět", note: "Proč musí? Umím to říct vlastními slovy?" },
+    { category: "tension", quote: "mluvil o tom otevřeně", note: "Říká to naplno. Kdy o utrpení v kázání mlžím já?" },
   ],
   // 3. neděle postní, J 2,13-22
   b25: [

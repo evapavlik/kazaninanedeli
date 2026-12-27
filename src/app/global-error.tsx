@@ -27,8 +27,8 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#faf8f5",
-          color: "#1f1a16",
+          background: "#fff",
+          color: "#1b2026",
           fontFamily: "system-ui, -apple-system, sans-serif",
           textAlign: "center",
           padding: "24px",
@@ -38,13 +38,13 @@ export default function GlobalError({
           <h1 style={{ fontSize: "1.5rem", marginBottom: "0.75rem" }}>
             {"Něco se pokazilo"}
           </h1>
-          <p style={{ color: "#6b6259", lineHeight: 1.6, marginBottom: "1.5rem" }}>
-            {"Vaše práce zůstává uložená ve vašem prohlížeči. Zkuste stránku načíst znovu."}
+          <p style={{ color: "#525a63", lineHeight: 1.6, marginBottom: "1.5rem" }}>
+            {"Tvoje práce zůstává uložená v tvém prohlížeči. Zkus stránku načíst znovu."}
           </p>
           <button
             onClick={reset}
             style={{
-              background: "#c41e1e",
+              background: "#1b2026",
               color: "#fff",
               border: "none",
               borderRadius: "0.5rem",

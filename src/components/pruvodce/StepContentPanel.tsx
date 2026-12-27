@@ -112,6 +112,9 @@ export default function StepContentPanel({ phase }: { phase: Phase }) {
 
   return (
     <>
+      {/* Next scrolls up only when the first element of a new page is out of sight. Ours starts
+          below the band, so coming from the middle of the home page it stayed there. */}
+      <div className={s.top} aria-hidden="true" />
       <ReturningBanner />
 
       <div ref={guideRef}>
