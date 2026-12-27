@@ -1,0 +1,109 @@
+/* Pages around the guide. The colours of the season come from globals.css. */
+.page { --ink: #1b2026; --muted: #525a63; --line: #dde2e6; --soft: #f3f5f7; --read: var(--font-literata); background: #fff; color: var(--ink); font-size: 16px; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
+.page :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.page .band :focus-visible, .page .footer :focus-visible { outline-color: currentColor; }
+.page button { cursor: pointer; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-inline: 32px; }
+
+.band { position: relative; overflow: hidden; background: var(--sky); color: var(--on); }
+.band .wrap { position: relative; z-index: 3; }
+.head { padding: 26px 0 92px; max-width: 700px; }
+.head h1 { font: 500 46px/1.12 var(--read); letter-spacing: -0.015em; text-wrap: balance; }
+.head p { margin-top: 12px; font-size: 18px; max-width: 34em; }
+.sun {
+  position: absolute; z-index: 1; right: 9%; bottom: -6px; width: 92px; height: 92px; border-radius: 50%; background: var(--light);
+  box-shadow: 0 0 0 20px color-mix(in srgb, var(--light) 32%, transparent), 0 0 0 42px color-mix(in srgb, var(--light) 15%, transparent);
+}
+.water { position: absolute; z-index: 2; inset: auto 0 0; height: 44px; color: var(--water); }
+.water svg { position: absolute; top: 0; left: 0; width: 2400px; max-width: none; height: 16px; }
+.water::after { content: ""; position: absolute; inset: 15px 0 0; background: currentColor; }
+
+.body { flex: 1; width: 100%; padding-block: 26px 90px; }
+
+/* One grid for every page: the name on the left, the text on the right. */
+.row { display: grid; grid-template-columns: 260px minmax(0, 680px); gap: 0 56px; padding: 34px 0; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.row:first-child, .row.bare { border-top: 0; }
+.row > h2 { font: 600 19px/1.4 var(--read); }
+.row p, .row li, .row dd { font: 400 18px/1.65 var(--read); }
+.row p + p, .row ul + p, .row p + ul, .row p + ol, .row dl + p { margin-top: 16px; }
+.row h3 { font: 600 18px/1.5 var(--read); margin: 28px 0 8px; }
+.row h3:first-child { margin-top: 0; }
+.row b { font-weight: 600; }
+.row ul li { padding: 9px 0; border-top: 1px solid var(--line); }
+.row ul li:first-child { border-top: 0; }
+.row dl { margin-top: 18px; }
+.row dl div { padding: 14px 0; border-top: 1px solid var(--line); }
+.row dt { font: 600 18px/1.5 var(--read); }
+.row dt small { font: 400 15px/1.5 var(--font-jakarta); color: var(--muted); margin-left: 6px; }
+
+.btn { display: inline-block; border-radius: 6px; padding: 13px 24px; font-size: 16px; font-weight: 600; background: var(--accent); color: #fff; }
+.btn:hover { background: var(--deep); }
+p + .btn { margin-top: 22px; }
+.quiet { font-weight: 500; text-decoration: underline; text-underline-offset: 5px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+
+/* Metodika: the order of the service, the sermon stands in the light */
+.service { border-left: 2px solid var(--line); padding-left: 22px; margin-bottom: 30px; }
+.row .service li { position: relative; color: var(--muted); font-size: 17px; line-height: 1.9; }
+.row .service .here { color: var(--ink); font-size: 26px; font-weight: 500; line-height: 1.7; }
+.service .here::before {
+  content: ""; position: absolute; left: -33px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, #fff);
+}
+
+/* Slovník */
+.term { padding: 24px 0; }
+.term:target > h2 { color: var(--accent); }
+.row .related { font: 400 15px/1.6 var(--font-jakarta); color: var(--muted); margin-top: 8px; }
+.related a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.find label { font: 600 19px/2.4 var(--read); }
+.find input { width: 100%; font: 400 18px/1.5 var(--read); border: 1px solid #87909a; border-radius: 6px; padding: 9px 14px; background: #fff; }
+.row .none { color: var(--muted); margin-top: 14px; }
+
+/* Zdroje */
+.author { font-weight: 500; color: var(--muted); }
+.row .book { font-size: 22px; line-height: 1.35; font-weight: 500; margin-bottom: 6px; }
+
+/* O projektu */
+.photo { width: 220px; height: 264px; object-fit: cover; object-position: 50% 30%; border-radius: 6px; }
+.row .letter { font-size: 22px; line-height: 1.6; }
+.row .sign { font: 600 16px/1.5 var(--font-jakarta); margin-top: 22px; }
+
+/* Kázání */
+.field, .row .edit { display: block; width: calc(100% + 28px); margin: -10px -14px; padding: 10px 14px; border-radius: 6px; font: 400 18px/1.65 var(--read); }
+.field { text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+.field:hover { background: var(--soft); }
+.row .edit { border: 1px solid #87909a; padding: 9px 13px; background: #fff; resize: none; overflow: hidden; }
+.field.main, .row .edit.main { font-size: 30px; line-height: 1.35; letter-spacing: -0.01em; }
+.empty { color: var(--muted); text-decoration: underline dashed 1px; text-underline-offset: 6px; }
+.row .minor { font-size: 17px; }
+.row .statement { font: 500 32px/1.25 var(--read); letter-spacing: -0.015em; margin-bottom: 10px; }
+
+/* Ukázka */
+.row .scripture { font-size: 22px; line-height: 1.6; }
+.row .answer { padding-left: 18px; border-left: 3px solid var(--accent); margin: 6px 0 20px; }
+.row .question { font-weight: 600; margin: 0; }
+.row .notes { white-space: pre-line; }
+
+.footer { background: var(--deep); color: #fff; font-size: 15px; }
+.footer .wrap { padding-block: 30px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.footer a, .footer button { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 960px) {
+  .row { grid-template-columns: 190px minmax(0, 1fr); gap: 0 32px; }
+  .photo { width: 190px; height: 228px; }
+}
+@media (max-width: 680px) {
+  .wrap { padding-inline: 20px; }
+  .head { padding: 14px 0 84px; }
+  .head h1 { font-size: 34px; }
+  .head p { font-size: 17px; }
+  .sun { right: -20px; width: 70px; height: 70px; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 26px 0; }
+  .aside:empty { display: none; }
+  .row p, .row li, .row dd, .field, .row .edit { font-size: 17px; }
+  .row .letter, .row .scripture { font-size: 19px; }
+  .field.main, .row .edit.main { font-size: 25px; }
+  .row .edit { margin-block: 0; }
+}

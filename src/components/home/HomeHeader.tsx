@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { navLinks } from "@/components/layout/nav-links";
 import s from "./home.module.css";
 
 export default function HomeHeader() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  // The guide marks where you are with its own sun.
+  const current = pathname.startsWith("/pruvodce") ? null : pathname;
   return (
     <header className={s.header}>
       <Link href="/" className={s.logo}>
@@ -26,7 +30,7 @@ export default function HomeHeader() {
       </button>
       <nav id="home-nav" className={`${s.nav} ${open ? s.navOpen : ""}`}>
         {navLinks.map((l) => (
-          <Link key={l.href} href={l.href}>
+          <Link key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={current === l.href ? "page" : undefined}>
             {l.label}
           </Link>
         ))}

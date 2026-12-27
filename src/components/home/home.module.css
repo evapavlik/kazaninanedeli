@@ -39,6 +39,7 @@
 .header { display: flex; align-items: center; justify-content: space-between; padding-block: 22px; }
 .logo { font: 600 18px var(--read); }
 .nav { display: flex; gap: 28px; font-size: 15px; font-weight: 500; }
+.nav [aria-current] { font-weight: 600; box-shadow: 0 3px var(--light); }
 .nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .burger { display: none; padding: 10px; margin: -10px; cursor: pointer; }
 
@@ -149,7 +150,8 @@
   .page h2 { font-size: 28px; }
   .burger { display: block; }
   .nav {
-    display: none; position: absolute; z-index: 9; left: 20px; right: 20px; top: 66px; flex-direction: column; gap: 0; padding: 8px;
+    /* Fixed, because the band behind the header clips whatever reaches below it. */
+    display: none; position: fixed; z-index: 9; left: 20px; right: 20px; top: 66px; flex-direction: column; gap: 0; padding: 8px;
     background: #fff; color: var(--ink); border-radius: 8px; box-shadow: 0 10px 34px rgb(27 32 38 / 0.25);
   }
   .navOpen { display: flex; }
