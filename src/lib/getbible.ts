@@ -243,8 +243,8 @@ export interface ParsedReference {
   segments: VerseSegment[];
   /**
    * Where the reading goes on in a later chapter: "Iz 52,13-53,12" keeps
-   * 52,13–end above and 53,1–12 here. Tools that work with one chapter use the
-   * first one; the text of the reading itself needs both.
+   * 52,13–end above and 53,1–12 here. Tools that work chapter by chapter go
+   * through `readingChapters`; the first chapter alone is only half the text.
    */
   continuation: { chapter: number; segments: VerseSegment[] } | null;
 }
@@ -338,6 +338,27 @@ export function parseReferenceForApi(raw: string): ParsedReference | null {
     segments,
     continuation: nextSegments.length ? { chapter: nextChapter, segments: nextSegments } : null,
   };
+}
+
+/**
+ * The reading split by chapter, each piece a reference of its own: one for most
+ * pericopes, two when the reading goes on in a later chapter.
+ */
+export function readingChapters(parsed: ParsedReference): ParsedReference[] {
+  const { continuation } = parsed;
+  const first = { ...parsed, continuation: null };
+  if (!continuation) return [first];
+  const { chapter, segments } = continuation;
+  return [
+    first,
+    {
+      ...first,
+      chapter,
+      segments,
+      verseStart: segments[0].start,
+      verseEnd: segments[segments.length - 1].end,
+    },
+  ];
 }
 
 /**
