@@ -26,7 +26,7 @@ type TextSource = BibleTranslation | "custom";
 
 const TEXT_SOURCE_LABELS: Record<TextSource, string> = {
   cep: "\u010CEP",
-  csp: "\u010CSP",
+  wlc: "Hebrejsky (WLC)",
   bkr: "Kralick\u00E1",
   textusreceptus: "\u0158ecky (TR)",
   custom: "Vlastn\u00ED vklad",

@@ -22,7 +22,7 @@ export interface TranslationNote {
   /** Pericope the note was made in, so next Sunday's text starts clean. */
   reference: string;
   verse: number;
-  /** Which column: "csp" | "bkr" | "original". */
+  /** Which column: "cep" | "bkr" | "original" — or "csp" on notes from before ČEP replaced it. */
   sourceKey: string;
   /** Label as it read at the time — "Kralická", "Hebrejsky (WLC)". */
   sourceLabel: string;
