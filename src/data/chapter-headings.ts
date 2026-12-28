@@ -56,11 +56,36 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
     bookId: "mark",
     bookName: "Marek",
     bookStructure: [
-      { title: `P\u0159\u00EDprava a po\u010D\u00E1tek p\u016Fsoben\u00ED`, chapters: "1\u20133", description: `Jan K\u0159titel, k\u0159est, povol\u00E1n\u00ED u\u010Dedn\u00EDk\u016F, prvn\u00ED uzdravov\u00E1n\u00ED` },
-      { title: `Slu\u017Eba v Galileji`, chapters: "4\u20139", description: `Podobenstv\u00ED, z\u00E1zraky, nasycen\u00ED, Petrovo vyzn\u00E1n\u00ED, prom\u011Bn\u011Bn\u00ED` },
-      { title: `Cesta do Jeruzal\u00E9ma`, chapters: "10", description: `U\u010Den\u00ED o man\u017Eelstv\u00ED, bohatstv\u00ED, slu\u017Eb\u011B; t\u0159et\u00ED p\u0159edpov\u011B\u010F utrpen\u00ED` },
-      { title: `P\u016Fsoben\u00ED v Jeruzal\u00E9m\u011B`, chapters: "11\u201313", description: `Vjezd, o\u010Di\u0161t\u011Bn\u00ED chr\u00E1mu, spory, eschatologick\u00E1 \u0159e\u010D` },
-      { title: `Pa\u0161ije a vzk\u0159\u00ED\u0161en\u00ED`, chapters: "14\u201316", description: `Posledn\u00ED ve\u010De\u0159e, Getsemane, soudy, uk\u0159i\u017Eov\u00E1n\u00ED, pr\u00E1zdn\u00FD hrob` },
+      {
+        title: "Počátek evangelia",
+        chapters: "1,1–15",
+        description: "Jan Křtitel, křest, poušť, první slova",
+        note: "Čtenář se hned v první větě dozví, kdo Ježíš je. Lidé v příběhu to nevědí a budou se na to ptát skoro až do konce.",
+      },
+      {
+        title: "Kdo to jen je?",
+        chapters: "1,16–8,26",
+        description: "Galilea a okolí: uzdravování, podobenství, spory",
+        note: "Ježíš uzdravuje, sytí a tiší bouři. Zástupy žasnou, odpůrci se hněvají a učedníci nechápou. Oddíl končí uzdravením slepého, který začíná vidět až postupně.",
+      },
+      {
+        title: "Cesta ke kříži",
+        chapters: "8,27–10,52",
+        description: "Petrovo vyznání, proměnění, tři předpovědi utrpení",
+        note: "Třikrát Ježíš řekne, že bude trpět, a třikrát se ukáže, že mu učedníci nerozumějí. Následovat ho znamená sloužit. Na konci prohlédne slepý Bartimaios a jde tou cestou za ním.",
+      },
+      {
+        title: "V Jeruzalémě",
+        chapters: "11–13",
+        description: "Vjezd, chrám, spory, řeč o konci",
+        note: "Ježíš přichází do města a střetává se s těmi, kdo mají v chrámu moc. Řeč o konci nedává kalendář, ale prosbu: bděte.",
+      },
+      {
+        title: "Kříž a prázdný hrob",
+        chapters: "14–16",
+        description: "Poslední večeře, Getsemane, ukřižování, vzkříšení",
+        note: "Všichni utečou a Ježíš umírá sám. Právě tam pohanský setník řekne, kdo to byl. Zpráva od hrobu pak posílá učedníky, a zvlášť Petra, zpátky do Galileje. Zapření nemá poslední slovo.",
+      },
     ],
     chapters: [
       {
@@ -111,7 +136,7 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
         chapter: 5,
         sections: [
           { title: "Uzdraven\u00ED posedl\u00E9ho v Gerase", startVerse: 1, endVerse: 20 },
-          { title: "Vzk\u0159\u00ED\u0161en\u00ED dcery Jairovy", startVerse: 21, endVerse: 43 },
+          { title: "Jairova dcera a žena, která se dotkla jeho šatu", startVerse: 21, endVerse: 43 },
         ],
       },
       {
@@ -149,10 +174,13 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
       {
         chapter: 9,
         sections: [
-          { title: "Prom\u011Bn\u011Bn\u00ED na ho\u0159e", startVerse: 2, endVerse: 8 },
+          { title: "Někteří spatří Boží království", startVerse: 1, endVerse: 1 },
+          { title: "Proměnění na hoře", startVerse: 2, endVerse: 8 },
+          { title: "Cestou z hory: Eliáš již přišel", startVerse: 9, endVerse: 13 },
           { title: "Uzdraven\u00ED posedl\u00E9ho chlapce", startVerse: 14, endVerse: 29 },
           { title: "Druh\u00E1 p\u0159edpov\u011B\u010F utrpen\u00ED", startVerse: 30, endVerse: 32 },
-          { title: "Spor o prvenstv\u00ED", startVerse: 33, endVerse: 41 },
+          { title: "Spor o prvenství", startVerse: 33, endVerse: 37 },
+          { title: "Kdo není proti nám, je pro nás", startVerse: 38, endVerse: 41 },
           { title: "Varov\u00E1n\u00ED p\u0159ed svody", startVerse: 42, endVerse: 50 },
         ],
       },
@@ -223,7 +251,8 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
           { title: "Je\u017E\u00ED\u0161 p\u0159ed Pil\u00E1tem", startVerse: 1, endVerse: 15 },
           { title: "V\u00FDsm\u011Bch voj\u00E1k\u016F", startVerse: 16, endVerse: 20 },
           { title: "Uk\u0159i\u017Eov\u00E1n\u00ED", startVerse: 21, endVerse: 32 },
-          { title: "Je\u017E\u00ED\u0161ova smrt", startVerse: 33, endVerse: 39 },
+          { title: "Ježíšova smrt", startVerse: 33, endVerse: 39 },
+          { title: "Ženy, které přihlížely", startVerse: 40, endVerse: 41 },
           { title: "Poh\u0159eb Je\u017E\u00ED\u0161\u016Fv", startVerse: 42, endVerse: 47 },
         ],
       },
@@ -231,7 +260,7 @@ const HEADINGS_BY_BOOK_NUMBER: Record<number, BookHeadings> = {
         chapter: 16,
         sections: [
           { title: "Zv\u011Bst o vzk\u0159\u00ED\u0161en\u00ED", startVerse: 1, endVerse: 8 },
-          { title: "Z\u00E1v\u011Br", startVerse: 9, endVerse: 20 },
+          { title: "Pozdější závěr evangelia", startVerse: 9, endVerse: 20 },
         ],
       },
     ],
