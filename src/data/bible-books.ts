@@ -227,7 +227,7 @@ export const bibleBooks: BibleBook[] = [
     testament: "nz",
     genre: `Evangelium`,
     author: `Tradice: Jan Marek; nejstar\u0161\u00ED evangelium`,
-    dateRange: `kolem 65\u201370 n. l.`,
+    dateRange: `kolem 65\u201375 n. l.`,
     audience: `Pohanok\u0159es\u0165ansk\u00E1 komunita (\u0158\u00EDm?)`,
     keyThemes: [
       `Mesi\u00E1\u0161sk\u00E9 tajemstv\u00ED`,

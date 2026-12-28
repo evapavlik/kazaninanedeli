@@ -315,6 +315,31 @@ const BOOK_HISTORY: Record<string, BookHistory> = {
       "Wikipedie: Book of Ezekiel (uvádí mj. W. Zimmerliho, 1969)",
     ],
   },
+  mark: {
+    lead: "Nejkratší evangelium a podle většiny badatelů i první, které vzniklo. Marek nevypráví o Ježíšově narození, začíná rovnou u Jordánu a spěchá ke kříži. Celou cestu se ptá: kdo to je? Učedníci to dlouho nechápou, utíkají a bojí se. A Ježíš s nimi přesto jde dál.",
+    timeline: [
+      { when: "asi 30–33", what: "Ježíš je v Jeruzalémě ukřižován. Učedníci začínají zvěstovat, že byl vzkříšen", ref: "Mk 15–16" },
+      { when: "66–70", what: "Židovská válka proti Římu. Na jejím konci je zbořen jeruzalémský chrám", ref: "srov. Mk 13,1-2", turningPoint: true },
+      { when: "asi 65–75", what: "Vzniká Markovo evangelium, možná v Římě", ref: "podle většiny badatelů" },
+      { when: "potom", what: "Z Marka čerpají Matouš a Lukáš", ref: "podle většiny badatelů" },
+      { when: "začátek 2. století", what: "Biskup Papias zapisuje, že Marek vycházel z Petrova kázání", ref: "Papias z Hierapole" },
+    ],
+    speakerLabel: "Kdo vypráví",
+    speaker: "Autor se nejmenuje. Tradice myslí na Jana Marka, průvodce apoštola Petra.",
+    audience: "Křesťanům mimo Palestinu, většinou z pohanů. Snad v Římě.",
+    origin: [
+      "Marek píše pro lidi, kteří neznají židovské zvyky ani aramejštinu. Proto vysvětluje mytí rukou (Mk 7,3-4) a překládá slova jako „Talitha kum“ (Mk 5,41) nebo „Effatha“ (Mk 7,34).",
+      "Uprostřed knihy se příběh láme. Do té doby Ježíš hlavně uzdravuje a lidé se ptají, kdo to je. Petr odpoví: „Ty jsi Mesiáš“ (Mk 8,29) a Ježíš hned nato začne mluvit o utrpení.",
+      "Ježíš často zakazuje o sobě mluvit. Badatelé tomu říkají mesiášské tajemství. Kdo Ježíš je, vysloví z lidí naplno až setník pod křížem (Mk 15,39).",
+      "Nejstarší dochované řecké rukopisy, které tu kapitolu mají, končí veršem 16,8: ženy utíkají od hrobu a bojí se. Verše 9–20 jsou podle většiny badatelů pozdější dodatek. Dobré je to vědět, když se káže na Mk 16,15-20.",
+    ],
+    disputed: "Kdo evangelium napsal a kde. Vedle Říma se uvažuje i o Sýrii. Sporné je také, zda vzniklo těsně před zbořením chrámu v roce 70, nebo krátce po něm, někteří ho kladou už na začátek 60. let. A není jisté, zda Marek chtěl skončit právě veršem 16,8, i když si to většina dnešních badatelů myslí.",
+    sources: [
+      "Mk 1,1; 5,41; 7,3-4.34; 8,27-33; 13,1-14; 15,33-39; 16,1-20; Sk 12,12; 1Pt 5,13 (ČEP)",
+      "Asbury Bible Commentary, 1992, Mark: The Occasion of the Gospel; Major Themes (datuje před rok 70)",
+      "Wikipedie: Gospel of Mark (k autorství, dataci a stavbě, uvádí mj. H. Bondovou a R. T. France); Mark 16 (k závěru); Chronology of Jesus (k roku ukřižování)",
+    ],
+  },
 };
 
 export function getBookHistory(bookId: string): BookHistory | null {
