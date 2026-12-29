@@ -64,7 +64,7 @@ function parse(text: string): Section[] {
 }
 
 /** What the preacher wrote about the sermon before writing it — labelled, non-empty only. */
-function preparationLines(a: SermonArtifacts): string[] {
+export function preparationLines(a: SermonArtifacts): string[] {
   const fields: [keyof SermonArtifacts, string][] = [
     ["sermonThesis", "Teze kázání"],
     ["centralIdea", "Centrální myšlenka textu"],
