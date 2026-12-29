@@ -1,4 +1,4 @@
-import { getAiClient, AI_MODEL, textStreamResponse, notConfigured } from "@/lib/ai/client";
+import { getAiClient, MODELS, textStreamResponse, notConfigured } from "@/lib/ai/client";
 import { PROPOSE_SYSTEM, LIMITS } from "@/lib/ai/prompts";
 
 export const runtime = "nodejs";
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   if (prep.length > LIMITS.feedbackContextChars) prep = prep.slice(0, LIMITS.feedbackContextChars) + "\n- …";
 
   const stream = client.messages.stream({
-    model: AI_MODEL,
+    model: MODELS.writing,
     max_tokens: LIMITS.proposeMaxTokens,
     system: PROPOSE_SYSTEM,
     output_config: { effort: "medium" },

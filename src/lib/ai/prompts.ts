@@ -123,18 +123,19 @@ export const LIMITS = {
   termContextChars: 6000,
   mirrorNotesChars: 12000,
   commentaryTextChars: 8000,
-  termMaxTokens: 700,
-  followupMaxTokens: 600,
-  // Thinking counts against this too — leave room, the JSON alone is ~2–3k.
+  // Thinking counts against every one of these and cannot be turned off, so they
+  // leave room for it; how long an answer is, the prompts say.
+  termMaxTokens: 2500,
+  followupMaxTokens: 2500,
+  // The JSON alone is ~2–3k.
   commentaryMaxTokens: 16000,
-  mirrorMaxTokens: 900,
+  mirrorMaxTokens: 3000,
   // 15 minutes of speech are ~13 000 characters; leave room above that.
   feedbackTextChars: 24000,
   feedbackContextChars: 4000,
-  feedbackMaxTokens: 2400,
-  // Thinking counts here too; 700 cut a proposal mid-sentence.
-  proposeMaxTokens: 2000,
+  feedbackMaxTokens: 5000,
+  proposeMaxTokens: 4000,
   composeMaxTokens: 6000,
-  // Thinking counts here too; four expanded places are ~1.5k.
+  // Four expanded places are ~1.5k.
   chatMaxTokens: 10000,
 } as const;

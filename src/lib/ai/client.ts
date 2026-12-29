@@ -1,7 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { describeAiError } from "./errors";
+import { describeAiError, describeStop } from "./errors";
 
-export const AI_MODEL = "claude-opus-5";
+/**
+ * Which model does which job. What ends up in the sermon, or judges it, gets
+ * the stronger one; explaining a word and reflecting notes back do well with
+ * the cheaper one. Both always think a little, so the token caps in LIMITS
+ * have to leave room for that.
+ */
+export const MODELS = {
+  writing: "claude-opus-5-6",
+  explaining: "claude-sonnet-5-6",
+} as const;
 
 let client: Anthropic | null = null;
 
@@ -41,6 +50,10 @@ export async function textStreamResponse(
       const emit = (event: Anthropic.MessageStreamEvent) => {
         if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
           controller.enqueue(encoder.encode(event.delta.text));
+        }
+        if (event.type === "message_delta") {
+          const problem = describeStop(event.delta.stop_reason);
+          if (problem) controller.enqueue(encoder.encode(`\n\n[${problem}]`));
         }
       };
       try {

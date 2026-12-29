@@ -1,5 +1,21 @@
 import { APIError, APIConnectionError, APIUserAbortError } from "@anthropic-ai/sdk";
 
+const NO_CREDIT = "AI není dostupná — na účtu u API došel kredit.";
+
+/** An answer that arrived but is not whole; null when it ended as it should. */
+export function describeStop(reason: string | null | undefined): string | null {
+  switch (reason) {
+    case "refusal":
+      return "AI na tohle odmítla odpovědět. Zkus to říct jinak.";
+    case "max_tokens":
+      return "Odpověď se nevešla celá. Zkus to znovu nebo po menších částech.";
+    case "schema_enforcement_failed":
+      return "Odpověď se nepodařilo sestavit. Zkus to znovu.";
+    default:
+      return null;
+  }
+}
+
 /**
  * What went wrong with the API, said in Czech.
  *
@@ -29,10 +45,7 @@ export function describeAiError(e: unknown): { message: string; status: number }
           status: 503,
         };
       case "billing_error":
-        return {
-          message: "AI není dostupná — na účtu u API došel kredit.",
-          status: 503,
-        };
+        return { message: NO_CREDIT, status: 503 };
       case "rate_limit_error":
         return {
           message: "AI je právě vytížená. Zkus to prosím za chvíli znovu.",
@@ -48,6 +61,8 @@ export function describeAiError(e: unknown): { message: string; status: number }
       // invalid_request_error and not_found_error mean the app sent something
       // wrong — keep a short detail, it is the only clue when debugging.
       default: {
+        // An empty account comes back as a plain invalid request, not as a billing error.
+        if (/credit balance is too low/i.test(e.message)) return { message: NO_CREDIT, status: 503 };
         const detail =
           typeof e.message === "string" ? e.message.slice(0, 120) : "neznámá chyba";
         return { message: `Požadavek na AI se nezdařil: ${detail}`, status: 502 };

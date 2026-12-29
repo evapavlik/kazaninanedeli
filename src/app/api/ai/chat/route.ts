@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { getAiClient, AI_MODEL, notConfigured } from "@/lib/ai/client";
+import { getAiClient, MODELS, notConfigured } from "@/lib/ai/client";
 import { CHAT_SYSTEM, LIMITS } from "@/lib/ai/prompts";
-import { describeAiError } from "@/lib/ai/errors";
+import { describeAiError, describeStop } from "@/lib/ai/errors";
 import { GOAL, type ChatRequest } from "@/lib/sermon-chat";
 
 export const runtime = "nodejs";
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
 
   try {
     const response = await client.messages.parse({
-      model: AI_MODEL,
+      model: MODELS.writing,
       max_tokens: LIMITS.chatMaxTokens,
       system: CHAT_SYSTEM,
       output_config: { effort: "low", format: zodOutputFormat(ChatSchema) },
@@ -103,6 +103,8 @@ export async function POST(req: Request) {
         },
       ],
     });
+    const problem = describeStop(response.stop_reason);
+    if (problem) return Response.json({ error: problem }, { status: 502 });
     const out = response.parsed_output;
     if (!out) return Response.json({ error: "Odpověď se nepodařilo sestavit. Zkus to znovu." }, { status: 502 });
     const known = (n: number) => Number.isInteger(n) && n >= 1 && n <= paragraphs.length;

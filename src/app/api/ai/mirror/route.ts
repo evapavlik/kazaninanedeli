@@ -1,4 +1,4 @@
-import { getAiClient, AI_MODEL, textStreamResponse, notConfigured } from "@/lib/ai/client";
+import { getAiClient, MODELS, textStreamResponse, notConfigured } from "@/lib/ai/client";
 import { MIRROR_SYSTEM, LIMITS } from "@/lib/ai/prompts";
 
 export const runtime = "nodejs";
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   if (joined.length > LIMITS.mirrorNotesChars) joined = joined.slice(0, LIMITS.mirrorNotesChars) + "\n- …";
 
   const stream = client.messages.stream({
-    model: AI_MODEL,
+    model: MODELS.explaining,
     max_tokens: LIMITS.mirrorMaxTokens,
     system: MIRROR_SYSTEM,
     output_config: { effort: "medium" },

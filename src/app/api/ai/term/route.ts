@@ -1,5 +1,5 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import { getAiClient, AI_MODEL, textStreamResponse, notConfigured } from "@/lib/ai/client";
+import { getAiClient, MODELS, textStreamResponse, notConfigured } from "@/lib/ai/client";
 import { TERM_SYSTEM, TERM_FOLLOWUP_SYSTEM, LIMITS } from "@/lib/ai/prompts";
 
 export const runtime = "nodejs";
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     : [{ role: "user", content: `Perikopa: ${reference}\n\n${text}\n\nOtázka: Co znamená „${term}"?` }];
 
   const stream = client.messages.stream({
-    model: AI_MODEL,
+    model: MODELS.explaining,
     max_tokens: isFollowup ? LIMITS.followupMaxTokens : LIMITS.termMaxTokens,
     system: isFollowup ? TERM_FOLLOWUP_SYSTEM : TERM_SYSTEM,
     output_config: { effort: "medium" },
