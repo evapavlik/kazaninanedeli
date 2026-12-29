@@ -128,12 +128,24 @@
 
 /* Reading */
 .reading { padding-block: 26px 60px; }
-.tabs { display: flex; flex-wrap: wrap; gap: 4px 30px; align-items: baseline; margin-bottom: 24px; }
-.tab { padding: 6px 0; color: var(--muted); border-bottom: 3px solid transparent; }
+.after { padding-bottom: 60px; }
+/* The readings travel with the page, then stop at its top. */
+.edge { height: 1px; margin-top: 22px; }
+.now { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid transparent; }
+.stuck { border-color: var(--line); box-shadow: 0 6px 18px rgb(27 32 38 / 0.07); }
+.nowRow { display: flex; align-items: center; gap: 4px 30px; }
+.nowRef { font: 600 18px var(--read); padding: 11px 0; }
+.nowClose { margin-left: auto; padding: 6px 0; font-size: 15px; white-space: nowrap; }
+.readingBody { min-height: 100vh; padding-block: 24px 0; }
+.focusRef { display: none; }
+.focusRef b { font: 600 16px var(--read); color: var(--ink); margin-left: 6px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px 30px; align-items: baseline; }
+.tab { padding: 11px 0 8px; color: var(--muted); border-bottom: 3px solid transparent; }
 .tab b { font: 600 18px var(--read); margin-left: 6px; }
 .tab:hover { color: var(--ink); }
 .tab[aria-selected="true"] { color: var(--ink); border-color: var(--accent); }
 .act { margin-left: auto; font-size: 15px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.actNarrow { display: none; }
 .cols { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); gap: 56px; align-items: start; }
 .scripture { position: relative; font: 400 27px/1.62 var(--read); letter-spacing: -0.004em; white-space: pre-line; cursor: text; }
 .scripture ::selection { background: color-mix(in srgb, var(--light) 60%, #fff); }
@@ -157,6 +169,7 @@
   position: relative; margin-bottom: 12px; padding: 12px 16px 10px 28px; background: #fff; border: 1px solid var(--line);
   border-left: 3px solid var(--c); border-radius: 8px; box-shadow: 0 1px 2px rgb(27 32 38 / 0.07);
 }
+.note { scroll-margin-top: 76px; }
 .noteOn { box-shadow: 0 0 0 2px var(--c); }
 .note::before {
   content: ""; position: absolute; left: 10px; top: 50%; width: 8px; height: 16px; margin-top: -8px; opacity: 0.4;
@@ -173,6 +186,7 @@
 /* An open tool, above the text */
 .tool { margin-bottom: 36px; padding: 24px 28px 28px; background: var(--soft); border-radius: 8px; position: relative; scroll-margin-top: 16px; }
 .tool > h2 { padding-right: 80px; margin-bottom: 16px; }
+.toolEnd { margin-top: 28px; padding: 6px 0; }
 .close { position: absolute; right: 20px; top: 20px; padding: 8px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 
 /* Bar */
@@ -187,6 +201,7 @@
 .bar .phone { display: none; }
 .unfocus { position: fixed; right: 24px; bottom: 24px; z-index: 31; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; font-size: 15px; font-weight: 500; box-shadow: 0 6px 20px rgb(27 32 38 / 0.1); }
 :global(html[data-focus="true"]) .reading { padding-top: 9vh; }
+:global(html[data-focus="true"]) .focusRef { display: block; position: sticky; top: 0; z-index: 5; padding: 14px 20px; background: #fff; text-align: center; font-size: 15px; color: var(--muted); }
 :global(html[data-focus="true"]) .cols { display: block; max-width: 760px; margin: auto; }
 :global(html[data-focus="true"]) .scripture { font-size: 32px; }
 
@@ -219,6 +234,8 @@
 @media (max-width: 960px) {
   .cols, .gbody { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .gbody { gap: 22px; }
+  .actWide { display: none; }
+  .actNarrow { display: flex; margin: 0 0 18px; }
   .gside ol { display: flex; margin-bottom: 14px; }
   .gside li { flex: 1; }
   .gside li button { justify-content: center; gap: 6px; border-left: 0; border-bottom: 3px solid var(--line); padding: 9px 6px; }
@@ -240,10 +257,12 @@
   .gline { padding: 14px 0; gap: 10px; font-size: 15px; white-space: nowrap; }
   .gmain h2, .tool h2 { font-size: 23px; }
   .reading { padding-top: 18px; }
-  .tabs { gap: 4px 20px; margin-bottom: 18px; }
-  .tab { font-size: 14px; line-height: 1.4; text-align: left; }
+  .edge { margin-top: 14px; }
+  .nowRow { gap: 12px; }
+  .tabs { flex-wrap: nowrap; gap: 20px; min-width: 0; overflow-x: auto; }
+  .page .tab:focus-visible { outline-offset: -3px; }
+  .tab { flex: none; padding: 8px 0 6px; font-size: 14px; line-height: 1.4; text-align: left; }
   .tab b { display: block; margin: 0; font-size: 16px; }
-  .act { margin-left: 0; width: 100%; }
   .page .scripture { font-size: 22px; line-height: 1.6; }
   .tool { margin-inline: -20px; padding: 20px; border-radius: 0; }
   .bar .desktop, .bar i { display: none; }

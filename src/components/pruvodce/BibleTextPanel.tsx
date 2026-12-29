@@ -12,6 +12,7 @@ import { fetchLectionaryText } from "@/lib/lectionary-text";
 import AnnotatedTextDisplay from "./AnnotatedTextDisplay";
 import ReadingTabs from "./ReadingTabs";
 import TermAnswer from "./TermAnswer";
+import ToolPanel from "./ToolPanel";
 import s from "./guide.module.css";
 import {
   parseReferenceForApi,
@@ -39,9 +40,12 @@ const RESYNC_VERSION = "1";
 interface BibleTextPanelProps {
   /** Sub-step the reader is in; marks remember which pass they come from. */
   step: string;
+  /** The tool open above the text, if any. It always shows the active reading. */
+  tool: string | null;
+  onCloseTool: () => void;
 }
 
-export default function BibleTextPanel({ step }: BibleTextPanelProps) {
+export default function BibleTextPanel({ step, tool, onCloseTool }: BibleTextPanelProps) {
   const [savedText, setSavedText] = useLocalStorage<string>(
     "kazani-bible-text",
     ""
@@ -309,115 +313,182 @@ export default function BibleTextPanel({ step }: BibleTextPanelProps) {
     setLoadingSlot((cur) => (cur === activeReading ? null : cur));
   };
 
+  // The bar with the readings travels with the page and stops at the top, so
+  // however long the text or the tool is, it stays clear which reading this is.
+  const edgeRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    if (!edgeRef.current) return;
+    const seen = new IntersectionObserver(([e]) =>
+      setStuck(!e.isIntersecting && e.boundingClientRect.top < 0)
+    );
+    seen.observe(edgeRef.current);
+    return () => seen.disconnect();
+  }, []);
+
+  /** Put the beginning of the text or the tool right under the bar. */
+  const toStart = (onlyFromBelow = false) => {
+    if (!bodyRef.current || !barRef.current) return;
+    const past = bodyRef.current.getBoundingClientRect().top - barRef.current.offsetHeight;
+    if (onlyFromBelow && past >= 0) return;
+    window.scrollTo({ top: window.scrollY + past, behavior: "instant" });
+  };
+
+  // Another reading and another tool start from their beginning. Moving to
+  // another step closes the tool as well, but then the guide leads the page.
+  const shown = useRef({ step, tool, activeReading });
+  useEffect(() => {
+    const was = shown.current;
+    shown.current = { step, tool, activeReading };
+    if (was.step !== step) return;
+    if (was.tool !== tool) toStart();
+    else if (was.activeReading !== activeReading) toStart(!tool);
+  }, [step, tool, activeReading]);
+
+  const status =
+    loadingSlot === activeReading
+      ? "Načítám text…"
+      : showSaved
+        ? "Uloženo"
+        : hasText && localSource
+          ? TEXT_SOURCE_LABELS[localSource]
+          : "";
+  const actions = (
+    <>
+      <span role="status">{status}</span>
+      {tabbed && hasText && !editing && currentReadingInfo?.lectionary && (
+        <button type="button" className={s.quiet} title="Stáhnout text tohoto čtení znovu z ČEP" onClick={reload}>
+          Načíst znovu
+        </button>
+      )}
+      {hasText && (
+        <button type="button" className={s.quiet} onClick={() => setEditing(!editing)}>
+          {editing ? "Hotovo" : "Upravit"}
+        </button>
+      )}
+    </>
+  );
+
   return (
     <section aria-label="Biblický text">
-      <div className={s.tabs} data-guide-chrome>
-        {tabbed && (
-          <div role="tablist" aria-label="Čtení této neděle" style={{ display: "contents" }}>
-            <ReadingTabs
-              readings={readings}
-              active={activeReading}
-              counts={counts}
-              onSelect={(k) => {
-                setEditing(false);
-                setAskedTerm(null);
-                setActiveReading(k);
-              }}
-            />
-          </div>
-        )}
-        <div className={s.act}>
-          <span role="status">
-            {loadingSlot === activeReading
-              ? "Načítám text…"
-              : showSaved
-                ? "Uloženo"
-                : hasText && localSource
-                  ? tabbed
-                    ? TEXT_SOURCE_LABELS[localSource]
-                    : `${localRef}, ${TEXT_SOURCE_LABELS[localSource]}`
-                  : ""}
-          </span>
-          {tabbed && hasText && !editing && currentReadingInfo?.lectionary && (
-            <button type="button" className={s.quiet} title="Stáhnout text tohoto čtení znovu z ČEP" onClick={reload}>
-              Načíst znovu
-            </button>
+      <div ref={edgeRef} className={s.edge} data-guide-chrome />
+      <div ref={barRef} className={`${s.now} ${stuck ? s.stuck : ""}`} data-guide-chrome>
+        <div className={`${s.wrap} ${s.nowRow}`}>
+          {tabbed ? (
+            <div role="tablist" aria-label="Čtení této neděle" className={s.tabs}>
+              <ReadingTabs
+                readings={readings}
+                active={activeReading}
+                counts={counts}
+                onSelect={(k) => {
+                  if (k === activeReading) return toStart(!tool);
+                  setEditing(false);
+                  setAskedTerm(null);
+                  setActiveReading(k);
+                }}
+              />
+            </div>
+          ) : (
+            hasText && localRef && <b className={s.nowRef}>{localRef}</b>
           )}
-          {hasText && (
-            <button type="button" className={s.quiet} onClick={() => setEditing(!editing)}>
-              {editing ? "Hotovo" : "Upravit"}
+          {tool ? (
+            <button type="button" className={`${s.quiet} ${s.nowClose}`} onClick={onCloseTool}>
+              Zavřít<span className={s.long}> nástroj</span>
             </button>
+          ) : (
+            <div className={`${s.act} ${s.actWide}`}>{actions}</div>
           )}
         </div>
       </div>
 
-      {/* Sunday reading suggestion when empty */}
-      {showSupabaseSuggestion && (
-        <SundaySuggestion reading={currentReading} onApply={applyReading} />
-      )}
-      {showLectionarySuggestion && (
-        <LectionarySuggestion entry={lectionary.entry!} onApply={applyReading} />
-      )}
-
-      {textMismatch && hasText && !editing && (
-        <div className={s.hint} role="status" data-guide-chrome>
-          <b>Text se změnil,</b> poznámky nemusí odpovídat.{" "}
-          <button type="button" className={s.quiet} onClick={syncHash}>
-            Ponechat
-          </button>{" "}
-          <button type="button" className={s.quiet} onClick={clearAnnotations}>
-            Smazat poznámky
-          </button>
-        </div>
-      )}
-
-      {showTextarea ? (
-        <div style={{ maxWidth: 760 }}>
-          <input
-            type="text"
-            className={s.input}
-            aria-label="Odkaz na text"
-            value={localRef}
-            placeholder="Odkaz, např. Mk 4,1–20"
-            onChange={(e) => {
-              setLocalRef(e.target.value);
-              saveRef(e.target.value);
-            }}
+      <div ref={bodyRef} className={`${s.wrap} ${s.reading} ${s.readingBody}`}>
+        {localRef && (
+          <p className={s.focusRef}>
+            {tabbed && currentReadingInfo?.label} <b>{localRef}</b>
+          </p>
+        )}
+        {tool ? (
+          <ToolPanel
+            key={`${tool} ${savedRef}`}
+            toolKey={tool}
+            reference={savedRef}
+            onClose={onCloseTool}
+            inReading
           />
-          <textarea
-            className={s.input}
-            style={{ marginTop: 12, minHeight: 280 }}
-            aria-label="Text perikopy"
-            value={localText}
-            placeholder="Vlož text perikopy…"
-            onChange={(e) => {
-              setLocalText(e.target.value);
-              saveText(e.target.value);
-            }}
+        ) : null}
+        {/* Where the bar has no room for them, they stay with the text. */}
+        <div className={`${s.act} ${s.actNarrow}`} data-guide-chrome>{actions}</div>
+
+        {/* Sunday reading suggestion when empty */}
+        {showSupabaseSuggestion && (
+          <SundaySuggestion reading={currentReading} onApply={applyReading} />
+        )}
+        {showLectionarySuggestion && (
+          <LectionarySuggestion entry={lectionary.entry!} onApply={applyReading} />
+        )}
+
+        {textMismatch && hasText && !editing && (
+          <div className={s.hint} role="status" data-guide-chrome>
+            <b>Text se změnil,</b> poznámky nemusí odpovídat.{" "}
+            <button type="button" className={s.quiet} onClick={syncHash}>
+              Ponechat
+            </button>{" "}
+            <button type="button" className={s.quiet} onClick={clearAnnotations}>
+              Smazat poznámky
+            </button>
+          </div>
+        )}
+
+        {showTextarea ? (
+          <div style={{ maxWidth: 760 }}>
+            <input
+              type="text"
+              className={s.input}
+              aria-label="Odkaz na text"
+              value={localRef}
+              placeholder="Odkaz, např. Mk 4,1–20"
+              onChange={(e) => {
+                setLocalRef(e.target.value);
+                saveRef(e.target.value);
+              }}
+            />
+            <textarea
+              className={s.input}
+              style={{ marginTop: 12, minHeight: 280 }}
+              aria-label="Text perikopy"
+              value={localText}
+              placeholder="Vlož text perikopy…"
+              onChange={(e) => {
+                setLocalText(e.target.value);
+                saveText(e.target.value);
+              }}
+            />
+          </div>
+        ) : (
+          <AnnotatedTextDisplay
+            key={activeReading}
+            text={localText}
+            annotations={annotations}
+            onAdd={(start, end, selected, category) => addAnnotation(start, end, selected, category, step)}
+            onRemove={removeAnnotation}
+            onUpdateNote={updateNote}
+            onAsk={setAskedTerm}
+            answer={
+              askedTerm && (
+                <TermAnswer
+                  term={askedTerm}
+                  reference={localRef}
+                  text={localText}
+                  readingLabel={tabbed ? currentReadingInfo?.label : undefined}
+                  onClose={() => setAskedTerm(null)}
+                />
+              )
+            }
           />
-        </div>
-      ) : (
-        <AnnotatedTextDisplay
-          key={activeReading}
-          text={localText}
-          annotations={annotations}
-          onAdd={(start, end, selected, category) => addAnnotation(start, end, selected, category, step)}
-          onRemove={removeAnnotation}
-          onUpdateNote={updateNote}
-          onAsk={setAskedTerm}
-          answer={
-            askedTerm && (
-              <TermAnswer
-                term={askedTerm}
-                reference={localRef}
-                text={localText}
-                readingLabel={tabbed ? currentReadingInfo?.label : undefined}
-                onClose={() => setAskedTerm(null)}
-              />
-            )
-          }
-        />
-      )}
+        )}
+      </div>
     </section>
   );
 }

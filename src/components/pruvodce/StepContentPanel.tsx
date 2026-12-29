@@ -77,9 +77,11 @@ export default function StepContentPanel({ phase }: { phase: Phase }) {
     setSheet(null);
     setActiveTool((prev) => (prev === key ? null : key));
   };
+  // Over the text, BibleTextPanel does this itself: it knows how tall its bar is.
   useEffect(() => {
     if (activeTool) toolRef.current?.scrollIntoView({ block: "start" });
   }, [activeTool]);
+  const closeTool = useCallback(() => setActiveTool(null), []);
 
   const selectSubStep = (index: number) => {
     setActiveSubStep(index);
@@ -133,13 +135,13 @@ export default function StepContentPanel({ phase }: { phase: Phase }) {
         />
       </div>
 
-      <div className={`${s.wrap} ${s.reading}`}>
-        {activeTool && (
+      {reading && <BibleTextPanel step={slug} tool={activeTool} onCloseTool={closeTool} />}
+      <div className={`${s.wrap} ${reading ? s.after : s.reading}`}>
+        {!reading && activeTool && (
           <div ref={toolRef}>
-            <ToolPanel toolKey={activeTool} reference={savedRef} onClose={() => setActiveTool(null)} />
+            <ToolPanel toolKey={activeTool} reference={savedRef} onClose={closeTool} />
           </div>
         )}
-        {reading && <BibleTextPanel step={slug} />}
         <SundayArchive />
       </div>
 
