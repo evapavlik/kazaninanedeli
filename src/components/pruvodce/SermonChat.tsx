@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import type { Bubble } from "@/hooks/useBubbles";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { allEdits, newId, withEdits, type DeskBlock, type Proposal } from "@/lib/desk";
+import type { PlacedPin } from "@/lib/passages";
 import {
   CHAT_KEY,
   countWords,
@@ -19,12 +20,6 @@ import GrowTextarea from "./GrowTextarea";
 import guide from "./guide.module.css";
 import s from "./notebook.module.css";
 
-export interface Pin {
-  id: string;
-  range: Range;
-  passages: { block: string; quote: string }[];
-}
-
 interface SermonChatProps {
   hidden: boolean;
   /** The desk right now; read when a message leaves and when its answer lands. */
@@ -34,8 +29,10 @@ interface SermonChatProps {
   notes: Bubble[];
   preparation: string[];
   sunday: () => Pick<ChatRequest, "sunday" | "readings">;
-  pins: Pin[];
+  /** Passages the chat is about; they stay until she lets them go or takes another. */
+  pins: PlacedPin[];
   onUnpin: (id?: string) => void;
+  onPinsUsed: () => void;
   onPropose: (proposals: Omit<Proposal, "sources">[], noteIds: string[][]) => { ids: string[]; missed: number };
   onDecide: (ids: string[], keep: boolean) => void;
   onShowEdit: (id: string) => void;
@@ -70,7 +67,6 @@ export default function SermonChat(props: SermonChatProps) {
   const [failed, setFailed] = useState<{ error: string; retry: () => void } | null>(null);
   const abort = useRef<AbortController | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
 
@@ -83,13 +79,10 @@ export default function SermonChat(props: SermonChatProps) {
     const bottom = log.scrollHeight - log.clientHeight;
     log.scrollTop = !busy && mine ? Math.min(bottom, mine.offsetTop - log.offsetTop - 14) : bottom;
   }, [count, busy, hidden]);
-  useEffect(() => {
-    if (pins.length) inputRef.current?.focus({ preventScroll: true });
-  }, [pins.length]);
 
   const add = (...added: ChatMessage[]) => setMessages((list) => [...(Array.isArray(list) ? list : []), ...added].slice(-KEPT_MESSAGES));
 
-  const ask = async (message: string, passages: Pin["passages"], history: ChatMessage[], after: ChatMessage[] = []) => {
+  const ask = async (message: string, passages: PlacedPin["passages"], history: ChatMessage[], after: ChatMessage[] = []) => {
     const paragraphs = latest.current.filter(isText);
     const number = (id: string) => paragraphs.findIndex((b) => b.id === id) + 1;
     const known = new Set(notes.map((n) => n.id));
@@ -158,7 +151,7 @@ export default function SermonChat(props: SermonChatProps) {
     const quotes = pins.map((p) => p.passages.map((x) => x.quote).join(" "));
     add({ id: newId(), who: "me", text: message, ...(quotes.length ? { quotes } : {}) });
     setDraft("");
-    onUnpin();
+    if (pins.length) props.onPinsUsed();
     ask(message, passages, messages);
   };
 
@@ -261,7 +254,7 @@ export default function SermonChat(props: SermonChatProps) {
           </div>
         )}
         {messages.length > 0 && !busy && (
-          <button type="button" className={`${s.link} ${s.clear}`} onClick={() => { setMessages(EMPTY); setFailed(null); }}>
+          <button type="button" className={`${s.link} ${s.clear}`} onClick={() => { setMessages(EMPTY); setFailed(null); onUnpin(); }}>
             Začít nový rozhovor
           </button>
         )}
@@ -300,7 +293,6 @@ export default function SermonChat(props: SermonChatProps) {
         </div>
         <div className={s.box}>
           <GrowTextarea
-            ref={inputRef}
             aria-label="Zpráva do chatu"
             placeholder={pins.length ? "Co s tím mám udělat?" : "Napiš, co potřebuješ"}
             value={draft}

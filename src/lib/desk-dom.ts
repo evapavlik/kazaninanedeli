@@ -1,4 +1,5 @@
 import { newId, ownBlock, type DeskBlock, type DeskEdit, type DeskSource } from "./desk";
+import type { Passage } from "./passages";
 import { countWords, duration } from "./sermon-chat";
 
 /**
@@ -249,17 +250,61 @@ export function wholeWords(range: Range): Range {
   return range;
 }
 
-/** Which paragraphs a selection covers, and the words it takes from each. */
-export function passagesIn(root: HTMLElement, range: Range): { block: string; quote: string }[] {
+/** The passage as it is drawn: her own words piece by piece, so offers inside keep their colour. */
+export function passageRanges(root: HTMLElement, { block, start, end }: Pick<Passage, "block" | "start" | "end">): Range[] {
+  const p = blockElement(root, block);
+  if (!p) return [];
+  const ranges: Range[] = [];
+  let pos = 0;
+  ownText(p, (n) => {
+    const length = n instanceof Text ? n.length : 1;
+    const from = Math.max(start, pos);
+    const to = Math.min(end, pos + length);
+    if (n instanceof Text && from < to) {
+      const range = document.createRange();
+      range.setStart(n, from - pos);
+      range.setEnd(n, to - pos);
+      ranges.push(range);
+    }
+    pos += length;
+  });
+  return ranges;
+}
+
+/** Which paragraphs a selection covers, and where in each. */
+export function passagesIn(root: HTMLElement, range: Range, blocks: DeskBlock[]): Passage[] {
+  const known = new Map(blocks.map((b) => [b.id, b]));
   return [...root.querySelectorAll<HTMLElement>("p[data-block]")].flatMap((p) => {
-    if (!range.intersectsNode(p)) return [];
+    const b = known.get(p.dataset.block!);
+    if (!b || !range.intersectsNode(p)) return [];
     const part = document.createRange();
     part.selectNodeContents(p);
     if (range.compareBoundaryPoints(Range.START_TO_START, part) > 0) part.setStart(range.startContainer, range.startOffset);
     if (range.compareBoundaryPoints(Range.END_TO_END, part) < 0) part.setEnd(range.endContainer, range.endOffset);
-    const copy = part.cloneContents();
-    copy.querySelectorAll("[contenteditable=false]").forEach((x) => x.remove());
-    const quote = (copy.textContent ?? "").replace(/\s+/g, " ").trim();
-    return countWords(quote) ? [{ block: p.dataset.block!, quote }] : [];
+
+    /** How much of her own text stands before a point. */
+    const offset = (container: Node, at: number) => {
+      const point = document.createRange();
+      point.setStart(container, at);
+      let count = 0;
+      ownText(p, (n) => {
+        if (n === container) count += at;
+        else if (point.comparePoint(n.parentNode!, [...n.parentNode!.childNodes].indexOf(n as ChildNode)) < 0)
+          count += n instanceof Text ? n.length : 1;
+      });
+      return Math.min(count, b.text.length);
+    };
+    let start = offset(part.startContainer, part.startOffset);
+    let end = offset(part.endContainer, part.endOffset);
+    while (start < end && /\s/.test(b.text[start])) start++;
+    while (end > start && /\s/.test(b.text[end - 1])) end--;
+    if (start === end) {
+      // Only words of an offer: the place it stands for, or the words it would replace.
+      const offer = b.edits?.find((e) => start >= e.at && start <= e.at + e.del);
+      if (!offer || !countWords(part.toString())) return [];
+      start = offer.at;
+      end = offer.at + offer.del;
+    }
+    return [{ block: b.id, text: b.text, start, end }];
   });
 }
