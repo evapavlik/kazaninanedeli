@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="cs" data-season="christmas"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototyp: Zápisník se souvislým textem a chatem</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2026;--muted:#525a63;--line:#dde2e6;--soft:#f3f5f7;--accent:#2f5061;--deep:#46616f;--light:#ffc93d;--read:'Literata',Georgia,serif;--ui:'DM Sans',system-ui,sans-serif}
+[data-cat=keyword]{--c:#c41e1e}[data-cat=actor]{--c:#3f6e61}[data-cat=tension]{--c:#8a6d38}[data-cat=question]{--c:#7b5ea7}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:400 16px/1.6 var(--ui);color:var(--ink);background:#fff}
+button,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;text-align:left}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{border-radius:6px;padding:10px 18px;font-weight:600;background:var(--accent);color:#fff}.btn:hover:not(:disabled){background:var(--deep)}
+.link{padding:4px 0;color:var(--muted);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b6bec6}.link:hover:not(:disabled){color:var(--ink)}
+
+.work{height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 420px}
+.head{grid-column:1/-1;display:flex;align-items:baseline;gap:8px 20px;padding:16px 32px;border-bottom:1px solid var(--line)}
+.head h1{font:600 22px/1.3 var(--read)}.head p{font-size:15px;color:var(--muted)}.head p b{color:var(--ink);font-weight:600}
+.head .link{margin-left:auto}
+
+/* List: jedna souvislá plocha */
+.sheet{overflow:auto;padding:44px 40px 90px;position:relative}
+.paper{max-width:660px;margin:0 auto;outline:0;font:400 21px/1.65 var(--read);min-height:50vh;caret-color:var(--accent)}
+.paper>p{margin-bottom:.85em;overflow-wrap:break-word}
+.paper.empty::before{content:"Piš, nebo sem přesuň poznámky.";color:var(--muted);position:absolute;pointer-events:none}
+.card{user-select:none;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:6px;padding:10px 16px;margin:4px 0 22px;cursor:grab;background:#fff;font-size:18px;line-height:1.5}
+.card b{font-weight:600}.card div{display:flex;flex-wrap:wrap;gap:0 18px;font:400 14px/1.6 var(--ui);margin-top:4px}
+.chg ins{text-decoration:none;background:color-mix(in srgb,var(--light) 30%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--light) 30%,#fff);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:come .7s ease-out}
+.chg del{color:var(--muted);text-decoration-thickness:1px}
+@keyframes come{from{opacity:0}}
+.ops{user-select:none;-webkit-user-select:none;display:inline-flex;gap:14px;margin-left:12px;white-space:nowrap;font:400 14px/1.6 var(--ui);color:var(--muted);vertical-align:baseline}
+.ops button{padding:2px 0;text-decoration:underline;text-underline-offset:4px}.ops [data-do=keep]{color:var(--accent);font-weight:600}
+.under{max-width:660px;margin:26px auto 0;font-size:15px}
+.fill{position:sticky;bottom:-70px;max-width:660px;margin:24px auto 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 34px rgb(27 32 38/.18);font-size:15px}
+.fill span{flex:1 1 220px;color:var(--muted)}
+#line{position:absolute;height:4px;border-radius:2px;background:var(--accent);pointer-events:none}
+::highlight(pin){background:#cfe0e9}
+.flash{animation:flash 1.8s}@keyframes flash{0%,60%{background:#cfe0e9}}
+#grab{position:fixed;z-index:20;padding:8px 14px;border-radius:7px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;box-shadow:0 6px 20px rgb(27 32 38/.25)}
+
+/* Vpravo: poznámky, nebo chat */
+.side{background:var(--soft);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:24px;padding:14px 24px 0;border-bottom:1px solid var(--line)}
+.tabs button{padding:6px 0 10px;color:var(--muted);font-weight:500;border-bottom:3px solid transparent}
+[role=tab][aria-selected=true]{color:var(--ink)!important;border-color:var(--accent)!important}
+.pane{flex:1;min-height:0;overflow:auto;padding:20px 24px 40px}
+.pick{display:block;width:100%;margin-bottom:12px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:8px}
+button.pick:hover{border-color:var(--c)}.pick small{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.pick small b{color:var(--c);font-weight:600}
+.pick strong,.pick em{display:block;font:600 16px/1.45 var(--read)}.pick em{font-weight:400;font-size:15px}
+.pick.used{background:none}.pick.used strong{font-weight:400}.pane h2{font:600 16px/1.4 var(--read);margin:24px 0 10px}
+#chat{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.log{flex:1;overflow:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.me{align-self:flex-end;max-width:88%;padding:9px 14px;border-radius:12px 12px 2px 12px;background:var(--accent);color:#fff;white-space:pre-wrap}
+.me q{display:block;font:400 14px/1.45 var(--read);opacity:.85;margin-bottom:4px}
+.ai p+p{margin-top:8px}.ai .note{font-size:14px;color:var(--muted)}
+.wait{color:var(--muted)}
+.places{list-style:none;margin:10px 0;border-top:1px solid var(--line)}
+.places li{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}
+.places input{flex:none;width:19px;height:19px;margin-top:2px;accent-color:var(--accent)}
+.places .go{display:block;font:500 16px/1.4 var(--read);text-decoration:underline;text-decoration-color:#b6bec6;text-underline-offset:4px}.places .go:hover{text-decoration-color:currentColor}
+.places small{display:block;font-size:14px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:10px}
+.ask{padding:14px 24px 18px;border-top:1px solid var(--line);background:#fff}
+.scope{font-size:14px;color:var(--muted);margin-bottom:8px}
+.pins{list-style:none;max-height:132px;overflow:auto}
+.pins li{display:flex;gap:10px;align-items:baseline;padding:4px 10px;margin-top:4px;background:#cfe0e9;border-radius:5px;color:var(--ink);font:400 15px/1.45 var(--read)}
+.pins span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pins button{font:500 14px var(--ui);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips button{padding:6px 12px;border:1px solid #b6bec6;border-radius:6px;font-size:15px;background:#fff}.chips button:hover:not(:disabled){border-color:var(--accent);background:var(--soft)}
+.box{display:flex;gap:8px;align-items:flex-end}.box textarea{flex:1;min-width:0;resize:none;padding:10px 12px;border:1px solid #87919b;border-radius:6px;line-height:1.45;max-height:140px}
+#toast{position:fixed;z-index:30;left:50%;top:78px;transform:translateX(-50%);padding:11px 18px;border-radius:8px;background:var(--ink);color:#fff;font-size:15px;max-width:90vw}
+
+#fold{display:none}
+/* Užší okno: pořád vedle sebe, jen těsněji */
+@media(max-width:1100px){
+ .work{grid-template-columns:minmax(0,1fr) minmax(290px,38%)}
+ .head{padding:12px 20px}.sheet{padding:24px 22px 90px}.paper{font-size:19px}
+ .tabs{padding:10px 16px 0}.log,.pane{padding:16px}#chat{padding:0}.ask{padding:12px 16px 14px}
+}
+/* Telefon: text nahoře, chat pod ním */
+@media(max-width:640px){
+ .work{grid-template:auto minmax(0,1fr) 50%/minmax(0,1fr)}
+ .work.folded{grid-template-rows:auto minmax(0,1fr) auto}.folded .pane{display:none}
+ .head{flex-wrap:wrap;padding:8px 16px;gap:0 14px}.head h1{font-size:18px}.head p{order:3;flex-basis:100%;font-size:14px}
+ .sheet{padding:16px 16px 80px}.paper{font-size:18px}
+ .side{border-top:1px solid #b6bec6}.tabs{padding-top:6px}.tabs button{padding:4px 0 7px}#fold{display:block;margin-left:auto}
+ .hint{display:none}.chips{flex-wrap:nowrap;overflow-x:auto;margin-bottom:8px}.chips button{white-space:nowrap}.pins{max-height:68px}.ask{padding:8px 16px 10px}.log{padding:12px 16px}
+ .ops{display:flex;margin:6px 0 0}.ops button{padding:6px 0}.sheet{padding-bottom:24px}.fill{position:static;box-shadow:none;font-size:14px;padding:8px 10px}.fill span{flex-basis:140px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div class="work">
+ <header class="head"><h1>Zápisník</h1><p id="len" aria-live="polite"></p><button class="link" id="undo" disabled>Krok zpět</button>
+ </header>
+ <main class="sheet" id="sheet">
+  <div class="paper" id="paper" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text kázání" spellcheck="false"></div>
+  <div class="under"><button class="link" id="fb">Chci zpětnou vazbu</button></div>
+  <div class="fill" id="fill" hidden><button class="btn" id="compose">Dopsat do vět</button><span id="fillText"></span></div>
+  <div id="line" hidden></div>
+ </main>
+ <aside class="side" aria-label="Poznámky a chat">
+  <div class="tabs" role="tablist" aria-label="Pravý sloupec"><button role="tab" data-side="chat">Chat</button><button role="tab" data-side="notes">Poznámky</button><button id="fold" aria-expanded="true">Skrýt</button></div>
+  <div class="pane" id="notes" hidden></div>
+  <div class="pane" id="chat">
+   <div class="log" id="log" role="log" aria-live="polite"></div>
+   <form class="ask" id="ask"><div class="scope" id="scope"></div><div class="chips" id="chips"></div>
+    <div class="box"><textarea id="q" rows="1" aria-label="Zpráva do chatu"></textarea><button class="btn">Poslat</button></div></form>
+  </div>
+ </aside>
+</div>
+<button id="grab" hidden></button><div id="toast" role="status" hidden></div>
+<script>
+/* Ukázková data. Odpovědi chatu jsou předem napsané, žádná AI se nevolá. */
+const CAT={keyword:'Klíčové slovo',actor:'Postava',tension:'Napětí',question:'Otázka'};
+const NOTES=[
+ {id:'stan',c:'keyword',w:'J 1,14',q:'přebývalo mezi námi',t:'řecky doslova „postavil stan“, bydlí jako my, na cestě',k:'telo',s:'Jan tu používá slovo, které doslova znamená postavit stan. Bůh si mezi námi nepostavil palác, ke kterému bychom museli dojít. Postavil si stan vedle našich stanů. A stan se dá složit a jít dál s těmi, kdo jdou.'},
+ {id:'tma',c:'tension',w:'J 1,5',q:'tma je nepohltila',t:'tma tím nezmizela, světlo svítí v ní',k:'svetlo',s:'Tma tím nezmizela. Kdo je nemocný, probudil se nemocný i na Štědrý den. Kdo je sám, seděl u stolu sám. Evangelium nám neslibuje, že tma nebude. Říká, že světlo svítí právě v ní a že tma na ně nestačí.'},
+ {id:'svuj',c:'actor',w:'J 1,11',q:'jeho vlastní ho nepřijali',t:'nejsou to cizí, jsou to ti doma, i my',k:'nepoznal',s:'A Jan jde ještě dál: „Přišel do svého vlastního, ale jeho vlastní ho nepřijali.“ To nejsou cizí lidé. To jsou ti, kdo jsou doma, kdo znají písně i modlitby. Jsme to i my, když pro něj mezi svátky a všedním dnem nemáme místo.'},
+ {id:'odejde',c:'question',w:'J 1,14',q:'',t:'Odejde Bůh, až odstrojíme stromek?',k:'vsedni',s:'Odejde Bůh, až odstrojíme stromek? Sbalíme ho do krabice k ozdobám a vytáhneme zase za rok? Tak se to někdy tváří. Jenže Slovo se nestalo ozdobou. Stalo se tělem, a tělo se do krabice uložit nedá.'},
+];
+const TEXT={
+ uvod:'Milé sestry, milí bratři, je po svátcích. Dojídáme poslední cukroví, stromek ještě stojí, ale už se na něj skoro nedíváme. Někdo z nás se těší, že se všechno vrátí do starých kolejí. A někdo se toho právě bojí. Za pár dní zazvoní budík, otevřeme poštu a vrátíme se ke všemu, co jsme před Vánocemi odložili. K práci, k lékařům, k rozhovorům, do kterých se nám nechce. A možná se ptáme, co nám z těch svátků vlastně zůstane.',
+ pocatek:'Do takové chvíle dnes slyšíme začátek Janova evangelia. Jan nevypráví o jeslích ani o pastýřích. Nenajdeme u něj hvězdu ani mudrce. Začíná mnohem dřív: „Na počátku bylo Slovo.“ Jako by nás vzal za ruku, odvedl od stromku ven pod noční oblohu a řekl: podívej se, odkud to dítě přichází. Není to jen dítě Marie a Josefa. Je to Slovo, které bylo u Boha dřív, než byl svět.',
+ slovo:'Kdo znal Písmo, vzpomněl si hned na jiný počátek. Na úplně první stránku Bible, kde Bůh tvoří svět. A tvoří ho slovem. Řekne, a stane se. Slovo u Boha není jen zvuk, který dozní. Když Bůh promluví, něco začne být. A teď Jan říká, že tohle Slovo přišlo k nám. Bůh nám o sobě neposlal zprávu. Přišel sám.',
+ svetlo:'Jan o něm mluví jako o světle: „To světlo ve tmě svítí a tma je nepohltila.“ Je to krátká věta a snadno ji přeslechneme. Ale kdo někdy seděl v noci u nemocného, ten ví, co udělá jedna malá lampa. Nerozsvítí celý dům. Ale je vidět na tvář, je vidět na ruce a člověk ví, že tam není sám.',
+ nepoznal:'Jenže pak přijde věta, která se na vánoční přání nepíše: „Na světě byl, svět skrze něj povstal, ale svět ho nepoznal.“ Bůh přišel domů, a nikdo ho nečekal. Nepřišel jako ten, koho si lidé představovali. Nepřišel s mocí ani s vojskem. Přišel jako dítě, o které se musí někdo postarat. A tak ho snadno přehlédli. Vlastně se jim ani nedivím. Také čekáme Boha spíš tam, kde je něco velkého, a ne tam, kde někdo potřebuje vyměnit plenu a uspat.',
+ telo:'A přesto neodešel. Tohle je pro mě srdce celého dnešního čtení: „A Slovo se stalo tělem a přebývalo mezi námi.“ Tělem. Tedy někým, kdo má hlad, kdo se unaví, koho bolí nohy z cesty. Bůh nezůstal nad námi, aby nám odtamtud radil. Vstoupil do toho, co žijeme. Nečekal, až ho poznáme. Nečekal, až budeme mít doma uklizeno a v srdci klid. Přišel bydlet mezi nás takové, jací jsme.',
+ vsedni:'Proto mi připadá dobře, že tohle čtení slyšíme právě teď, když svátky končí. Kdyby Bůh přišel jen na Vánoce, museli bychom se s ním teď rozloučit. Ale on přišel bydlet. A kdo bydlí, ten je doma i v pondělí. Je tam, když se vstává za tmy. Je tam, když se nevede řeč a když se nedaří. Všední den není místo, kam Bůh nechodí. Je to místo, kam přišel.',
+ deti:'A Jan k tomu přidává ještě zaslíbení: „Těm pak, kteří ho přijali a věří v jeho jméno, dal moc stát se Božími dětmi.“ Neříká, že si to musíme zasloužit. Dítě si svůj domov nezaslouží. Prostě tam patří. Přijmout Krista neznamená mít všechno vyřešené. Znamená to otevřít mu dveře a nechat ho vejít i tam, kde to nemáme hezké.',
+ zaver:'Sestry a bratři, stromek jednou odstrojíme a cukroví dojíme. Ale to, co jsme o Vánocích slavili, s nimi neskončí. Slovo se stalo tělem a přebývá mezi námi. Půjde s námi do nového roku, do práce, do nemocnice i do prázdného bytu. A až se nám bude zdát, že je kolem nás tma, smíme si tu větu říct znovu: světlo ve tmě svítí a tma je nepohltila. Amen.'};
+const MORE={
+ uvod:'Svátky mají zvláštní moc. Na pár dní se zastaví věci, které se jindy zastavit nedají. Lidé si zavolají, i když si celý rok nevolali. A pak to zase povolí. Proto je v téhle neděli kousek smutku, i když si ho třeba nahlas nepřiznáme.',
+ pocatek:'Ostatní evangelisté nám ukazují, kde se to stalo a kdo u toho byl. Jan se ptá, kdo to vlastně přišel. A odpovídá hned první větou: „To Slovo bylo u Boha, to Slovo bylo Bůh.“ Když se tedy díváme na to dítě, díváme se na Boha samotného.',
+ slovo:'I my víme, co slovo dokáže. Jedna věta umí člověka zlomit a jedna věta ho umí postavit na nohy. „Odpouštím ti.“ „Jsem tady.“ Po takových slovech už není nic jako předtím. A to jsou jen naše lidská slova. Oč víc platí to Boží.',
+ svetlo:'Jan neříká, že světlo kdysi svítilo. Říká, že svítí. Teď, dnes, i v téhle místnosti. A neříká to někdo, kdo o tmě nic neví. To evangelium vypráví také o zradě, o soudu a o kříži. I po tom všem platí, že tma to světlo nepohltila.',
+ nepoznal:'Není v tom zloba, spíš nepozornost. Svět ho nepoznal, protože se díval jinam. To se nám stává také. Bůh přijde v člověku, který nás zdržuje, v telefonu, který zazvoní nevhod, a my si až večer uvědomíme, že to možná byl on.',
+ telo:'Tělo je zranitelné. Dá se obejmout, ale dá se i zranit. Když se Slovo stalo tělem, přijalo obojí. Od té chvíle o Bohu nemůžeme říct, že neví, jaké to je. Ví, jaké je mít strach, být unavený i plakat nad mrtvým přítelem.',
+ vsedni:'Všední den přitom vypadá obyčejně. Ranní káva, cesta do práce, nákup, umyté nádobí. Snadno si pomyslíme, že s vírou to nemá co dělat. Ale když Bůh bydlí mezi námi, může se kterákoli z těch chvil stát setkáním s ním.',
+ deti:'Moc stát se Božími dětmi je zvláštní moc. Neumožňuje nikomu poroučet. Dává nám místo u stolu a jméno, kterým nás někdo volá. A když jsme děti jednoho Otce, pak ten, kdo sedí vedle mě v lavici, není cizí.',
+ zaver:'Neodcházíme tedy ze svátků s prázdnýma rukama. Neseme si ujištění, které nemusíme nikam ukládat. Můžeme ho použít hned zítra ráno.'};
+const EX={
+ svetlo:'Možná to znáte z výpadku proudu. Celý dům ztichne, někdo v zásuvce nahmatá svíčku a najednou se všichni sejdou kolem jednoho plamínku. Tma je pořád všude kolem. Ale už se jí nikdo nebojí tolik jako před chvílí.',
+ nepoznal:'Je to, jako když se někdo po letech vrátí domů, zazvoní u vlastních dveří a slyší přes ně: co si přejete?',
+ telo:'Když je někdo blízký v nemocnici, můžeme mu poslat zprávu. Ale něco jiného je sednout na autobus, přijet a vzít ho za ruku. To Bůh udělal.',
+ vsedni:'Host přijede na svátky a zase odjede, a když je u nás, snažíme se. Kdo s námi bydlí, ten nás vidí i ráno, neučesané a mrzuté. A stejně zůstává.',
+ deti:'Dítě, které přijde domů s rozbitým kolenem, neklepe a nečeká, jestli smí dál. Rozrazí dveře a volá. Tak smíme přicházet k Bohu.'};
+const SIMPLE={
+ pocatek:['Je to Slovo, které bylo u Boha dřív, než byl svět.','Bylo u Boha ještě předtím, než vznikl svět.'],
+ slovo:['Slovo u Boha není jen zvuk, který dozní.','Boží slovo neodezní.'],
+ nepoznal:['Také čekáme Boha spíš tam, kde je něco velkého, a ne tam, kde někdo potřebuje vyměnit plenu a uspat.','I my čekáme Boha u velkých věcí. Ne u dítěte, které potřebuje přebalit a uspat.'],
+ telo:['Bůh nezůstal nad námi, aby nám odtamtud radil. Vstoupil do toho, co žijeme.','Bůh nám neradí shora. Žije s námi.'],
+ deti:['Znamená to otevřít mu dveře a nechat ho vejít i tam, kde to nemáme hezké.','Znamená to pustit ho dovnitř, i když nemáme uklizeno.']};
+const SHORT=[
+ {k:'svetlo',note:'tma',why:'O tmě mluvíš jen chvilku. Co ti, komu světlo o Vánocích nezasvítilo?'},
+ {k:'slovo',why:'Říkáš, že slovo něco způsobí, ale chybí, jak to známe my.'},
+ {k:'nepoznal',note:'svuj',why:'Zatím ho nepoznali jen ti druzí. Můžeš to dovést až k nám.'},
+ {k:'vsedni',ask:'Myslíš tady na někoho konkrétního? Komu z vaší obce bude po svátcích nejtíž?',why:'Tohle je hlavní myšlenka a je celá obecná. Chybí konkrétní člověk.'}];
+
+const $=s=>document.querySelector(s),paper=$('#paper'),sheet=$('#sheet'),log=$('#log'),q=$('#q');
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8),note=id=>NOTES.find(n=>n.id===id);
+const words=t=>(t.match(/\S*[\p{L}\d]\S*/gu)||[]).length;
+const secs=n=>{const s=Math.max(5,Math.round(n/130*12)*5);return s<60?`${s} s`:`${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`};
+const plural=(n,a,b,c)=>`${n} ${n===1?a:n>1&&n<5?b:c}`;
+let used=new Set(),state={},past=[],future=[],typedAt=0,pins=[],side='chat',msgs=[],busy=false,question=null;
+
+/* ---- text ---- */
+const card=n=>`<div class="card" contenteditable="false" draggable="true" data-card="${n.id}" data-cat="${n.c}">${n.q?`<b>${esc(n.q)}</b> `:''}${esc(n.t)}<div><button class="link" data-do="one">Dopsat jen tohle</button><button class="link" data-do="uncard">Vrátit mezi poznámky</button></div></div>`;
+paper.innerHTML=Object.entries(TEXT).map(([k,t])=>`<p data-k="${k}">${esc(t)}</p>${k==='telo'?card(note('stan')):''}`).join('');
+document.execCommand('defaultParagraphSeparator',false,'p');
+const snap=()=>({html:paper.innerHTML,used:[...used],state:{...state}});
+const mark=()=>{past.push(snap());if(past.length>200)past.shift();future=[];typedAt=0};
+function restore(from,to){if(!from.length||busy)return;to.push(snap());const x=from.pop();paper.innerHTML=x.html;used=new Set(x.used);state=x.state;pins=[];typedAt=0;sync()}
+const para=k=>[...paper.children].find(p=>p.dataset.k===k);
+const chg=id=>paper.querySelector(`.chg[data-id="${id}"]`);
+/* Vlastní text bez návrhů, poznámek a tlačítek. */
+function plain(node,withNew){const c=node.cloneNode(true);c.querySelectorAll('.card,.ops,'+(withNew?'del':'ins')).forEach(x=>x.remove());return [...(node===paper?c.children:[c])].map(x=>x.textContent).join('\n')}
+function makeChange(text,o={}){
+ const id=uid(),s=document.createElement('span');s.className='chg';s.dataset.id=id;if(o.note)s.dataset.note=o.note;if(o.card)s.dataset.fromCard=1;
+ const n=words(text)-(o.old?words(o.old):0);
+ s.innerHTML=`${o.old?`<del>${esc(o.old)}</del> `:''}<ins>${esc(text)}</ins><span class="ops" contenteditable="false"><button data-do="keep">Nechat</button><button data-do="drop">${o.card?'Zpět na poznámku':'Zahodit'}</button><span>${n>0?'+'+secs(n):'kratší'}</span></span>`;
+ state[id]='wait';return s}
+function append(k,text,o){const p=para(k);if(!p)return null;const s=makeChange(text,o);p.append(' ',s);return s.dataset.id}
+function settle(s,keep){
+ const p=s.parentElement,ids=(s.dataset.note||'').split(',').filter(Boolean);state[s.dataset.id]=keep?'kept':'dropped';
+ if(keep)ids.forEach(i=>used.add(i));
+ if(!keep&&s.dataset.fromCard){p.insertAdjacentHTML('beforebegin',ids.map(i=>card(note(i))).join(''));p.remove();return}
+ const from=s.querySelector(keep?'ins':'del');s.replaceWith(...(from?from.childNodes:[]));p.normalize();
+ if(!keep&&p.lastChild?.nodeType===3)p.lastChild.data=p.lastChild.data.replace(/ +$/,'');
+}
+function replaceIn(k,old,neu){const p=para(k);if(!p)return null;for(const t of p.childNodes){if(t.nodeType!==3)continue;const at=t.data.indexOf(old);if(at<0)continue;const rest=t.splitText(at);rest.splitText(old.length);const s=makeChange(neu,{old});rest.replaceWith(s);return s.dataset.id}return null}
+function compose(only){
+ if(busy)return;mark();
+ const cards=[...paper.querySelectorAll('.card')].filter(c=>!only||c===only);let first;
+ for(let i=0;i<cards.length;i++){const group=[cards[i]];while(cards[i+1]&&cards[i+1]===group.at(-1).nextElementSibling)group.push(cards[++i]);
+  const ids=group.map(c=>c.dataset.card),p=document.createElement('p');p.append(makeChange(ids.map(i=>note(i).s).join(' '),{note:ids.join(','),card:true}));group[0].before(p);group.forEach(c=>c.remove());first??=p}
+ sync();first?.scrollIntoView({block:'center',behavior:'smooth'})}
+function place(id,before){if(busy)return;const holder=document.createElement('div');holder.innerHTML=card(note(id));const c=holder.firstChild;
+ if(before===undefined){const s=getSelection();let el=s.rangeCount&&paper.contains(s.anchorNode)?s.anchorNode:null;while(el&&el.parentElement!==paper)el=el.parentElement;(el||paper.lastElementChild)?.after(c);if(!paper.contains(c))paper.append(c)}else paper.insertBefore(c,before);
+ sync();c.scrollIntoView({block:'center',behavior:'smooth'})}
+
+paper.addEventListener('beforeinput',e=>{
+ if(e.inputType==='historyUndo'){e.preventDefault();return restore(past,future)}
+ if(e.inputType==='historyRedo'){e.preventDefault();return restore(future,past)}
+ if(busy||e.inputType.startsWith('format')){e.preventDefault();return}
+ if(Date.now()-typedAt>900){mark()}typedAt=Date.now()});
+paper.addEventListener('input',()=>{
+ const s=getSelection(),el=s.anchorNode&&(s.anchorNode.nodeType===3?s.anchorNode.parentElement:s.anchorNode),c=el?.closest?.('.chg');
+ /* Přepisuješ návrh? Pak už je tvůj. Uzel s kurzorem zůstává, jen ztratí obal. */
+ if(c&&paper.contains(c)&&el.closest('ins')){const n=s.anchorNode,o=s.anchorOffset,ins=c.querySelector('ins');(c.dataset.note||'').split(',').filter(Boolean).forEach(i=>used.add(i));state[c.dataset.id]='kept';c.replaceWith(...ins.childNodes);if(paper.contains(n))s.collapse(n,Math.min(o,n.nodeType===3?n.length:n.childNodes.length))}
+ paper.querySelectorAll('.chg').forEach(x=>{const i=x.querySelector('ins'),o=x.querySelector('.ops');if(i&&i.textContent.trim()&&o)return;state[x.dataset.id]='dropped';o?.remove();if(!x.textContent.trim())x.remove();else x.replaceWith(...[...x.childNodes].flatMap(y=>y.nodeType===1?[...y.childNodes]:[y]))});
+ if(!paper.children.length){const t=paper.textContent;paper.innerHTML='<p><br></p>';if(t){paper.firstChild.textContent=t}s.selectAllChildren(paper.firstChild);s.collapseToEnd()}
+ typedAt=Date.now();sync()});
+paper.addEventListener('paste',e=>{e.preventDefault();const parts=e.clipboardData.getData('text/plain').split(/\n+/);parts.forEach((t,i)=>{if(i)document.execCommand('insertParagraph');if(t)document.execCommand('insertText',false,t)})});
+paper.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?restore(future,past):restore(past,future)}});
+paper.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||busy)return;const d=b.dataset.do;
+ if(d==='one')return compose(b.closest('.card'));mark();
+ if(d==='uncard')b.closest('.card').remove();else settle(b.closest('.chg'),d==='keep');sync()});
+
+/* přetahování poznámek */
+let drag=null,dropAt;
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('[data-card],[data-pick]');if(!c)return;drag={id:c.dataset.card||c.dataset.pick,el:c.dataset.card?c:null};e.dataTransfer.setData('text/plain','');e.dataTransfer.effectAllowed='move'});
+sheet.addEventListener('dragover',e=>{if(!drag)return;e.preventDefault();const next=[...paper.children].find(p=>{const r=p.getBoundingClientRect();return e.clientY<r.top+r.height/2});dropAt=next||null;
+ const s=sheet.getBoundingClientRect(),r=(next||paper.lastElementChild||paper).getBoundingClientRect(),pr=paper.getBoundingClientRect();
+ Object.assign($('#line').style,{left:pr.left-s.left+'px',width:pr.width+'px',top:(next?r.top-14:r.bottom+6)-s.top+sheet.scrollTop+'px'});$('#line').hidden=false});
+sheet.addEventListener('drop',e=>{if(!drag)return;e.preventDefault();if(dropAt!==drag.el||!drag.el){mark();const b=dropAt;if(drag.el){paper.insertBefore(drag.el,b);sync()}else place(drag.id,b)}end()});
+const end=()=>{drag=null;$('#line').hidden=true};document.addEventListener('dragend',end);
+
+/* ---- označená pasáž ---- */
+function selected(){const s=getSelection();if(!s.rangeCount||s.isCollapsed)return null;const r=s.getRangeAt(0);return paper.contains(r.commonAncestorContainer)&&words(r.toString())?r:null}
+function showGrab(){const r=selected(),g=$('#grab');if(!r||busy){g.hidden=true;return}const box=sheet.getBoundingClientRect(),b=[...r.getClientRects()].filter(x=>x.width&&x.bottom>box.top&&x.bottom<box.bottom).at(-1);if(!b){g.hidden=true;return}
+ g.textContent=pins.length?'Přidat do chatu':'Vzít do chatu';g.hidden=false;g.style.top=Math.min(b.bottom+8,innerHeight-50)+'px';g.style.left=Math.max(12,Math.min(b.right-60,innerWidth-170))+'px'}
+document.addEventListener('selectionchange',showGrab);sheet.addEventListener('scroll',showGrab);addEventListener('resize',showGrab);
+$('#grab').addEventListener('mousedown',e=>e.preventDefault());
+$('#grab').onclick=()=>{const r=selected();if(!r)return;const n=whole(r.cloneRange());
+ pins=pins.filter(p=>p.compareBoundaryPoints(Range.END_TO_START,n)>=0||p.compareBoundaryPoints(Range.START_TO_END,n)<=0);
+ pins.push(n);pins.sort((a,b)=>a.compareBoundaryPoints(Range.START_TO_START,b));getSelection().removeAllRanges();$('#grab').hidden=true;setSide('chat');sync();q.focus()};
+/* Výběr dorovnat na celá slova. */
+function whole(r){const w=/[\p{L}\d]/u;let n=r.startContainer,o=r.startOffset;if(n.nodeType===3){while(o>0&&w.test(n.data[o-1])&&w.test(n.data[o]||''))o--;r.setStart(n,o)}
+ n=r.endContainer;o=r.endOffset;if(n.nodeType===3){while(o>0&&o<n.length&&w.test(n.data[o-1])&&w.test(n.data[o]))o++;r.setEnd(n,o)}return r}
+const pinText=r=>{const d=document.createElement('div');d.append(r.cloneContents());d.querySelectorAll('.ops,.card,del').forEach(x=>x.remove());return [...d.childNodes].map(x=>x.textContent).join(' ').replace(/\s+/g,' ').trim()};
+const pinKeys=()=>[...new Set(pins.flatMap(r=>[...paper.querySelectorAll('p[data-k]')].filter(p=>{if(!r.intersectsNode(p))return false;const x=document.createRange();x.selectNodeContents(p);if(r.compareBoundaryPoints(Range.START_TO_START,x)>0)x.setStart(r.startContainer,r.startOffset);if(r.compareBoundaryPoints(Range.END_TO_END,x)<0)x.setEnd(r.endContainer,r.endOffset);return words(x.toString())>0}).map(p=>p.dataset.k)))];
+function paint(){if(!window.CSS?.highlights)return;pins.length?CSS.highlights.set('pin',new Highlight(...pins)):CSS.highlights.delete('pin')}
+function go(el){if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1900)}
+
+/* ---- chat ---- */
+const say=(m)=>{msgs.push(m);renderLog(true)};
+function send(text,kind){
+ text=text.trim();if(!text||busy)return;
+ const keys=pinKeys(),quotes=pins.map(pinText),had=pins.length>0,pinned=quotes.join(' ');
+ msgs.push({who:'me',text,quotes});pins=[];q.value='';grow();
+ const ask=question;question=null;
+ const t=text.toLowerCase();
+ kind??=ask&&!had?'answer':/poznám/.test(t)?'notes':/příklad|ze života|obraz|přirovn/.test(t)?'ex':/jednoduš|zkra|kratší|kratč/.test(t)?'simple':/struč|kde /.test(t)?'short':/rozve|rozšiř|prodl|delší|doplň|rozepiš/.test(t)?(had?'more':'short'):'other';
+ busy=true;sync();renderLog(true);
+ setTimeout(()=>{busy=false;reply(kind,keys,had,text,ask,pinned);sync();renderLog(true)},900)}
+function reply(kind,keys,had,text,ask,pinned){
+ const wide=had?keys:Object.keys(TEXT).filter(para),ids=[];
+ const inText=t=>plain(paper,true).includes(t);
+ if(kind==='short'){let list=SHORT.filter(x=>wide.includes(x.k)&&!(x.note?inText(note(x.note).s)||used.has(x.note):x.ask?false:inText(MORE[x.k])));
+  if(!list.length)return say({who:'ai',html:'<p>Další stručná místa už v ukázce připravená nejsou. Označ v textu pasáž a řekni, co s ní.</p>'});
+  return say({who:'ai',places:list.map(x=>({...x,on:true})),lead:`${plural(list.length,'místo','místa','míst')}, kde text běží rychleji, než se dá poslouchat. Vyber, co chceš rozvést.`})}
+ if(kind==='notes'){const list=NOTES.filter(n=>free(n.id)&&wide.includes(n.k)).map(n=>({k:n.k,note:n.id,why:`${CAT[n.c]}: ${[n.q,n.t].filter(Boolean).join(', ')}`,on:true}));
+  return say(list.length?{who:'ai',places:list,lead:'Tyhle poznámky v textu ještě nejsou. Ke každé ukazuju, kam by se hodila.'}:{who:'ai',html:'<p>Všechny poznámky už v textu máš.</p>'})}
+ if(kind==='answer'){mark();let t=text[0].toUpperCase()+text.slice(1);if(!/[.!?…“]$/.test(t))t+='.';const id=append(ask.k,t);
+  return say(id?{who:'ai',lead:'Máš to v textu.',ids:[id],foot:'V prototypu vkládám tvoje slova tak, jak jsou. V aplikaci z nich AI napíše pár vět, které navážou na okolí.'}:{who:'ai',html:'<p>To místo už v textu není.</p>'})}
+ if(kind==='more'||kind==='ex'||kind==='simple'){mark();
+  const todo=!had&&kind==='ex'?wide.filter(k=>EX[k]&&!inText(EX[k])).slice(0,2):wide;
+  for(const k of todo){if(kind==='simple'){const x=SIMPLE[k];if(x&&(!had||overlap(pinned,x[0]))){const id=replaceIn(k,x[0],x[1]);id&&ids.push(id)}}
+   else{const src=(kind==='ex'?EX:MORE)[k];if(src&&!inText(src)){const id=append(k,src);id&&ids.push(id)}}}
+  if(!ids.length){past.pop();return say({who:'ai',html:`<p>Na tohle nemá prototyp připravenou odpověď${had?' k téhle pasáži':''}.</p><p class="note">${kind==='simple'?'Zkus označit celý odstavec „A přesto neodešel“.':kind==='ex'?'Zkus označit odstavec o světle nebo o všedním dni.':'Zkus označit jiný odstavec.'}</p>`})}
+  return say({who:'ai',ids,lead:kind==='simple'?'Kratší znění je vedle původního. Než se rozhodneš, vidíš obojí.':`${ids.length===1?'Návrh je':'Návrhy jsou'} v textu, žlutě za tvými větami.`})}
+ say({who:'ai',html:'<p>Prototyp rozumí jen několika prosbám: rozvést, přidat příklad, zjednodušit, najít stručná místa a projít zbylé poznámky.</p><p class="note">V aplikaci sem napíšeš cokoli.</p>'})}
+/* Dotýká se výběr té věty, kterou umíme zjednodušit? */
+const overlap=(a,b)=>a.includes(b)||b.includes(a)||b.split(/(?<=[.!?]) /).some(s=>a.includes(s))||Array.from({length:8},(_,i)=>b.slice(0,12+i*4)).some(s=>a.endsWith(s))||Array.from({length:8},(_,i)=>b.slice(-(12+i*4))).some(s=>a.startsWith(s));
+function writePlaces(i){const m=msgs[i],pick=m.places.filter(x=>x.on);if(!pick.length||busy)return;m.done=true;busy=true;sync();renderLog(true);
+ setTimeout(()=>{busy=false;mark();const ids=[];let a=null;
+  for(const x of pick){if(x.ask){a=x;continue}const id=append(x.k,x.note?note(x.note).s:MORE[x.k],{note:x.note});id&&ids.push(id)}
+  if(ids.length)msgs.push({who:'ai',ids,lead:`${ids.length===1?'Návrh je':'Návrhy jsou'} v textu, žlutě za tvými větami.`});else past.pop();
+  if(a){question=a;msgs.push({who:'ai',html:`<p>U odstavce „${esc(start(a.k))}…“ mi chybí tvoje zkušenost. ${esc(a.ask)}</p><p class="note">Stačí pár slov.</p>`})}
+  sync();renderLog(true);if(ids[0])chg(ids[0])?.scrollIntoView({block:'center',behavior:'smooth'});if(a)q.focus()},900)}
+const start=k=>(para(k)?.textContent||TEXT[k]).split(' ').slice(0,5).join(' ').replace(/[,.:]$/,'');
+function renderLog(down){
+ log.innerHTML=(msgs.length?'':`<div class="ai"><p>Řekni, co s textem. Můžeme projít celé kázání, nebo jen pasáž, kterou v něm označíš.</p></div>`)+msgs.map((m,i)=>{
+  if(m.who==='me')return `<div class="me">${m.quotes.map(x=>`<q>${esc(x.length>90?x.slice(0,88)+'…':x)}</q>`).join('')}${esc(m.text)}</div>`;
+  let h=m.lead?`<p>${m.lead}</p>`:m.html||'';
+  if(m.places){h+=`<ul class="places">${m.places.map((x,j)=>`<li><input type="checkbox" data-m="${i}" data-j="${j}" ${x.on?'checked':''} ${m.done?'disabled':''} aria-label="Rozvést: ${esc(start(x.k))}"><div><button class="go" data-k="${x.k}">${esc(start(x.k))}…</button>${esc(x.why)}<small>${x.ask?'potřebuju k tomu něco od tebe':`${x.note?'z tvé poznámky':'ze čtení a z tvého textu'}, +${secs(words(x.note?note(x.note).s:MORE[x.k]))}`}</small></div></li>`).join('')}</ul>`;
+   const n=m.places.filter(x=>x.on).length;if(!m.done)h+=`<button class="btn" data-write="${i}" ${n&&!busy?'':'disabled'}>${n?`Dopsat ${plural(n,'místo','místa','míst')}`:'Vyber aspoň jedno místo'}</button>`}
+  if(m.ids){const w=m.ids.filter(x=>state[x]==='wait'&&chg(x)),kept=m.ids.filter(x=>state[x]==='kept').length;
+   if(m.foot)h+=`<p class="note">${m.foot}</p>`;
+   h+=w.length?`<div class="row"><button class="btn" data-all="keep" data-m="${i}">${m.ids.length>1?'Nechat všechny':'Nechat'}</button><button class="link" data-all="drop" data-m="${i}">${m.ids.length>1?'Zahodit všechny':'Zahodit'}</button><button class="link" data-show="${w[0]}">Ukázat v textu</button></div>${m.ids.length>1?`<p class="note">Zbývá rozhodnout: ${w.length} z ${m.ids.length}. Můžeš i po jednom přímo v textu.</p>`:''}`:`<p class="note">${kept===m.ids.length?'Je to součást tvého textu.':kept?`${kept} z ${m.ids.length} je v textu, zbytek je pryč.`:'Návrh je pryč, text zůstal, jak byl.'}</p>`}
+  return `<div class="ai">${h}</div>`}).join('')+(busy?'<p class="wait">Čtu kázání…</p>':'');
+ if(down){log.scrollTop=log.scrollHeight;const l=log.lastElementChild,me=[...log.children].filter(x=>x.className==='me').at(-1);if(!busy&&me&&l.className==='ai'&&l.previousElementSibling===me)log.scrollTop=Math.min(log.scrollTop,me.offsetTop-log.offsetTop-16)}}
+log.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k)go(para(b.dataset.k));
+ if(b.dataset.write)writePlaces(+b.dataset.write);
+ if(b.dataset.show)go(chg(b.dataset.show)?.parentElement);
+ if(b.dataset.all&&!busy){mark();msgs[b.dataset.m].ids.forEach(x=>{const c=chg(x);c&&settle(c,b.dataset.all==='keep')});sync()}});
+log.addEventListener('change',e=>{const d=e.target.dataset;if(d.j===undefined)return;msgs[d.m].places[d.j].on=e.target.checked;renderLog();log.querySelector(`[data-m="${d.m}"][data-j="${d.j}"]`)?.focus()});
+$('#ask').onsubmit=e=>{e.preventDefault();send(q.value)};
+const grow=()=>{q.style.height='auto';q.style.height=q.scrollHeight+2+'px'};
+q.oninput=grow;q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send(q.value)}};
+
+/* ---- zbytek ---- */
+const onDesk=id=>!!paper.querySelector(`[data-card="${id}"]`)||[...paper.querySelectorAll('.chg[data-note]')].some(c=>c.dataset.note.split(',').includes(id));
+const free=id=>!used.has(id)&&!onDesk(id);
+const body=n=>`<small><b>${CAT[n.c]}</b><span>${n.w}</span></small>${n.q?`<strong>${esc(n.q)}</strong>`:''}<em>${esc(n.t)}</em>`;
+function fold(x){$('.work').classList.toggle('folded',x);$('#fold').textContent=x?'Ukázat':'Skrýt';$('#fold').setAttribute('aria-expanded',!x)}
+$('#fold').onclick=()=>fold(!$('.work').classList.contains('folded'));
+function setSide(x){side=x;const w=$('.work');w.dataset.side=x;$('#chat').hidden=x==='notes';$('#notes').hidden=x!=='notes';fold(false);
+ document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.side===x))}
+document.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>setSide(b.dataset.side));
+function sync(){
+ const n=words(plain(paper)),all=words(plain(paper,true)),min=x=>x<130?'necelá minuta':`asi ${Math.round(x/130)} min`;
+ $('#len').innerHTML=n?`${plural(n,'slovo','slova','slov')}, ${min(n)}.${min(all)!==min(n)?` <b>S návrhy ${min(all)}.</b>`:''} Cíl je 10–15 minut.`:'';
+ paper.classList.toggle('empty',!paper.textContent.trim());$('#undo').disabled=!past.length||busy;
+ pins=pins.filter(r=>!r.collapsed&&paper.contains(r.commonAncestorContainer)&&words(r.toString()));paint();
+ const c=paper.querySelectorAll('.card').length;$('#fill').hidden=!c;$('#fillText').textContent=`${plural(c,'poznámka čeká','poznámky čekají','poznámek čeká')} na věty. Tvoje věty zůstanou, jak jsou.`;$('#compose').disabled=busy;
+ const f=NOTES.filter(x=>free(x.id)),u=NOTES.filter(x=>!free(x.id));
+ $('#notes').innerHTML=f.map(x=>`<button class="pick" draggable="true" data-pick="${x.id}" data-cat="${x.c}" title="Přesunout do textu">${body(x)}</button>`).join('')+(f.length?'':'<p>Všechny poznámky už máš v textu.</p>')+(u.length?`<h2>Už v textu</h2>${u.map(x=>`<div class="pick used" data-cat="${x.c}">${body(x)}</div>`).join('')}`:'');
+ $('#scope').innerHTML=pins.length?`Mluvíme jen o ${pins.length===1?'téhle pasáži':'těchto pasážích'}:<ul class="pins">${pins.map((r,i)=>`<li><span>${esc(pinText(r))}</span><button type="button" data-unpin="${i}">Zrušit</button></li>`).join('')}</ul>`:question?'Odpovídáš na otázku výš.':'<span class="hint">Mluvíme o celém kázání. Když v textu něco označíš, budeme mluvit jen o tom.</span>';
+ const chips=pins.length?[['Rozveď to','more'],['Přidej příklad ze života','ex'],['Řekni to jednodušeji','simple']]:question?[]:[['Kde je to moc stručné?','short'],['Které poznámky zbývají?','notes']];
+ $('#chips').innerHTML=chips.map(([t,k])=>`<button type="button" data-kind="${k}" ${busy?'disabled':''}>${t}</button>`).join('');$('#chips').hidden=!chips.length;
+ q.placeholder=question?'Na koho myslíš?':pins.length?'Co s tím mám udělat?':'Napiš, co potřebuješ';
+ renderLog()}
+$('#scope').onclick=e=>{const b=e.target.closest('[data-unpin]');if(b){pins.splice(+b.dataset.unpin,1);sync()}};
+$('#chips').onclick=e=>{const b=e.target.closest('button');b&&send(b.textContent,b.dataset.kind)};
+$('#notes').onclick=e=>{const b=e.target.closest('[data-pick]');if(b){mark();place(b.dataset.pick)}};
+$('#compose').onclick=()=>compose();$('#undo').onclick=()=>restore(past,future);
+let tt;function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,2800)}
+$('#fb').onclick=()=>toast('Zpětná vazba zůstává jako v aplikaci, v prototypu není.');
+setSide('chat');sync();
+</script></body></html>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { DESK_KEY, deskText, syncDesk, withTail, type DeskBlock } from "@/lib/desk";
+import { DESK_KEY, deskText, readDesk, syncDesk, withTail, type DeskBlock } from "@/lib/desk";
 import { useLocalStorage } from "./useLocalStorage";
 
 const EMPTY: DeskBlock[] = [];
@@ -10,7 +10,7 @@ const EMPTY: DeskBlock[] = [];
 export function useDesk(sermonText: string, onSermonChange: (text: string) => void) {
   const [stored, setStored] = useLocalStorage<DeskBlock[]>(DESK_KEY, EMPTY);
   const blocks = useMemo(
-    () => withTail(syncDesk(Array.isArray(stored) ? stored : EMPTY, sermonText)),
+    () => withTail(syncDesk(readDesk(stored), sermonText)),
     [stored, sermonText]
   );
 

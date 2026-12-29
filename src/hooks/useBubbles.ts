@@ -6,7 +6,7 @@ import type { SermonArtifacts } from "./useSermonArtifacts";
 import type { TranslationNote } from "./useTranslationNotes";
 import { AI_NOTES_KEY, type AiNote } from "./useAiNotes";
 import { useLocalStorage } from "./useLocalStorage";
-import { DESK_KEY, type DeskBlock } from "@/lib/desk";
+import { DESK_KEY, sourcesOf, type DeskBlock } from "@/lib/desk";
 import {
   READING_KEYS,
   annotationsKey,
@@ -342,7 +342,7 @@ const EMPTY_DESK: DeskBlock[] = [];
 export function useBubbles() {
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [desk] = useLocalStorage<DeskBlock[]>(DESK_KEY, EMPTY_DESK);
-  // Notes pasted into the text before the desk existed. Kept until returned.
+  // Notes whose paragraph was merged or deleted while writing. Kept until returned.
   const [consumed, setConsumed] = useLocalStorage<string[]>(CONSUMED_KEY, NOBODY);
 
   useEffect(() => {
@@ -354,12 +354,15 @@ export function useBubbles() {
   }, []);
 
   const usedIds = useMemo(
-    () => new Set([...consumed, ...(Array.isArray(desk) ? desk : []).flatMap((b) => b.sources.map((n) => n.id))]),
+    () => new Set([...consumed, ...(Array.isArray(desk) ? desk : []).flatMap((b) => sourcesOf(b).map((n) => n.id))]),
     [consumed, desk]
   );
 
-  /** Offer a note again that an older version of the notebook had marked as used. */
+  /** Offer a used note again. */
   const restore = useCallback((id: string) => setConsumed((prev) => prev.filter((c) => c !== id)), [setConsumed]);
 
-  return { bubbles, usedIds, restore };
+  /** Remember notes as used although no paragraph on the desk carries them any more. */
+  const consume = useCallback((ids: string[]) => setConsumed((prev) => [...new Set([...prev, ...ids])]), [setConsumed]);
+
+  return { bubbles, usedIds, restore, consume };
 }

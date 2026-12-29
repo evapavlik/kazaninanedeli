@@ -57,7 +57,7 @@ export default function StepContentPanel({ phase }: { phase: Phase }) {
   const toolRef = useRef<HTMLDivElement>(null);
 
   const { artifacts, updateField } = useSermonArtifacts();
-  const { bubbles, usedIds, restore } = useBubbles();
+  const { bubbles, usedIds, restore, consume } = useBubbles();
   const [savedRef] = useLocalStorage<string>("kazani-bible-ref", "");
   const slug = phase.subSteps[activeSubStep].slug;
 
@@ -191,6 +191,7 @@ export default function StepContentPanel({ phase }: { phase: Phase }) {
         bubbles={bubbles}
         usedIds={usedIds}
         onRestore={restore}
+        onConsume={consume}
       />
     </>
   );
