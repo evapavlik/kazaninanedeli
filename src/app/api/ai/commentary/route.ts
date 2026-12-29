@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { getAiClient, AI_MODEL, notConfigured } from "@/lib/ai/client";
+import { getAiClient, MODELS, notConfigured } from "@/lib/ai/client";
 import { COMMENTARY_SYSTEM, LIMITS } from "@/lib/ai/prompts";
-import { describeAiError } from "@/lib/ai/errors";
+import { describeAiError, describeStop } from "@/lib/ai/errors";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseCteni } from "@/lib/supabase-cteni";
 
@@ -80,7 +80,7 @@ export async function POST(req: Request) {
   let response;
   try {
     response = await client.messages.parse({
-      model: AI_MODEL,
+      model: MODELS.writing,
       max_tokens: LIMITS.commentaryMaxTokens,
       system: COMMENTARY_SYSTEM,
       output_config: {
@@ -101,6 +101,8 @@ export async function POST(req: Request) {
     return Response.json({ error: message }, { status });
   }
 
+  const problem = describeStop(response.stop_reason);
+  if (problem) return Response.json({ error: problem }, { status: 502 });
   const parsed = response.parsed_output;
   if (!parsed)
     return Response.json(

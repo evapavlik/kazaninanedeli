@@ -1,4 +1,4 @@
-import { getAiClient, AI_MODEL, textStreamResponse, notConfigured } from "@/lib/ai/client";
+import { getAiClient, MODELS, textStreamResponse, notConfigured } from "@/lib/ai/client";
 import { COMPOSE_SYSTEM, LIMITS } from "@/lib/ai/prompts";
 
 export const runtime = "nodejs";
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     .join("\n\n");
 
   const stream = client.messages.stream({
-    model: AI_MODEL,
+    model: MODELS.writing,
     max_tokens: LIMITS.composeMaxTokens,
     system: COMPOSE_SYSTEM,
     output_config: { effort: "medium" },
