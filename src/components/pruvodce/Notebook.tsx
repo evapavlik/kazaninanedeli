@@ -13,7 +13,6 @@ import {
   deskText,
   dropEdits,
   keepEdits,
-  newId,
   noteBlock,
   ownBlock,
   sourcesOf,
@@ -23,12 +22,13 @@ import {
   type DeskSource,
   type Proposal,
 } from "@/lib/desk";
-import { blockElement, passagesIn, rangeIn, wholeWords } from "@/lib/desk-dom";
+import { blockElement, passageRanges, passagesIn, rangeIn, wholeWords } from "@/lib/desk-dom";
+import { addPin, placePins, type Pin } from "@/lib/passages";
 import { GOAL, countWords, minutesOf, plural } from "@/lib/sermon-chat";
 import { readingSlotKey, type ReadingSlot } from "@/lib/sunday-storage";
 import FeedbackCard, { preparationLines } from "./FeedbackCard";
 import MirrorCard from "./MirrorCard";
-import SermonChat, { type Pin } from "./SermonChat";
+import SermonChat from "./SermonChat";
 import SermonEditor, { type SurfaceAction } from "./SermonEditor";
 import { readStream } from "./TermAnswer";
 import guide from "./guide.module.css";
@@ -106,7 +106,7 @@ function Desk({ onClose, artifacts, onSermonChange, bubbles, usedIds, onRestore,
   const [query, setQuery] = useState("");
   const [side, setSide] = useState<"chat" | "notes">(() => (countWords(artifacts.sermonText) > 80 ? "chat" : "notes"));
   const [folded, setFolded] = useState(false);
-  const [pins, setPins] = useState<Pin[]>([]);
+  const [taken, setTaken] = useState<Pin[]>([]);
   const [grab, setGrab] = useState<{ top: number; left: number } | null>(null);
   const [line, setLine] = useState<{ top: number; before: string | null } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -119,6 +119,7 @@ function Desk({ onClose, artifacts, onSermonChange, bubbles, usedIds, onRestore,
 
   const busy = run !== null;
   const shown = useMemo(() => (run ? applyPlaces(blocks, run.places, run.texts) : blocks), [blocks, run]);
+  const pins = useMemo(() => placePins(taken, blocks), [taken, blocks]);
   const waiting = blocks.filter((b) => b.state === "note").length;
   const offers = allEdits(blocks);
   const words = countWords(deskText(blocks));
@@ -405,32 +406,26 @@ function Desk({ onClose, artifacts, onSermonChange, bubbles, usedIds, onRestore,
     const found = selected();
     if (!found || !surfaceRef.current) return;
     const range = wholeWords(found.cloneRange());
-    const passages = passagesIn(surfaceRef.current, range);
+    const passages = passagesIn(surfaceRef.current, range, latest.current);
     if (!passages.length) return;
-    setPins((list) =>
-      [
-        // A passage that overlaps the new one gives way to it.
-        ...list.filter(
-          (p) =>
-            p.range.compareBoundaryPoints(Range.END_TO_START, range) >= 0 ||
-            p.range.compareBoundaryPoints(Range.START_TO_END, range) <= 0
-        ),
-        { id: newId(), range, passages },
-      ].sort((a, b) => a.range.compareBoundaryPoints(Range.START_TO_START, b.range))
-    );
+    setTaken(addPin(placePins(taken, latest.current), passages, latest.current));
     getSelection()?.removeAllRanges();
     setGrab(null);
     setSide("chat");
     setFolded(false);
+    requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>("form textarea")?.focus({ preventScroll: true }));
   };
 
+  // Drawn anew after every change of the text, because the change replaces what was marked.
   useEffect(() => {
     // Without the Highlight API the passages are still listed in the chat.
     if (!("highlights" in CSS)) return;
-    if (pins.length) CSS.highlights.set(PINS, new Highlight(...pins.map((p) => p.range)));
+    const root = surfaceRef.current;
+    const ranges = root ? pins.flatMap((pin) => pin.passages.flatMap((p) => passageRanges(root, p))) : [];
+    if (ranges.length) CSS.highlights.set(PINS, new Highlight(...ranges));
     else CSS.highlights.delete(PINS);
     return () => void CSS.highlights.delete(PINS);
-  }, [pins]);
+  }, [pins, shown]);
 
   /* ---- the pool of notes ---- */
 
@@ -580,7 +575,8 @@ function Desk({ onClose, artifacts, onSermonChange, bubbles, usedIds, onRestore,
           preparation={preparationLines(artifacts)}
           sunday={readingsWithText}
           pins={pins}
-          onUnpin={(id) => setPins((list) => (id ? list.filter((p) => p.id !== id) : []))}
+          onUnpin={(id) => setTaken((list) => (id ? list.filter((p) => p.id !== id) : []))}
+          onPinsUsed={() => setTaken(pins.map((p) => ({ ...p, used: true })))}
           onPropose={propose}
           onDecide={decide}
           onShowEdit={showEdit}
@@ -653,7 +649,7 @@ function Desk({ onClose, artifacts, onSermonChange, bubbles, usedIds, onRestore,
           onMouseDown={(e) => e.preventDefault()}
           onClick={takePassage}
         >
-          {pins.length ? "Přidat do chatu" : "Vzít do chatu"}
+          {pins.some((p) => !p.used) ? "Přidat do chatu" : "Vzít do chatu"}
         </button>
       )}
       {toast && (
