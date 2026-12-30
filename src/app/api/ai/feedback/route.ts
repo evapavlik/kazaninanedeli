@@ -9,6 +9,8 @@ interface FeedbackRequest {
   sermonText: string;
   /** The preacher's own preparation, already labelled ("Jádro kázání: …"). */
   preparation: string[];
+  /** The feedback given to an earlier version, so a second reading checks instead of starting over. */
+  previous?: string;
 }
 
 /**
@@ -39,6 +41,8 @@ export async function POST(req: Request) {
     .join("\n");
   if (prep.length > LIMITS.feedbackContextChars) prep = prep.slice(0, LIMITS.feedbackContextChars) + "\n- …";
 
+  const previous = String(body.previous ?? "").trim().slice(0, LIMITS.feedbackContextChars);
+
   const stream = client.messages.stream({
     model: MODELS.writing,
     max_tokens: LIMITS.feedbackMaxTokens,
@@ -47,7 +51,7 @@ export async function POST(req: Request) {
     messages: [
       {
         role: "user",
-        content: `Neděle: ${body.sunday ?? ""}\nČtení: ${readings}\n\nPříprava faráře:\n${prep || "- (nic)"}\n\nText kázání:\n${sermonText}`,
+        content: `Neděle: ${body.sunday ?? ""}\nČtení: ${readings}\n\nPříprava faráře:\n${prep || "- (nic)"}\n\nText kázání:\n${sermonText}${previous ? `\n\nTvoje předchozí zpětná vazba k dřívější verzi:\n${previous}` : ""}`,
       },
     ],
   });

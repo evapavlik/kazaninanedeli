@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { SermonArtifacts } from "@/hooks/useSermonArtifacts";
 import { useAiNotes } from "@/hooks/useAiNotes";
 import { useSunday } from "@/hooks/useSunday";
@@ -33,6 +33,9 @@ interface Section {
 }
 
 const HEADINGS = ["Co se podařilo", "Na čem ještě zapracovat"] as const;
+
+/** What stands before the first heading: whether the sermon is done. */
+const verdictOf = (text: string) => text.split(/^\s*#/m)[0].replace(/\*\*/g, "").trim();
 
 /** The stream comes as „## Nadpis / - bod / kde: úryvek" — fold it into sections as it arrives. */
 function parse(text: string): Section[] {
@@ -92,6 +95,8 @@ export default function FeedbackCard({ artifacts, onLocate, onInsert }: Feedback
   const [reviewed, setReviewed] = useState<string>("");
   // Proposals keyed by "section:point" — only for „Na čem ještě zapracovat".
   const [proposals, setProposals] = useState<Record<string, Proposal>>({});
+  // The last whole feedback; it survives closing the card, so asking again checks it.
+  const previous = useRef({ sunday: "", text: "" });
   const { add } = useAiNotes();
   const sunday = useSunday();
 
@@ -117,17 +122,24 @@ export default function FeedbackCard({ artifacts, onLocate, onInsert }: Feedback
     setText("");
     setProposals({});
     setReviewed(sermon);
+    const base = requestBase();
     try {
       const res = await fetch("/api/ai/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBase()),
+        body: JSON.stringify({ ...base, ...(previous.current.sunday === base.sunday ? { previous: previous.current.text } : {}) }),
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
         throw new Error(j.error || `Chyba ${res.status}`);
       }
-      await readStream(res, (s) => setText((t) => (t ?? "") + s));
+      let whole = "";
+      await readStream(res, (s) => {
+        whole += s;
+        setText(whole);
+      });
+      // A late failure is appended in brackets; a torn answer is nothing to check against.
+      if (!/\n\n\[[^\]]+\]$/.test(whole)) previous.current = { sunday: base.sunday, text: whole };
     } catch (e) {
       setError(e instanceof Error ? e.message : "Zpětnou vazbu se nepodařilo sestavit.");
     } finally {
@@ -168,9 +180,10 @@ export default function FeedbackCard({ artifacts, onLocate, onInsert }: Feedback
 
   const saveNote = () => {
     if (!text) return;
-    const plain = parse(text)
+    const sections = parse(text)
       .map((s) => `${s.heading}:\n${s.points.map((p) => `• ${p.text}`).join("\n")}`)
       .join("\n\n");
+    const plain = [verdictOf(text), sections].filter(Boolean).join("\n\n");
     add({ kind: "feedback", reference: "", text: plain });
     setSaved(true);
   };
@@ -224,6 +237,9 @@ export default function FeedbackCard({ artifacts, onLocate, onInsert }: Feedback
             <p className="px-3.5 py-3 text-[14px] text-brick">{error}</p>
           ) : (
             <div className="px-3.5 pb-1 pt-3">
+              {verdictOf(text) && (
+                <p className="mb-3 font-literata text-[15px] leading-[1.6] text-text">{verdictOf(text)}</p>
+              )}
               {parse(text).map((s) => (
                 <div key={s.heading} className="mb-3">
                   <h4 className="mb-1 flex items-center gap-2 font-literata text-[15px] font-bold text-text">
